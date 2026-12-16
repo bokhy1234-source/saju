@@ -140,6 +140,7 @@
 </main>
 
 <script src="vendor/lunar.js"></script>
+<script src="vary.js"></script>
 <script src="engine.js"></script>
 <script src="reading.js"></script>
 <script src="bigfive.js"></script>
@@ -255,7 +256,7 @@
   function renderToday() {
     const d = new Date(), gz = Saju.dayGZ(d.getFullYear(), d.getMonth() + 1, d.getDate()), t = Reading.today(me, gz);
     $('today').innerHTML = `<h2>${d.getMonth() + 1}월 ${d.getDate()}일 오늘의 운세</h2>
-      <div class="card lead"><div class="stars">${'★'.repeat(t.stars)}${'☆'.repeat(5 - t.stars)}</div><b>${t.head}</b>${t.note ? `<br>${t.note}` : ''}</div>
+      <div class="card lead"><div class="stars">${'★'.repeat(t.stars)}${'☆'.repeat(5 - t.stars)}</div><b>${t.head}</b>${t.say ? ` ${t.say}` : ''}${t.note ? `<br>${t.note}` : ''}</div>
       ${t.lines.map(([k, v]) => `<h3>${k}</h3>${v}`).join('')}
       <h3>행운</h3>색 <b>${t.color}</b>${t.hours.length ? ` · 시간 <b>${t.hours.join(', ')}</b>` : ''}
       <p class="note" style="margin-top:24px">오늘의 운세는 오늘 날짜의 간지(일진)가 내 사주의 중심 글자(일간)와 어떤 관계인지, 그리고 나에게 필요한 기운인지로 봅니다. 매일 자정에 바뀌어요.</p>`;

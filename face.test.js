@@ -11,7 +11,7 @@ test('표준 얼굴: 웃는 사진 아님, 정면, 항목과 조심할 점이 �
   assert.strictEqual(r.turned, false);
   const by = items(r);
   for (const t of ['삼정 · 운이 오는 시기', '코 · 재물', '조심할 점']) assert.ok(by[t], t);
-  assert.match(r.summary, /운은 <b>/);
+  assert.match(r.summary, /<\/b> 얼굴입니다\. .*<b>/);
   assert.ok(!/undefined/.test(JSON.stringify(r)));
 });
 
@@ -28,10 +28,10 @@ test('콧볼을 넓히면 복코, 좁히면 날렵한 코, 15도 기울여도 �
 test('삼정: 이마를 키우면 초년형, 턱을 키우면 말년형 (항상 같은 답이 아님)', () => {
   const m = F.measure(canon.lm, canon.w, canon.h);
   const base = { ...m, upper: 0.163, middle: 0.456, lower: 0.379 };
-  assert.match(F.read({ ...base, upper: 0.19 }).summary, /일찍 피는/);
-  assert.match(F.read({ ...base, lower: 0.42 }).summary, /늦게 피어/);
-  assert.match(F.read({ ...base, middle: 0.51 }).summary, /중년에/);
-  assert.match(F.read(base).summary, /고르게/);
+  assert.strictEqual(F.read({ ...base, upper: 0.19 }).period, 'upper');
+  assert.strictEqual(F.read({ ...base, lower: 0.42 }).period, 'lower');
+  assert.strictEqual(F.read({ ...base, middle: 0.51 }).period, 'middle');
+  assert.strictEqual(F.read(base).period, 'even');
 });
 
 test('웃는 사진은 입·인중 항목을 빼고 읽음', () => {
@@ -42,4 +42,12 @@ test('웃는 사진은 입·인중 항목을 빼고 읽음', () => {
 
 test('얼굴이 없으면 안내', () => {
   assert.throws(() => F.measure(undefined, 100, 100), /얼굴을 찾지 못했어요/);
+});
+
+test('표현: 모든 문장 칸이 30가지 이상, 실제 얼굴 수치마다 다른 문장', () => {
+  const V = require('./vary');
+  for (const [k, parts] of Object.entries(F.slots())) assert.ok(new Set(V.all(parts)).size >= 30, `${k}: ${new Set(V.all(parts)).size}`);
+  const base = F.measure(canon.lm, canon.w, canon.h), seen = new Set();
+  for (let i = 0; i < 50; i++) seen.add(F.read({ ...base, upper: 0.15 + i * 0.001, nose: 1.2 }).summary);
+  assert.ok(seen.size >= 20, `요약 ${seen.size}/50`);
 });

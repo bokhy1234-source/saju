@@ -31,3 +31,8 @@ test('타로: 서로 다른 3장, 사주 흐름과 교차 해석', () => {
   assert.strictEqual(T.CARDS.length, 78);
   assert.ok(T.CARDS.every(c => c.length === 11 && /^[mwcsp]\d\d$/.test(c[2])));
 });
+
+test('표현: 타로 배열 문장 칸이 모두 30가지 이상', () => {
+  const V = require('./vary');
+  for (const [k, parts] of Object.entries(T.slots())) assert.ok(new Set(V.all(parts)).size >= 30, `${k}: ${new Set(V.all(parts)).size}`);
+});

@@ -1,9 +1,9 @@
 // 해석 엔진: 팔자 → 십신·신강약·용신(억부) → 단정형 해석 문장 (사주풀이, 오늘의 운세, 연애·궁합)
 // 학파: 억부용신 단순화 + 조후 보조. shortcut: 격국·합화·지장간 비중은 미반영, 전문가 검수 후 확장
 (function (root, factory) {
-  if (typeof module !== 'undefined' && module.exports) module.exports = factory();
-  else root.Reading = factory();
-})(this, function () {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./vary'));
+  else root.Reading = factory(root.Vary);
+})(this, function (V) {
   const GAN = '甲乙丙丁戊己庚辛壬癸', ZHI = '子丑寅卯辰巳午未申酉戌亥';
   const ELS = '木火土金水'; // 상생 순서: 木→火→土→金→水→木
   const elOfGan = g => ELS[Math.floor(GAN.indexOf(g) / 2)];
@@ -219,12 +219,85 @@
     水: ['강, 호수, 바다, 온천', '독서, 명상, 여행, 밤 산책', '지혜롭고 유연한 사람'],
   };
 
+  // ── 표현 다양화: 문장 하나를 [도입 × 핵심 × 마무리]로 나눠 사람마다 다른 조합. 칸마다 30가지 이상(테스트로 검사)
+  const LEAD = ['', '사주가 말하는 건 분명합니다.', '돌려 말하지 않겠습니다.', '명식을 펼쳐 보면 바로 보입니다.', '여기가 핵심입니다.', '이 부분은 꼭 기억하세요.',
+    '흐름을 읽으면 이렇습니다.', '팔자에 그대로 쓰여 있습니다.', '역술가라면 여기부터 짚습니다.', '많은 사람이 놓치는 대목입니다.', '결론부터 말하면 이렇습니다.', '운의 방향은 이미 정해져 있습니다.'];
+  const CLOSE = {
+    상승: ['망설이는 사이 지나가는 운이니 먼저 움직이세요.', '이 흐름은 준비된 사람 편입니다.', '지금 씨를 뿌리면 거둘 때가 반드시 옵니다.', '운이 문을 열어 줄 때 들어가는 사람이 이깁니다.', '이런 흐름은 자주 오지 않습니다.',
+      '자신을 믿어도 되는 때입니다.', '작게라도 시작하면 운이 크게 받쳐 줍니다.', '주변의 반대보다 당신의 감이 맞습니다.', '이때 만든 결과가 다음 판의 밑천이 됩니다.', '기회는 소리 없이 옵니다. 눈을 크게 뜨세요.'],
+    조심: ['버티는 사람이 결국 다음 판을 가져갑니다.', '미리 아는 것만으로도 절반은 막습니다.', '지금은 공격보다 수비가 이기는 때입니다.', '무리하지 않으면 잃을 것도 없습니다.', '이 시기만 지나면 흐름이 바뀝니다.',
+      '조급함이 가장 큰 적입니다.', '한 박자 늦추는 것이 오히려 빠른 길입니다.', '몸과 돈, 둘 중 하나는 반드시 지키세요.', '큰 결정은 하룻밤 자고 내리세요.', '지나고 보면 실력을 다진 시간이었다고 말하게 됩니다.'],
+  };
+  const HALF = {
+    first: [['<b>상반기에 승부를 보세요.</b>', '<b>봄에 승부가 납니다.</b>', '<b>앞에서 벌고 뒤에서 지키는 해입니다.</b>', '<b>1~6월이 한 해의 전부입니다.</b>', '<b>출발이 빠른 해입니다.</b>', '<b>초반 기세가 한 해를 끌고 갑니다.</b>'],
+      ['봄까지 벌여 놓은 일이 여름 이후 버팀목이 됩니다.', '하반기에는 새로 벌이기보다 지키는 쪽이 이깁니다.', '여름이 오기 전에 중요한 결정을 끝내 두세요.', '7월부터는 속도를 줄이고 거둔 것을 챙기세요.', '미뤄 둔 일은 상반기 안에 시작해야 탄력을 받습니다.', '가을 이후엔 새 판보다 마무리에 힘을 쓰세요.']],
+    second: [['<b>상반기는 씨 뿌리는 때, 하반기에 거둡니다.</b>', '<b>뒤로 갈수록 좋아지는 해입니다.</b>', '<b>여름이 지나면 흐름이 확 바뀝니다.</b>', '<b>늦게 시동이 걸리는 해입니다.</b>', '<b>가을에 웃는 해입니다.</b>', '<b>후반전에 강한 해입니다.</b>'],
+      ['초반에 일이 더디다고 조급해하지 마세요.', '상반기엔 준비하고, 7월 이후에 움직이세요.', '봄의 고생이 가을의 성과로 돌아옵니다.', '큰 결정은 하반기로 미루는 게 유리합니다.', '상반기에 사람을 모아 두면 하반기에 쓰입니다.', '연말로 갈수록 돈과 기회가 몰립니다.']],
+    even: [['<b>한 해 내내 고르게 흐릅니다.</b>', '<b>큰 기복 없는 해입니다.</b>', '<b>꾸준함이 이기는 해입니다.</b>', '<b>달마다 비슷한 무게로 오는 해입니다.</b>', '<b>마라톤 같은 해입니다.</b>', '<b>한 방보다 누적의 해입니다.</b>'],
+      ['큰 한 방보다 꾸준히 밀고 가는 사람이 이깁니다.', '매달 하나씩 작은 목표를 세우세요.', '일정한 리듬을 지키는 것이 최고의 전략입니다.', '쉬지 않고 쌓으면 연말에 놀랄 만큼 커져 있습니다.', '특정 달에 몰아서 하기보다 나눠서 하세요.', '습관 하나가 한 해의 운을 바꿉니다.']],
+  };
+  const DO_LEAD = ['', '딱 하나만 기억하세요.', '올해의 행동 강령입니다.', '이것이 올해의 열쇠입니다.', '어렵지 않습니다.', '한 줄로 정리하면 이렇습니다.'];
+  const DO_TAIL = {
+    상승: ['', '이것 하나만 지켜도 한 해가 달라집니다.', '실천하는 사람만 운을 가져갑니다.', '올해의 운은 이 행동에 반응합니다.', '작게라도 오늘 시작하세요.', '연말에 이 문장을 다시 보게 될 겁니다.'],
+    조심: ['', '이것만 피해도 반은 성공입니다.', '알면서 당하는 일만은 없게 하세요.', '올해 손해는 대부분 여기서 나옵니다.', '유혹이 올 때 이 문장을 떠올리세요.', '지키는 것도 실력입니다.'],
+  };
+  // 월운 한 줄: 십신별 [상승 추가 2, 조심 추가 2] (+ FUT의 mUp/mDown) × 12운성 꼬리표 = 36가지
+  const MV = {
+    비견: [['내 이름으로 승부할 달', '혼자 결정해도 되는 달'], ['돈거래를 끊어야 할 달', '가까운 사람과 부딪히는 달']],
+    겁재: [['경쟁에서 이기는 달', '배짱이 통하는 달'], ['충동 결제를 막아야 할 달', '빌려준 돈이 안 돌아오는 달']],
+    식신: [['재능이 돈이 되는 달', '먹을 복이 붙는 달'], ['게을러지기 쉬운 달', '과식·과음을 조심할 달']],
+    상관: [['아이디어가 통하는 달', '틀을 깨도 되는 달'], ['윗사람과 부딪히기 쉬운 달', '홧김에 결정하면 후회할 달']],
+    편재: [['돈의 흐름이 커지는 달', '밖으로 나가야 돈이 붙는 달'], ['큰 지출이 생기는 달', '한탕 제안을 피해야 할 달']],
+    정재: [['월급·정산이 들어오는 달', '저축하기 좋은 달'], ['작은 돈에 매달리는 달', '지출 계산에 예민해지는 달']],
+    편관: [['책임이 기회가 되는 달', '승부처를 만나는 달'], ['몸이 먼저 지치는 달', '억울한 일을 조심할 달']],
+    정관: [['윗사람 눈에 드는 달', '자리가 올라가는 달'], ['규칙에 걸리기 쉬운 달', '체면 때문에 손해 보는 달']],
+    편인: [['배움에 운이 붙는 달', '감이 좋은 달'], ['괜히 외로운 달', '계획을 자꾸 바꾸게 되는 달']],
+    정인: [['도장 찍기 좋은 달', '어른의 도움이 오는 달'], ['서류를 꼼꼼히 볼 달', '남 탓하고 싶어지는 달']],
+  };
+  const SUM = {
+    open: ['당신은 <b>{img}</b>입니다.', '한마디로 <b>{img}</b> 같은 사람입니다.', '당신의 사주를 그림으로 그리면 <b>{img}</b>입니다.', '타고난 그릇은 <b>{img}</b>.', '명식의 주인공은 <b>{img}</b>입니다.', '당신을 자연에 빗대면 <b>{img}</b>입니다.'],
+    상승: ['지금 <b>올라가는 10년</b>에 서 있습니다.', '지금은 <b>상승하는 10년</b> 한가운데입니다.', '지금의 10년은 <b>운이 밀어주는 시기</b>입니다.', '<b>바람을 등에 진 10년</b>을 지나고 있습니다.', '<b>판을 키워도 되는 10년</b>입니다.', '인생 그래프로 보면 <b>오르막</b>입니다.'],
+    조심: ['지금 <b>버텨야 하는 10년</b>에 서 있습니다.', '지금은 <b>내실을 다지는 10년</b>입니다.', '지금의 10년은 <b>바람을 안고 걷는 시기</b>입니다.', '<b>뿌리를 내리는 10년</b>을 지나고 있습니다.', '<b>지키는 사람이 이기는 10년</b>입니다.', '인생 그래프로 보면 <b>숨 고르는 구간</b>입니다.'],
+    key: ['<b>{Y}년</b>의 키워드는 <b>{K}</b>.', '<b>{Y}년</b>을 세 단어로 말하면 <b>{K}</b>.', '<b>{Y}년</b> 당신 앞에 놓인 단어는 <b>{K}</b>.', '다가오는 <b>{Y}년</b>은 <b>{K}</b>의 해입니다.', '<b>{Y}년</b>의 열쇠는 <b>{K}</b>.'],
+    month: ['잡아야 할 달은 <b>{M}</b>.', '달력에 표시하세요: <b>{M}</b>.', '승부할 달은 <b>{M}</b>입니다.', '<b>{M}</b>을 놓치지 마세요.'],
+  };
+  const PLEAD = ['', '겉과 속이 다른 사람입니다.', '처음 보는 사람은 절대 모르는 얼굴이 있습니다.', '사주에 숨길 수 없게 적혀 있습니다.', '가까운 사람만 아는 모습이 있습니다.', '사주가 먼저 당신을 설명합니다.'];
+  const ELEAD = ['', '장점과 약점은 한 몸입니다.', '무기와 약점을 함께 짚으면 이렇습니다.', '살면서 이미 겪어 보셨을 겁니다.', '이건 꼭 알고 가세요.', '그래서 같은 일이 반복됩니다.'];
+  const TLEAD = {
+    재물운: ['', '돈 이야기부터 하겠습니다.', '재물궁을 보면 답이 나옵니다.', '돈은 사주에서 가장 정직하게 드러납니다.', '통장 사정은 사주가 먼저 압니다.', '돈의 흐름을 읽으면 이렇습니다.'],
+    '일과 적성': ['', '타고난 일의 그릇을 보면 이렇습니다.', '직업운은 분명합니다.', '어떤 일을 해야 하는지 사주가 말해 줍니다.', '일에서 빛나는 자리는 정해져 있습니다.', '적성은 억지로 바꿀 수 없습니다.'],
+    '연애와 결혼': ['', '인연의 자리를 보면 이렇습니다.', '배우자궁이 말해 주는 것이 있습니다.', '사랑 앞에서 당신은 이런 사람입니다.', '인연은 사주에 먼저 와 있습니다.', '마음의 자리를 읽으면 이렇습니다.'],
+    건강: ['', '몸은 거짓말을 안 합니다.', '오행으로 보면 약한 곳이 보입니다.', '건강은 미리 아는 게 힘입니다.', '타고난 체질은 이렇습니다.', '몸의 약한 고리는 정해져 있습니다.'],
+  };
+  const TCLOSE = {
+    재물운: ['', '이 흐름을 알고 움직이면 손해 볼 일이 없습니다.', '타고난 걸 거스르지 말고 이용하세요.', '알고 쓰면 무기, 모르고 쓰면 약점입니다.', '나이 들수록 더 맞아 들어갑니다.', '돈 앞에서 이 성향이 그대로 나옵니다.'],
+    '일과 적성': ['', '맞는 자리에 가면 같은 노력으로 두 배를 거둡니다.', '이걸 거스르면 일이 고역이 됩니다.', '일 앞에서 이 성향이 그대로 나옵니다.', '경력이 쌓일수록 더 분명해집니다.', '주변에 물어보세요. 다들 고개를 끄덕일 겁니다.'],
+    '연애와 결혼': ['', '인연은 알아보는 사람에게만 옵니다.', '타고난 연애 방식을 알면 덜 다칩니다.', '알고 만나면 같은 실수를 반복하지 않습니다.', '나이 들수록 더 맞아 들어갑니다.', '마음이 가는 쪽보다 편한 쪽을 보세요.'],
+    건강: ['', '물 많이 마시고 잠을 지키세요.', '1년에 한 번 검진이면 충분히 막습니다.', '무리한 날은 반드시 하루 쉬세요.', '스트레스가 쌓이면 여기로 먼저 옵니다.', '평소 습관 하나가 십 년을 지킵니다.'],
+  };
+  const DLEAD = ['', '오늘은 ', '한마디로 ', '오늘의 한 줄: ', '결론부터, ', '오늘 하루는 '];
+  const DCLOSE = {
+    상승: ['', '아침에 먼저 움직이세요.', '미뤄 둔 연락을 오늘 하세요.', '평소보다 한 걸음 더 나가도 됩니다.', '좋은 소식에 귀를 여세요.', '웃는 얼굴이 운을 부릅니다.'],
+    조심: ['', '오늘은 한 박자 쉬어 가세요.', '중요한 결정은 내일로 미루세요.', '말수를 줄이면 손해도 줄어듭니다.', '저녁엔 일찍 쉬는 게 이득입니다.', '지갑과 말, 둘 다 닫으세요.'],
+  };
+  // 테스트용: 조합 칸 목록
+  function slots() {
+    const o = { 'year.상승': [LEAD, ['핵심'], CLOSE.상승], 'year.조심': [LEAD, ['핵심'], CLOSE.조심], 'persona': [PLEAD, ELEAD], 'summary': [SUM.open, SUM.상승, SUM.key, SUM.month] };
+    for (const k of Object.keys(HALF)) o['half.' + k] = HALF[k];
+    for (const t of ['상승', '조심']) { o['do.' + t] = [DO_LEAD, ['핵심'], DO_TAIL[t]]; o['today.' + t] = [DLEAD, ['핵심'], DCLOSE[t]]; }
+    for (const [g, v] of Object.entries(MV)) { o['month.' + g + '.상승'] = [[FUT[g].mUp, ...v[0]], STAGE.map(s => s[1])]; o['month.' + g + '.조심'] = [[FUT[g].mDown, ...v[1]], STAGE.map(s => s[1])]; }
+    for (const k of Object.keys(TLEAD)) o['topic.' + k] = [TLEAD[k], TCLOSE[k]];
+    return o;
+  }
+
   // c: 명식, opts: { now, month, pastChecks:[{year,text}], status:{love:'솔로'|'연애중'|'기혼', job:'직장'|'사업'|'학생'|''} }
   function read(c, opts = {}) {
     const now = opts.now || new Date().getFullYear(), monthNow = opts.month || new Date().getMonth() + 1;
     const status = opts.status || {}, checks = opts.pastChecks || [];
     const a = analyze(c), me = a.me, Pl = c.pillars;
     const [img, hook, edge] = DAY_MASTER[me];
+    const seed = ['year', 'month', 'day', 'hour', 'minute', 'gender'].map(k => c.input[k]).join('-') + (c.input.place ? c.input.place.name : '');
+    const pk = (arr, salt) => V.pick(arr, seed, salt), j = (...xs) => xs.filter(Boolean).join(' ');
     const top = [0, 1, 2, 3, 4].reduce((x, y) => (a.groupCount[y] > a.groupCount[x] ? y : x));
     const missing = [0, 1, 2, 3, 4].filter(g => a.groupCount[g] === 0);
     const female = c.input.gender === 'F';
@@ -233,7 +306,7 @@
     const F = (gz, t) => FUT[tenGod(me, gz[0])][t === '상승' ? 'up' : 'down'];
 
     const season = SEASON[Pl.month[1]];
-    const persona = `당신은 <b>${SEASON_KO[season]}에 태어난 ${img}</b>입니다. ${hook}<br><br>${JOHU[me][season]}<br><br>${edge}<br><br>` +
+    const persona = `당신은 <b>${SEASON_KO[season]}에 태어난 ${img}</b>입니다. ${j(pk(PLEAD, 'pl'), hook)}<br><br>${JOHU[me][season]}<br><br>${j(pk(ELEAD, 'el'), edge)}<br><br>` +
       `${MANY[GROUP[top]][0]} ${missing.length ? NONE[GROUP[missing[0]]] : ''}`;
 
     // 지나온 길: 신뢰용으로 짧게. 직전 10년 한 줄 + 가장 뚜렷했던 해 2개
@@ -248,28 +321,26 @@
     for (let k = 0; k < 12; k++) {
       const m = (monthNow - 1 + k) % 12 + 1, y = now + Math.floor((monthNow - 1 + k) / 12), gz = monthGZ(y, m), t = tone(a, gz), tg = tenGod(me, gz[0]);
       const ev = clash(gz[1], Pl.day[1]) ? ' · 이동·변동 수' : LIUHE[gz[1]] === Pl.day[1] ? ' · 반가운 인연' : '';
-      months.push({ y, m, tone: t, tg, stage: stage(me, gz[1])[1], text: FUT[tg][t === '상승' ? 'mUp' : 'mDown'] + ev });
+      months.push({ y, m, tone: t, tg, stage: stage(me, gz[1])[1], text: pk(t === '상승' ? [FUT[tg].mUp, ...MV[tg][0]] : [FUT[tg].mDown, ...MV[tg][1]], `m${y}.${m}`) + ev });
     }
     const inY = [];
     for (let m = 1; m <= 12; m++) { const gz = monthGZ(Y, m); inY.push({ m, tone: tone(a, gz), tg: tenGod(me, gz[0]) }); }
     const h1 = inY.slice(0, 6).filter(x => x.tone === '상승').length, h2 = inY.slice(6).filter(x => x.tone === '상승').length;
-    const half = h1 > h2 ? '<b>상반기에 승부를 보세요.</b> 봄까지 벌여 놓은 일이 여름 이후 버팀목이 됩니다. 하반기에는 새로 벌이기보다 지키는 쪽이 이깁니다.'
-      : h2 > h1 ? '<b>상반기는 씨 뿌리는 때, 하반기에 거둡니다.</b> 초반에 일이 더디다고 조급해하지 마세요. 여름이 지나면 흐름이 확 바뀝니다.'
-        : '<b>한 해 내내 고르게 흐릅니다.</b> 큰 한 방보다 꾸준히 밀고 가는 사람이 이기는 해입니다.';
+    const hk = HALF[h1 > h2 ? 'first' : h2 > h1 ? 'second' : 'even'], half = `${pk(hk[0], 'h0')} ${pk(hk[1], 'h1')}`;
     const good = inY.filter(x => x.tone === '상승'), bad = inY.filter(x => x.tone === '조심');
     const year = {
       year: Y, gz: ygz, tone: yt, keys: yf.key,
       scene: scene(me, ygz[0], '해', yt), stage: stage(me, ygz[1]),
-      text: (yt === '상승' ? yf.up : yf.down) + event(ygz[1], Pl.day[1]),
+      text: j(pk(LEAD, 'yl'), (yt === '상승' ? yf.up : yf.down) + event(ygz[1], Pl.day[1]), pk(CLOSE[yt], 'yc')),
       half, best: good.slice(0, 3).map(x => `${x.m}월(${FUT[x.tg].mUp})`), worst: bad.slice(0, 2).map(x => `${x.m}월(${FUT[x.tg].mDown})`),
-      do: yt === '상승' ? yf.do : yf.avoid, doLabel: yt === '상승' ? '이렇게 하세요' : '이것만은 피하세요',
+      do: j(pk(DO_LEAD, 'dol'), yt === '상승' ? yf.do : yf.avoid, pk(DO_TAIL[yt], 'dot')), doLabel: yt === '상승' ? '이렇게 하세요' : '이것만은 피하세요',
     };
 
     // 10년 흐름
     const dy = c.daYun.filter(d => d.startYear <= now).pop(), next = c.daYun.find(d => d.startYear > now);
     const decades = [];
-    if (dy) { const t = tone(a, dy.ganZhi), f = FUT[tenGod(me, dy.ganZhi[0])]; decades.push({ label: `지금의 10년 · ${ages(dy)} (${dy.startYear}~${dy.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, dy.ganZhi[0], '10년', t), stage: stage(me, dy.ganZhi[1]), text: F(dy.ganZhi, t), tip: t === '상승' ? f.do : f.avoid }); }
-    if (next) { const t = tone(a, next.ganZhi), f = FUT[tenGod(me, next.ganZhi[0])]; decades.push({ label: `다음 10년 · ${ages(next)} (${next.startYear}~${next.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, next.ganZhi[0], '10년', t), stage: stage(me, next.ganZhi[1]), text: F(next.ganZhi, t), tip: t === '상승' ? f.do : f.avoid }); }
+    if (dy) { const t = tone(a, dy.ganZhi), f = FUT[tenGod(me, dy.ganZhi[0])]; decades.push({ label: `지금의 10년 · ${ages(dy)} (${dy.startYear}~${dy.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, dy.ganZhi[0], '10년', t), stage: stage(me, dy.ganZhi[1]), text: j(pk(LEAD, 'd0l'), F(dy.ganZhi, t), pk(CLOSE[t], 'd0c')), tip: t === '상승' ? f.do : f.avoid }); }
+    if (next) { const t = tone(a, next.ganZhi), f = FUT[tenGod(me, next.ganZhi[0])]; decades.push({ label: `다음 10년 · ${ages(next)} (${next.startYear}~${next.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, next.ganZhi[0], '10년', t), stage: stage(me, next.ganZhi[1]), text: j(pk(LEAD, 'd1l'), F(next.ganZhi, t), pk(CLOSE[t], 'd1c')), tip: t === '상승' ? f.do : f.avoid }); }
 
     const bestM = gods => months.find(x => x.tone === '상승' && gods.includes(x.tg));
     const g = MANY[GROUP[top]];
@@ -298,8 +369,11 @@
       `· 가면 좋은 곳: <b>${place}</b><br>· 해 두면 좋은 것: <b>${act}</b><br>· 당신을 돕는 사람: <b>${helper}</b><br>` +
       `· 행운의 색 <b>${color}</b>, 방향 <b>${dir}</b>, 숫자 <b>${num}</b>`;
 
-    const summary = `당신은 <b>${img}</b>. ${decades[0] ? `지금 <b>${decades[0].tone === '상승' ? '올라가는' : '버텨야 하는'} 10년</b>에 서 있고, ` : ''}` +
-      `<b>${Y}년</b>의 키워드는 <b>${yf.key.map(k => '#' + k).join(' ')}</b>입니다.` + (good.length ? ` 잡아야 할 달은 <b>${good.slice(0, 3).map(x => x.m + '월').join(', ')}</b>.` : '');
+    const summary = j(pk(SUM.open, 'so').replace('{img}', img), decades[0] && pk(SUM[decades[0].tone], 'sd'),
+      pk(SUM.key, 'sk').replace('{Y}', Y).replace('{K}', yf.key.map(k => '#' + k).join(' ')),
+      good.length && pk(SUM.month, 'sm').replace('{M}', good.slice(0, 3).map(x => x.m + '월').join(', ')));
+    // 주제별 풀이에 도입·마무리 문장을 붙임(마무리는 '돈이 들어오는 달' 같은 줄 앞에)
+    topics.forEach(tp => { const [t, b] = tp, cut = b.indexOf('<br>') < 0 ? b.length : b.indexOf('<br>'); tp[1] = j(pk(TLEAD[t], 'tl' + t), b.slice(0, cut), pk(TCLOSE[t], 'tc' + t)) + b.slice(cut); });
 
     // 인생 그래프: 대운별 흐름 한눈에
     const life = c.daYun.map(d => ({ from: d.startYear - birth, to: d.startYear - birth + 9, start: d.startYear, tone: tone(a, d.ganZhi), stage: stage(me, d.ganZhi[1])[1], now: d === dy, past: d.startYear + 9 < now }));
@@ -309,6 +383,7 @@
   // 오늘의 운세: 오늘 일진(day 간지)이 내 일간에 무엇인지(십신) + 용신 여부 + 내 일지와 충·합
   function today(c, dayGZ) {
     const a = analyze(c), me = a.me, tg = tenGod(me, dayGZ[0]), t = tone(a, dayGZ), [up, down, money, love, work] = DAY[tg];
+    const seedT = ['year', 'month', 'day', 'hour', 'gender'].map(k => c.input[k]).join('-') + dayGZ;
     let stars = t === '상승' ? 4 : 2;
     const z = c.pillars.day[1];
     if (LIUHE[dayGZ[1]] === z) stars++;
@@ -316,7 +391,7 @@
     stars = Math.max(1, Math.min(5, stars));
     const luckyHours = [...ZHI].map((zz, i) => [zz, i]).filter(([zz]) => el(zz) === a.yong).map(([, i]) => HOURS[i]);
     return {
-      stars, tone: t, head: t === '상승' ? up : down,
+      stars, tone: t, head: (V.pick(DLEAD, seedT, 'dl') + (t === '상승' ? up : down)) + '.', say: V.pick(DCLOSE[t], seedT, 'dc'),
       lines: [['돈', money], ['연애', love], ['일', work]],
       note: clash(dayGZ[1], z) ? '오늘은 일정이 틀어지거나 말다툼이 생기기 쉽습니다. 한 템포 쉬어 가세요.' : LIUHE[dayGZ[1]] === z ? '오늘은 반가운 연락이나 좋은 만남이 있습니다.' : '',
       color: LUCK[a.yong][0], hours: luckyHours.slice(0, 2),
@@ -341,5 +416,5 @@
     return { score, verdict, lines, style: LOVE_STYLE[d1[0]], partnerStyle: LOVE_STYLE[d2[0]] };
   }
 
-  return { tenGod, analyze, read, today, match, tone, yearGZ, monthGZ, josa, scene, stage, LOVE_STYLE };
+  return { tenGod, analyze, read, today, match, tone, yearGZ, monthGZ, josa, scene, stage, slots, LOVE_STYLE };
 });
