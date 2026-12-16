@@ -28,6 +28,7 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:12px 0; }
   .lead { border:2px solid var(--ink); font-size:18px; margin-top:20px; }
   .tag { display:inline-block; font-size:13px; padding:0 8px; border-radius:20px; margin-left:6px; border:1px solid currentColor; vertical-align:2px; }
+  .keys { color:var(--seal); font-weight:700; margin:4px 0 10px; } .past { font-size:14px; opacity:.85; }
   .t-상승 { color:var(--up); } .t-조심 { color:var(--down); }
   .period { border-left:3px solid var(--line); padding:2px 0 2px 14px; margin:16px 0; } .period.now { border-left-color:var(--seal); }
   .months { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:15px; }
@@ -200,13 +201,19 @@
     $('saju').innerHTML = `
       <div class="card lead">${r.summary}</div>
       <h2>타고난 나</h2><div>${r.persona}</div>
-      <h2>지나온 길</h2>
-      ${r.past.map(p => `<div class="period"><h3>${p.label} ${tag(p.tone)}</h3>${p.text}</div>`).join('') || '<p class="note">아직 지나온 대운이 짧아요.</p>'}
-      <h2>앞으로의 운</h2>
-      ${r.future.map((f, i) => `<div class="period${i === 0 ? ' now' : ''}"><h3>${f.label} ${tag(f.tone)}</h3>${f.text}</div>`).join('')}
-      <h3>앞으로 12개월</h3>
+      <div class="card past"><small>🔎 지나온 길 — 맞는지만 살짝 확인해 보세요</small><br>${r.pastBrief.map(x => `· ${x}`).join('<br>') || '아직 지나온 대운이 짧아요.'}</div>
+      <h2>${r.year.year}년 운세 ${tag(r.year.tone)}</h2>
+      <p class="keys">${r.year.keys.map(k => '#' + k).join(' ')}</p>
+      <div>${r.year.text}</div><p>${r.year.half}</p>
+      ${r.year.best.length ? `<p>🟢 <b>잡아야 할 달</b>: ${r.year.best.join(', ')}</p>` : ''}
+      ${r.year.worst.length ? `<p>🔴 <b>조심할 달</b>: ${r.year.worst.join(', ')}</p>` : ''}
+      <div class="card"><b>${r.year.doLabel}</b><br>${r.year.do}</div>
+      <h2>앞으로 12개월</h2>
       <div class="months">${r.months.map(x => `<div><b>${x.y}.${x.m}</b> ${tag(x.tone)}<br><small>${x.text}</small></div>`).join('')}</div>
+      <h2>10년 큰 흐름</h2>
+      ${r.decades.map((d, i) => `<div class="period${i === 0 ? ' now' : ''}"><h3>${d.label} ${tag(d.tone)}</h3><p class="keys">${d.keys.map(k => '#' + k).join(' ')}</p>${d.text}<br><small>👉 ${d.tip}</small></div>`).join('')}
       ${r.topics.map(([t, b]) => `<h2>${t}</h2><div>${b}</div>`).join('')}
+      <h2>운 올리는 법</h2><div class="card">${r.boost}</div>
       <div class="card" style="margin-top:36px">🧠 <b>성격검사로 사주와 비교하기</b> <small>(1분)</small><br><small>타고난 사주와 지금의 나는 얼마나 같을까요?</small>
         <button type="button" class="ghost" id="goBf">시작하기</button><div id="bf"></div></div>
       <details><summary>전문가용 명식 보기</summary>${proHtml()}</details>`;
@@ -268,7 +275,7 @@
       if (chosen.length < 3) return ($('tHint').textContent = `이번엔 ${Tarot.POS[chosen.length]} 카드를 골라 주세요. (${chosen.length}/3)`);
       $('deck').querySelectorAll('button').forEach(x => (x.disabled = true));
       const topic = document.querySelector('[name=topic]:checked').value;
-      const t = Tarot.read(chosen, topic, r ? r.yearTone : '상승', r ? r.year : new Date().getFullYear());
+      const t = Tarot.read(chosen, topic, r ? r.yearTone : '상승', r ? r.year_ : new Date().getFullYear());
       $('tHint').textContent = '카드를 펼쳤어요.';
       $('tOut').innerHTML = t.lines.map(l => `<div class="card tcard"><div class="face${l.reversed ? ' rev' : ''}">${l.name}<br>${l.en}</div><div><b>${l.pos}</b> · ${l.name}${l.reversed ? ' (역방향)' : ''}<br>${l.text}</div></div>`).join('') +
         (r ? `<div class="card lead">${t.combo}</div>` : '') + '<button type="button" class="ghost" id="again">다시 뽑기</button>';

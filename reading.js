@@ -147,6 +147,28 @@
     };
   }
 
+  // 미래 풀이: 십신별 { 키워드, 상승 장면, 조심 장면, 하세요, 피하세요, 월(상승), 월(조심) }
+  const FUT = {
+    비견: { key: ['독립', '내 이름', '경쟁'], up: '드디어 내 판을 벌릴 때가 왔습니다. 남 눈치 보며 미뤄 왔던 독립, 창업, 내 이름을 건 일에 운이 붙습니다. 비슷한 처지의 동료가 든든한 힘이 됩니다.', down: '내 밥그릇을 노리는 사람이 늘어납니다. 가까운 사람일수록 경쟁자가 되고, "같이 하자"는 말에 넘어가면 돈과 사람을 한꺼번에 잃습니다.', do: '혼자 결정하고 혼자 책임지세요. 이때 내린 결정이 다음 10년을 만듭니다.', avoid: '동업, 보증, 돈 빌려주기. 이 세 가지만 피해도 반은 성공입니다.', mUp: '내 일을 벌이기 좋은 달', mDown: '동업·보증은 절대 안 되는 달' },
+    겁재: { key: ['승부', '배짱', '지출'], up: '판을 뒤집을 배짱이 생깁니다. 경쟁 입찰, 승진 경쟁, 오디션처럼 붙어서 이기는 일에 유독 강해집니다. 망설이던 승부수를 던지세요.', down: '돈이 새는 구멍이 여기저기 생깁니다. 빌려준 돈은 안 돌아오고, "이번 한 번만" 하는 충동이 큰 손해로 돌아옵니다.', do: '이긴 직후 새는 돈부터 막으세요. 번 돈의 절반은 손댈 수 없는 곳에 넣어 두세요.', avoid: '충동 결제, 큰 지출, 지인과의 돈거래.', mUp: '승부수를 던질 달', mDown: '지갑이 새는 달, 카드를 잠그세요' },
+    식신: { key: ['여유', '재능', '먹을 복'], up: '먹고사는 걱정이 한결 줄어듭니다. 마음에 여유가 생기니 재능이 저절로 흘러나오고, 취미로 하던 일이 돈이 되는 신기한 경험을 합니다.', down: '편한 게 독이 됩니다. 늘어지는 사이 남이 내 자리를 차지하고, 먹고 쉬는 데 돈과 시간이 새어 나갑니다.', do: '하고 싶던 걸 지금 시작하세요. 이때 시작한 일이 오래가는 밥줄이 됩니다.', avoid: '현실 안주, 과식과 과음.', mUp: '새 일을 시작하면 술술 풀리는 달', mDown: '늘어지면 손해 보는 달' },
+    상관: { key: ['돌파', '변화', '말'], up: '답답한 틀을 깨고 나가는 시기입니다. 이직, 독립, 전공을 바꾸는 결정까지 전부 기회로 바뀝니다. 당신의 말과 아이디어가 사람을 움직입니다.', down: '말 한마디가 화근입니다. 윗사람과 정면으로 부딪히고, 홧김에 사표를 던지거나 관계를 끊으면 두고두고 후회합니다.', do: '바꾸고 싶은 건 바꾸세요. 대신 떠날 때는 웃으며 떠나세요.', avoid: '감정적인 말, 홧김의 결정, 계약서 없는 약속.', mUp: '이직·도전에 문이 열리는 달', mDown: '말실수 하나가 크게 번지는 달' },
+    편재: { key: ['큰돈', '이동', '사업'], up: '큰돈의 흐름이 내 쪽으로 옵니다. 사업 확장, 투자, 이사, 해외 같은 큰 움직임에 운이 실립니다. 판을 크게 벌일수록 크게 들어옵니다.', down: '크게 들어오는 만큼 크게 나갑니다. "확실한 투자"라는 말, 지인의 사업 제안이 이 시기 최대의 함정입니다.', do: '움직이세요. 가만히 있으면 돈이 비껴갑니다. 들어온 돈은 즉시 묶어 두세요.', avoid: '한탕 투자, 남의 말만 믿은 투자, 무리한 대출.', mUp: '큰돈이 움직이는 달', mDown: '투자 권유를 거절해야 하는 달' },
+    정재: { key: ['저축', '안정', '내 집'], up: '성실하게 쌓아 온 것이 통장에 찍히기 시작합니다. 월급이 오르고, 목돈이 모이고, 내 집 마련 같은 묵직한 결실이 옵니다.', down: '아끼고 아껴도 돈 걱정이 떠나지 않습니다. 작은 돈에 매달리다 정작 큰 기회는 놓칩니다.', do: '꾸준함이 무기입니다. 자동이체 하나가 몇 년 뒤 큰 차이를 만듭니다.', avoid: '아끼다 기회를 놓치는 것, "쪼잔하다"는 평판.', mUp: '들어올 돈이 들어오는 달', mDown: '돈 걱정에 잠 못 드는 달' },
+    편관: { key: ['책임', '승부', '압박'], up: '무거운 책임이 주어지지만 그게 곧 기회입니다. 큰 프로젝트, 관리자 자리, 어려운 시험. 버텨 내면 한 단계 위로 올라섭니다.', down: '위에서 누르고 옆에서 치는 압박이 옵니다. 몸과 마음이 동시에 지치고, 억울한 일을 당하기 쉽습니다.', do: '피하지 말고 맞서세요. 이 시기를 넘긴 사람은 다음 판의 주인공이 됩니다.', avoid: '과로, 무리한 일정, 법적 다툼.', mUp: '큰일을 맡아 빛나는 달', mDown: '과로와 압박을 조심할 달' },
+    정관: { key: ['인정', '승진', '명예'], up: '드디어 인정받습니다. 승진, 합격, 좋은 회사, 반듯한 인연까지. 그동안 지켜 온 원칙이 보상으로 돌아옵니다.', down: '체면과 규칙에 묶여 숨이 막힙니다. 남의 시선 때문에 정작 하고 싶은 일을 계속 미룹니다.', do: '단정하게, 규칙대로. 지금은 정석이 가장 빠른 길입니다.', avoid: '편법, 지각, 약속 어기기. 작은 흠이 크게 보이는 때입니다.', mUp: '인정받고 합격하는 달', mDown: '체면 구길 일을 피해야 하는 달' },
+    편인: { key: ['공부', '직감', '전환'], up: '남들이 못 보는 길이 보입니다. 새로운 공부, 자격증, 전문 분야로 방향을 틀면 크게 됩니다. 직감이 유난히 잘 맞습니다.', down: '생각만 많고 손에 잡히는 게 없습니다. 이유 없이 외롭고, 시작한 일을 자꾸 바꾸다 시간만 갑니다.', do: '배우세요. 지금 배운 기술이 다음 10년의 무기가 됩니다.', avoid: '혼자 고립되는 것, 이것저것 손대다 끝을 못 보는 것.', mUp: '직감이 맞아떨어지는 달', mDown: '잡생각이 많아지는 달' },
+    정인: { key: ['귀인', '문서', '합격'], up: '귀인이 나타납니다. 계약, 합격, 집 문서처럼 도장 찍는 일이 술술 풀리고, 어른의 도움으로 막혔던 길이 뚫립니다.', down: '남에게 기대다 기회를 놓칩니다. 누가 해 주길 기다리는 사이 시간이 흘러갑니다.', do: '도움을 청하세요. 지금은 혼자보다 둘이 빠릅니다. 문서는 꼼꼼히.', avoid: '남에게만 기대는 것, 서류 확인 없이 도장 찍는 것.', mUp: '귀인과 좋은 문서가 들어오는 달', mDown: '남에게 기대다 놓치는 달' },
+  };
+  // 용신 기운별 운 올리는 법: [장소, 활동, 귀인]
+  const BOOST = {
+    木: ['숲길, 공원, 수목원처럼 나무가 많은 곳', '아침 산책, 식물 키우기, 새로운 공부 시작', '기획력 있고 앞장서는 사람'],
+    火: ['햇볕 잘 드는 곳, 바닷가 일출, 관악산처럼 바위가 불꽃처럼 솟은 산', '땀 나는 운동, 발표, SNS로 나를 드러내기', '밝고 표현력 좋은 사람'],
+    土: ['넓은 들판, 흙길 등산로, 고향', '규칙적인 식사, 저축, 집 정리', '묵직하고 믿음직한 사람'],
+    金: ['단단한 바위산, 잘 정돈된 도시, 전시관', '버리기와 정리, 근력 운동, 악기 연주', '원칙이 분명하고 결단이 빠른 사람'],
+    水: ['강, 호수, 바다, 온천', '독서, 명상, 여행, 밤 산책', '지혜롭고 유연한 사람'],
+  };
+
   // c: 명식, opts: { now, month, pastChecks:[{year,text}], status:{love:'솔로'|'연애중'|'기혼', job:'직장'|'사업'|'학생'|''} }
   function read(c, opts = {}) {
     const now = opts.now || new Date().getFullYear(), monthNow = opts.month || new Date().getMonth() + 1;
@@ -157,46 +179,60 @@
     const missing = [0, 1, 2, 3, 4].filter(g => a.groupCount[g] === 0);
     const female = c.input.gender === 'F';
     const birth = c.input.year;
-    const ages = d => `${d.startYear - birth}~${d.startYear - birth + 9}세 (${d.startYear}~${d.startYear + 9}년)`;
+    const ages = d => `${d.startYear - birth}~${d.startYear - birth + 9}세`;
+    const F = (gz, t) => FUT[tenGod(me, gz[0])][t === '상승' ? 'up' : 'down'];
 
     const persona = `당신은 <b>${img}</b>입니다. ${hook}<br><br>${edge}<br><br>` +
-      `${MANY[GROUP[top]][0]} ${missing.length ? NONE[GROUP[missing[0]]] : ''}<br><br>` +
-      (a.strong ? '한마디로, 남이 끌어 주길 기다리면 안 되는 사주입니다. 내가 밀고 나갈 때 운이 열립니다.' : '한마디로, 혼자 버티면 안 되는 사주입니다. 사람과 배움의 힘을 빌릴 때 운이 열립니다.');
+      `${MANY[GROUP[top]][0]} ${missing.length ? NONE[GROUP[missing[0]]] : ''}`;
 
-    // 지나온 길: 지금 이전의 대운별 + 그 안의 특정 연도(과거 신호)
-    const past = c.daYun.filter(d => d.startYear + 9 < now && d.startYear - birth >= 5).map(d => {
-      const t = tone(a, d.ganZhi), tg = tenGod(me, d.ganZhi[0]);
-      const yrs = checks.filter(x => x.year >= d.startYear && x.year <= d.startYear + 9).map(x => x.text);
-      return { label: ages(d), tone: t, text: pick(tg, t, 2) + (yrs.length ? `<br>${yrs.join(' ')}` : '') };
-    });
+    // 지나온 길: 신뢰용으로 짧게. 직전 10년 한 줄 + 가장 뚜렷했던 해 2개
+    const lastDy = c.daYun.filter(d => d.startYear + 9 < now && d.startYear - birth >= 5).pop();
+    const pastBrief = [];
+    if (lastDy) { const t = tone(a, lastDy.ganZhi); pastBrief.push(`<b>${lastDy.startYear}~${lastDy.startYear + 9}년</b>, ${pick(tenGod(me, lastDy.ganZhi[0]), t, 2)}`); }
+    checks.slice().sort((x, y) => y.year - x.year).slice(0, 2).reverse().forEach(x => pastBrief.push(x.text));
 
-    // 앞으로: 지금 대운, 올해·내년, 다음 대운, 12개월
-    const dy = c.daYun.filter(d => d.startYear <= now).pop(), next = c.daYun.find(d => d.startYear > now);
-    const future = [];
-    if (dy) { const t = tone(a, dy.ganZhi); future.push({ label: `지금의 10년 · ${ages(dy)}`, tone: t, text: pick(tenGod(me, dy.ganZhi[0]), t, 0) }); }
-    const years = monthNow >= 11 ? [now + 1, now + 2] : [now, now + 1];
-    years.forEach(y => { const gz = yearGZ(y), t = tone(a, gz); future.push({ label: `${y}년`, tone: t, text: pick(tenGod(me, gz[0]), t, 0) + event(gz[1], Pl.day[1]) }); });
-    if (next) { const t = tone(a, next.ganZhi); future.push({ label: `다음 10년 · ${ages(next)}`, tone: t, text: pick(tenGod(me, next.ganZhi[0]), t, 0) }); }
+    // 올해(11월 이후면 내년): 키워드, 본문, 상·하반기, 잡을 달·피할 달
+    const Y = monthNow >= 11 ? now + 1 : now, ygz = yearGZ(Y), yt = tone(a, ygz), yf = FUT[tenGod(me, ygz[0])];
     const months = [];
     for (let k = 0; k < 12; k++) {
       const m = (monthNow - 1 + k) % 12 + 1, y = now + Math.floor((monthNow - 1 + k) / 12), gz = monthGZ(y, m), t = tone(a, gz), tg = tenGod(me, gz[0]);
-      months.push({ y, m, label: `${y}년 ${m}월`, tone: t, tg, text: pick(tg, t, 4) + (clash(gz[1], Pl.day[1]) ? ' · 변동' : LIUHE[gz[1]] === Pl.day[1] ? ' · 인연' : '') });
+      const ev = clash(gz[1], Pl.day[1]) ? ' · 이동·변동 수' : LIUHE[gz[1]] === Pl.day[1] ? ' · 반가운 인연' : '';
+      months.push({ y, m, tone: t, tg, text: FUT[tg][t === '상승' ? 'mUp' : 'mDown'] + ev });
     }
-    const bestM = (gods) => months.find(x => x.tone === '상승' && gods.includes(x.tg));
-    const goodM = months.filter(x => x.tone === '상승').map(x => `${x.m}월`), badM = months.filter(x => x.tone === '조심').map(x => `${x.m}월`);
+    const inY = [];
+    for (let m = 1; m <= 12; m++) { const gz = monthGZ(Y, m); inY.push({ m, tone: tone(a, gz), tg: tenGod(me, gz[0]) }); }
+    const h1 = inY.slice(0, 6).filter(x => x.tone === '상승').length, h2 = inY.slice(6).filter(x => x.tone === '상승').length;
+    const half = h1 > h2 ? '<b>상반기에 승부를 보세요.</b> 봄까지 벌여 놓은 일이 여름 이후 버팀목이 됩니다. 하반기에는 새로 벌이기보다 지키는 쪽이 이깁니다.'
+      : h2 > h1 ? '<b>상반기는 씨 뿌리는 때, 하반기에 거둡니다.</b> 초반에 일이 더디다고 조급해하지 마세요. 여름이 지나면 흐름이 확 바뀝니다.'
+        : '<b>한 해 내내 고르게 흐릅니다.</b> 큰 한 방보다 꾸준히 밀고 가는 사람이 이기는 해입니다.';
+    const good = inY.filter(x => x.tone === '상승'), bad = inY.filter(x => x.tone === '조심');
+    const year = {
+      year: Y, gz: ygz, tone: yt, keys: yf.key,
+      text: (yt === '상승' ? yf.up : yf.down) + event(ygz[1], Pl.day[1]),
+      half, best: good.slice(0, 3).map(x => `${x.m}월(${FUT[x.tg].mUp})`), worst: bad.slice(0, 2).map(x => `${x.m}월(${FUT[x.tg].mDown})`),
+      do: yt === '상승' ? yf.do : yf.avoid, doLabel: yt === '상승' ? '이렇게 하세요' : '이것만은 피하세요',
+    };
 
+    // 10년 흐름
+    const dy = c.daYun.filter(d => d.startYear <= now).pop(), next = c.daYun.find(d => d.startYear > now);
+    const decades = [];
+    if (dy) { const t = tone(a, dy.ganZhi), f = FUT[tenGod(me, dy.ganZhi[0])]; decades.push({ label: `지금의 10년 · ${ages(dy)} (${dy.startYear}~${dy.startYear + 9}년)`, tone: t, keys: f.key, text: F(dy.ganZhi, t), tip: t === '상승' ? f.do : f.avoid }); }
+    if (next) { const t = tone(a, next.ganZhi), f = FUT[tenGod(me, next.ganZhi[0])]; decades.push({ label: `다음 10년 · ${ages(next)} (${next.startYear}~${next.startYear + 9}년)`, tone: t, keys: f.key, text: F(next.ganZhi, t), tip: t === '상승' ? f.do : f.avoid }); }
+
+    const bestM = gods => months.find(x => x.tone === '상승' && gods.includes(x.tg));
     const g = MANY[GROUP[top]];
     const topics = [];
-    topics.push(['재물운', (a.strong ? '돈을 감당할 그릇이 큰 사주입니다. ' : a.groupCount[2] >= 3 ? '돈은 눈앞에 많이 오가는데 손에 쥐는 힘이 약합니다. 큰돈보다 지키는 돈이 먼저입니다. ' : '한 방보다 차곡차곡 쌓는 돈이 맞는 사주입니다. ') + g[2] +
-      ((m => (m ? ` 앞으로 1년 중 돈이 들어오는 달은 <b>${m.m}월</b>입니다.` : ''))(bestM(['편재', '정재', '식신'])))]);
+    const moneyM = bestM(['편재', '정재', '식신']);
+    topics.push(['재물운', (a.strong ? '돈을 담을 그릇이 큰 사주입니다. 벌 줄도 알고 감당할 줄도 압니다. ' : a.groupCount[2] >= 3 ? '돈은 눈앞에 많이 오가는데 손에 쥐는 힘이 약합니다. 큰돈보다 지키는 돈이 먼저입니다. ' : '한 방보다 차곡차곡 쌓는 돈이 맞는 사주입니다. 조급해지는 순간 손해가 납니다. ') + g[2] +
+      (moneyM ? `<br>돈이 들어오는 달: <b>${moneyM.y}년 ${moneyM.m}월</b>` : '')]);
     const jobGods = { 직장: [['정관', '편관'], '승진·이직 타이밍'], 사업: [['편재', '정재', '식신'], '매출이 뛰는 달'], 학생: [['정인', '편인', '정관'], '시험·합격운이 좋은 달'] }[status.job];
     const jm = jobGods && bestM(jobGods[0]);
     topics.push(['일과 적성', `잘 맞는 분야는 <b>${g[1]}</b>입니다. ${a.groupCount[3] ? '' : '윗사람 밑에서 오래 버티는 체질이 아닙니다. '}${a.groupCount[1] ? '재능을 드러낼수록 기회가 옵니다.' : '조용히 실력을 쌓아 결과로 증명하는 사람입니다.'}` +
       (jm ? `<br>${jobGods[1]}: <b>${jm.y}년 ${jm.m}월</b>` : '')]);
     const spouseEl = groupEl(me, female ? 3 : 2), spouseGod = tenGod(me, Pl.day[1]), spouseN = a.groupCount[female ? 3 : 2];
-    const loveYear = years.find(y => [...yearGZ(y)].some(ch => el(ch) === spouseEl));
+    const loveYear = [Y, Y + 1].find(y => [...yearGZ(y)].some(ch => el(ch) === spouseEl));
     const loveText = status.love === '기혼'
-      ? `배우자 자리에 <b>${josa(spouseGod, '이가')}</b> 앉아 있어, ${josa(SPOUSE[spouseGod], '과와')} 사는 사주입니다. ${years.some(y => clash(yearGZ(y)[1], Pl.day[1])) ? '앞으로 2년 안에 부부 사이에 큰 변화가 한 번 옵니다. 대화가 답입니다.' : '서로 맞춰 가면 갈수록 편해지는 관계입니다.'}`
+      ? `배우자 자리에 <b>${josa(spouseGod, '이가')}</b> 앉아 있어, ${josa(SPOUSE[spouseGod], '과와')} 사는 사주입니다. ${[Y, Y + 1].some(y => clash(yearGZ(y)[1], Pl.day[1])) ? '앞으로 2년 안에 부부 사이에 큰 변화가 한 번 옵니다. 그때 대화를 피하지 마세요.' : '서로 맞춰 갈수록 편해지는 관계입니다.'}`
       : `<b>${josa(SPOUSE[spouseGod], '과와')}</b> 인연이 깊은 사주입니다. ` +
         (spouseN === 0 ? '사주에 인연의 기운이 드러나 있지 않아, 기다리면 안 오고 직접 나서야 옵니다. ' : spouseN >= 3 ? '인연은 많은데 고르기가 어렵습니다. 끌림 말고 신뢰로 고르세요. ' : '') +
         (loveYear ? `<b>${loveYear}년</b>에 인연의 기운이 들어옵니다.${status.love === '연애중' ? ' 지금 관계가 한 단계 나아갑니다.' : ' 이때 만나는 사람을 놓치지 마세요.'}` : `앞으로 2년은 인연보다 내 삶을 다지는 때입니다.${status.love === '연애중' ? ' 지금 사람을 지키는 게 먼저입니다.' : ''}`);
@@ -204,15 +240,16 @@
     const zero = Object.keys(c.elements).filter(k => c.elements[k] === 0);
     const weak = zero.length ? zero : [Object.keys(c.elements).reduce((x, y) => (c.elements[y] < c.elements[x] ? y : x))];
     topics.push(['건강', `<b>${weak.map(e => ORGAN[e]).join(' / ')}</b> 쪽이 약하게 타고났습니다. 피곤이 쌓이면 여기부터 신호가 옵니다.<br><small>운세로 보는 경향일 뿐, 건강 문제는 꼭 의사와 상의하세요.</small>`]);
-    const [color, dir, num] = LUCK[a.yong];
-    topics.push(['나를 살리는 기운', `<b>${KO[a.yong]}</b>의 기운이 당신을 살립니다. 행운의 색 <b>${color}</b>, 방향 <b>${dir}</b>, 숫자 <b>${num}</b>.`]);
 
-    const cur = future[0];
-    const summary = `당신은 <b>${img}</b>. ${dy ? `지금 <b>${cur.tone === '상승' ? '올라가는' : '버텨야 하는'} 10년</b>에 서 있고, ` : ''}` +
-      `${years[0]}년은 <b>${future.find(f => f.label === `${years[0]}년`).tone}운</b>입니다. ` +
-      (goodM.length ? `잡아야 할 달은 <b>${goodM.slice(0, 3).join(', ')}</b>` : '') + (badM.length ? `, 몸을 낮출 달은 <b>${badM.slice(0, 2).join(', ')}</b>입니다.` : '입니다.');
+    const [place, act, helper] = BOOST[a.yong], [color, dir, num] = LUCK[a.yong];
+    const boost = `당신을 살리는 기운은 <b>${KO[a.yong]}</b>입니다.<br>` +
+      `· 가면 좋은 곳: <b>${place}</b><br>· 해 두면 좋은 것: <b>${act}</b><br>· 당신을 돕는 사람: <b>${helper}</b><br>` +
+      `· 행운의 색 <b>${color}</b>, 방향 <b>${dir}</b>, 숫자 <b>${num}</b>`;
 
-    return { analysis: a, summary, persona, past, future, months, topics, traits: traits(a, me), yearTone: future.find(f => f.label === `${years[0]}년`).tone, year: years[0] };
+    const summary = `당신은 <b>${img}</b>. ${decades[0] ? `지금 <b>${decades[0].tone === '상승' ? '올라가는' : '버텨야 하는'} 10년</b>에 서 있고, ` : ''}` +
+      `<b>${Y}년</b>의 키워드는 <b>${yf.key.map(k => '#' + k).join(' ')}</b>입니다.` + (good.length ? ` 잡아야 할 달은 <b>${good.slice(0, 3).map(x => x.m + '월').join(', ')}</b>.` : '');
+
+    return { analysis: a, summary, persona, pastBrief, year, months, decades, topics, boost, traits: traits(a, me), yearTone: yt, year_: Y };
   }
 
   // 오늘의 운세: 오늘 일진(day 간지)이 내 일간에 무엇인지(십신) + 용신 여부 + 내 일지와 충·합

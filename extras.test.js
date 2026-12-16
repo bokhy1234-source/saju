@@ -24,7 +24,7 @@ test('타로: 서로 다른 3장, 사주 흐름과 교차 해석', () => {
   for (let k = 0; k < 50; k++) {
     const picks = T.draw(3, rand);
     assert.strictEqual(new Set(picks.map(p => p.i)).size, 3);
-    const r = T.read(picks, '연애', '좋음', 2027);
+    const r = T.read(picks, '연애', '상승', 2027);
     assert.strictEqual(r.lines.length, 3);
     assert.ok(r.combo.includes('2027') && !/undefined/.test(r.combo + JSON.stringify(r.lines)));
   }

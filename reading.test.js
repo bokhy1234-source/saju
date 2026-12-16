@@ -38,10 +38,11 @@ test('해석: 과거·미래·월별·주제가 채워지고 빈 값이 없음 (
     const c = S.chart({ year: y, month: m, day: d, hour: h, minute: 0, place: { lon: 126.98, tz: 'Asia/Seoul' }, gender: g });
     const r = R.read(c, { now: 2026, month: 12, pastChecks: S.pastChecks(c, 2026, 6), status: { love: '솔로', job: '직장' } });
     assert.ok(!bad.test(r.summary) && !bad.test(r.persona), `${y} summary`);
-    assert.ok(r.past.length >= 1 && r.future.length >= 3 && r.months.length === 12 && r.topics.length === 5, `${y} shape`);
-    [...r.past, ...r.future, ...r.months].forEach(x => assert.ok(['상승', '조심'].includes(x.tone) && !bad.test(x.text + x.label), `${y} ${x.label}`));
+    assert.ok(r.pastBrief.length <= 3 && r.months.length === 12 && r.topics.length === 4 && r.decades.length >= 1 && r.boost, `${y} shape`);
+    [r.year, ...r.decades, ...r.months].forEach(x => assert.ok(['상승', '조심'].includes(x.tone) && !bad.test(x.text), `${y} ${x.text}`));
     r.topics.forEach(([t, b]) => assert.ok(!bad.test(b), `${y} ${t}`));
-    assert.strictEqual(r.months[0].label, '2026년 12월');
+    assert.strictEqual(r.year.year, 2027); assert.strictEqual(r.year_, 2027);
+    assert.deepStrictEqual([r.months[0].y, r.months[0].m, r.months[1].y, r.months[1].m], [2026, 12, 2027, 1]);
     assert.ok(Object.values(r.traits).every(v => [1, 0, -1].includes(v)));
   }
 });

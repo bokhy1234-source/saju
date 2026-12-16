@@ -38,13 +38,13 @@
     return deck.slice(0, n).map(i => ({ i, reversed: rand() < 0.3 }));
   }
 
-  // picks: draw 결과, yearTone: 사주 올해 흐름('좋음'|'보통'|'주의'), year: 연도
+  // picks: draw 결과, yearTone: 사주 올해 흐름('상승'|'조심'), year: 연도
   function read(picks, topic, yearTone, year) {
     const lines = picks.map((p, k) => {
       const [name, en, up, rev, upT, revT] = CARDS[p.i];
       return { pos: POS[k], name, en, reversed: p.reversed, tone: p.reversed ? revT : upT, text: p.reversed ? rev : up };
     });
-    const ft = lines[2].tone, st = yearTone === '좋음' ? 1 : yearTone === '주의' ? -1 : 0;
+    const ft = lines[2].tone, st = yearTone === '상승' ? 1 : yearTone === '조심' ? -1 : 0;
     const combo = ft === st
       ? `사주로 본 ${year}년 흐름(${yearTone})과 미래 카드가 <b>같은 방향</b>을 가리킵니다. ${ft > 0 ? '믿고 움직여도 좋습니다.' : ft < 0 ? '이번엔 서두르지 말고 지키는 쪽을 택하세요.' : '결과는 지금의 선택에 달려 있습니다.'}`
       : ft > st
