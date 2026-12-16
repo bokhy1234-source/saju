@@ -31,6 +31,16 @@
   .keys { color:var(--seal); font-weight:700; margin:4px 0 10px; } .past { font-size:14px; opacity:.85; }
   .scene { font-family:serif; font-size:17px; line-height:1.7; border-left:4px solid var(--seal); }
   .life { display:flex; gap:3px; align-items:flex-end; height:90px; margin:8px 0 2px; } .life div { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; text-align:center; font-size:10px; } .life i { display:block; border-radius:3px 3px 0 0; } .life .up i { background:var(--up); } .life .dn i { background:var(--down); } .life .past { opacity:.35; } .life .now i { outline:2px solid var(--ink); }
+  .streak { margin-top:14px; font-size:15px; }
+  .dscore { display:flex; gap:16px; align-items:center; } .ring { flex:0 0 96px; height:96px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-direction:column; background:radial-gradient(var(--card) 60%, transparent 61%), conic-gradient(var(--c) calc(var(--p)*1%), var(--line) 0); }
+  .ring b { font-size:32px; line-height:1; } .ring small { font-size:12px; }
+  .grade { display:inline-block; padding:1px 10px; border-radius:20px; color:#fff; font-weight:700; font-size:14px; } .gup { background:var(--up); } .gdn { background:var(--down); }
+  .cat { margin:10px 0; } .cath { display:flex; align-items:center; gap:8px; } .cath b:first-child { width:72px; } .bar { flex:1; height:10px; background:var(--line); border-radius:5px; overflow:hidden; } .bar i { display:block; height:100%; } .bar .up { background:var(--up); } .bar .dn { background:var(--down); }
+  .hours { display:grid; grid-template-columns:repeat(12,1fr); gap:2px; } .hours div { text-align:center; padding:8px 0; border-radius:4px; font-size:13px; color:#fff; } .hours .up { background:var(--up); } .hours .dn { background:#c9a7a3; } .hours .best { outline:3px solid var(--ink); }
+  .lucky { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; text-align:center; } .lucky div { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 2px; font-size:20px; } .lucky small { display:block; font-size:11px; color:var(--sub); } .lucky b { display:block; font-size:13px; word-break:keep-all; }
+  .mission { margin-top:18px; border-color:var(--seal); }
+  .week { display:flex; gap:6px; align-items:flex-end; height:110px; } .week div { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; text-align:center; } .week i { display:block; border-radius:4px 4px 0 0; } .week .up i { background:var(--up); } .week .dn i { background:var(--down); } .week .now small { font-weight:700; }
+  label.inline { display:flex; gap:8px; align-items:center; font-weight:400; margin-top:14px; } label.inline input { width:auto; }
   .t-상승 { color:var(--up); } .t-조심 { color:var(--down); }
   .period { border-left:3px solid var(--line); padding:2px 0 2px 14px; margin:16px 0; } .period.now { border-left-color:var(--seal); }
   .months { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:15px; }
@@ -67,11 +77,12 @@
 <main>
   <header><h1>명(命) <span>사주·관상</span></h1></header>
   <nav role="tablist">
-    <button role="tab" data-tab="saju">사주풀이</button>
     <button role="tab" data-tab="today">오늘의 운세</button>
+    <button role="tab" data-tab="saju">사주풀이</button>
     <button role="tab" data-tab="face">관상</button>
     <button role="tab" data-tab="love">연애·궁합</button>
     <button role="tab" data-tab="tarot">타로</button>
+    <button role="tab" data-tab="bigfive">성격검사</button>
   </nav>
 
   <!-- 생년월일 입력: 사주·오늘·연애 탭에서 함께 씀 -->
@@ -98,11 +109,12 @@
         <div><label for="loveSt">연애 상태</label><select id="loveSt"><option value="솔로">솔로</option><option value="연애중">연애 중</option><option value="기혼">기혼</option></select></div>
         <div><label for="job">하는 일</label><select id="job"><option value="직장">직장인</option><option value="사업">사업·자영업</option><option value="학생">학생·취준</option><option value="">그 외</option></select></div>
       </div>
+      <label class="inline"><input type="checkbox" id="remember" checked> 이 기기에 기억하기 <small class="note">(다음부터 바로 오늘의 운세)</small></label>
       <button class="primary">풀이 보기</button>
       <p class="err" id="err" role="alert"></p>
     </form>
   </section>
-  <div class="me" id="meLine" hidden><span id="meText"></span><button type="button" id="edit">정보 수정</button></div>
+  <div class="me" id="meLine" hidden><span id="meText"></span><button type="button" id="edit">정보 수정</button><button type="button" id="forget">기억 지우기</button></div>
 
   <section id="saju" class="tab" hidden></section>
   <section id="today" class="tab" hidden></section>
@@ -128,6 +140,12 @@
     <div id="matchOut"></div>
   </section>
 
+  <section id="bigfive" class="tab" hidden>
+    <h2>성격검사 <small>(Big Five · 1분)</small></h2>
+    <p>심리학에서 가장 널리 쓰는 성격 5요인(사교성·배려심·성실성·예민함·호기심)을 10문항으로 재요. 생년월일을 넣었다면 <b>타고난 사주 성향과 지금의 나</b>를 비교해 드려요.</p>
+    <div id="bf"></div>
+  </section>
+
   <section id="tarot" class="tab" hidden>
     <h2>타로 <small>(78장 · 재미로 보는 오늘의 고민)</small></h2>
     <div class="choice"><label><input type="radio" name="topic" value="전반적인 운" checked>전반</label><label><input type="radio" name="topic" value="연애">연애</label><label><input type="radio" name="topic" value="일과 돈">일·돈</label></div>
@@ -143,14 +161,15 @@
 <script src="vary.js"></script>
 <script src="engine.js"></script>
 <script src="reading.js"></script>
+<script src="daily.js"></script>
 <script src="bigfive.js"></script>
 <script src="tarot.js"></script>
 <script src="face.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tag = t => `<span class="tag t-${t}">${t}</span>`;
-  const NEEDS_BIRTH = ['saju', 'today', 'love'];
-  let me = null, r = null, tab = 'saju';
+  const NEEDS_BIRTH = ['saju', 'today', 'love'], SAVE = 'myeong.me', VISITS = 'myeong.visits', DONE = 'myeong.mission';
+  let me = null, r = null, tab = 'today';
 
   // ── 탭 ──
   function show(name) {
@@ -163,6 +182,7 @@
     if (!need || me) { $(name).hidden = false; render(name); }
   }
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.tab));
+  $('forget').onclick = () => { try { [SAVE, VISITS, DONE].forEach(k => localStorage.removeItem(k)); } catch (x) { /* 무시 */ } location.reload(); };
   $('edit').onclick = () => { $('birth').hidden = false; $('meLine').hidden = true; document.querySelectorAll('.tab').forEach(s => (s.hidden = true)); };
 
   // ── 출생지 검색 ──
@@ -196,8 +216,13 @@
     const now = new Date();
     r = Reading.read(me, { now: now.getFullYear(), month: now.getMonth() + 1, pastChecks: Saju.pastChecks(me, now.getFullYear(), 6), status: { love: $('loveSt').value, job: $('job').value } });
     $('meText').textContent = `${y}.${m}.${d} · ${$('hour').selectedOptions[0].text} · ${place.name} · ${g.value === 'F' ? '여성' : '남성'}`;
-    show(NEEDS_BIRTH.includes(tab) ? tab : 'saju');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // 기억하기: 이 기기(localStorage)에만 저장, 서버로 보내지 않음
+    try {
+      if ($('remember').checked) localStorage.setItem(SAVE, JSON.stringify({ date: $('date').value, hour: $('hour').value, place, g: g.value, love: $('loveSt').value, job: $('job').value }));
+      else localStorage.removeItem(SAVE);
+    } catch (x) { /* 사생활 보호 모드 등: 저장 못 해도 진행 */ }
+    show(NEEDS_BIRTH.includes(tab) ? tab : 'today');
+    if (!e.restored) window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   function render(name) {
@@ -205,6 +230,7 @@
     if (name === 'today') renderToday();
     if (name === 'love') renderLove();
     if (name === 'tarot' && !$('deck').children.length) renderTarot();
+    if (name === 'bigfive') renderBigFive();
   }
 
   // ── 사주풀이 ──
@@ -229,9 +255,9 @@
       ${r.topics.map(([t, b]) => `<h2>${t}</h2><div>${b}</div>`).join('')}
       <h2>운 올리는 법</h2><div class="card">${r.boost}</div>
       <div class="card" style="margin-top:36px">🧠 <b>성격검사로 사주와 비교하기</b> <small>(1분)</small><br><small>타고난 사주와 지금의 나는 얼마나 같을까요?</small>
-        <button type="button" class="ghost" id="goBf">시작하기</button><div id="bf"></div></div>
+        <button type="button" class="ghost" id="goBf">성격검사 하러 가기</button></div>
       <details><summary>전문가용 명식 보기</summary>${proHtml()}</details>`;
-    $('goBf').onclick = () => { $('goBf').hidden = true; renderBigFive(); };
+    $('goBf').onclick = () => { show('bigfive'); window.scrollTo({ top: 0 }); };
   }
   function proHtml() {
     const P = me.pillars, cols = [P.hour, P.day, P.month, P.year], a = r.analysis;
@@ -246,20 +272,81 @@
       box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
       bf[+box.dataset.i] = +b.dataset.v;
       if (bf.includes(null)) return;
-      const cmp = BigFive.compare(r.traits, BigFive.score(bf)), same = cmp.filter(x => x.match).length;
+      const sc = BigFive.score(bf);
+      if (!r) {
+        $('bfOut').innerHTML = `<div class="card lead">당신은 ${Object.entries(BigFive.TRAIT).map(([k, [, hi, lo]]) => sc[k] > 0 ? hi : sc[k] < 0 ? lo : '').filter(Boolean).slice(0, 3).join(', ') || '어느 쪽으로도 치우치지 않은'} 사람이에요.</div>` +
+          Object.entries(BigFive.TRAIT).map(([k, [name, hi, lo]]) => `<h3>${name}</h3>${sc[k] > 0 ? `<b>${hi}</b> 쪽이에요.` : sc[k] < 0 ? `<b>${lo}</b> 쪽이에요.` : '상황에 따라 달라지는 편이에요.'}`).join('') +
+          '<div class="card" style="margin-top:20px">생년월일을 넣으면 <b>타고난 사주 성향과 비교</b>해 드려요.<button type="button" class="ghost" id="bfBirth">사주 입력하러 가기</button></div>';
+        $('bfBirth').onclick = () => show('saju');
+        return;
+      }
+      const cmp = BigFive.compare(r.traits, sc), same = cmp.filter(x => x.match).length;
       $('bfOut').innerHTML = `<div class="card lead">사주와 지금의 나, 5가지 중 <b>${same}가지</b>가 같아요.</div>` +
         cmp.map(x => `<h3>${x.name} ${x.match ? '<span class="tag t-상승">타고난 대로</span>' : '<span class="tag t-조심">달라짐</span>'}</h3>${x.text}`).join('');
     });
   }
 
   // ── 오늘의 운세 ──
+  // 출석: 이 기기에만 날짜 목록 저장 → 연속 방문일
+  function visit(today) {
+    let v = [];
+    try { v = JSON.parse(localStorage.getItem(VISITS)) || []; } catch (x) { v = []; }
+    if (!v.includes(today)) { v.push(today); v = v.slice(-60); try { localStorage.setItem(VISITS, JSON.stringify(v)); } catch (x) { /* 저장 불가 */ } }
+    let n = 0; const d = new Date();
+    while (v.includes(`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`)) { n++; d.setDate(d.getDate() - 1); }
+    return { streak: n, total: v.length };
+  }
+  const WD = '일월화수목금토';
   function renderToday() {
-    const d = new Date(), gz = Saju.dayGZ(d.getFullYear(), d.getMonth() + 1, d.getDate()), t = Reading.today(me, gz);
-    $('today').innerHTML = `<h2>${d.getMonth() + 1}월 ${d.getDate()}일 오늘의 운세</h2>
-      <div class="card lead"><div class="stars">${'★'.repeat(t.stars)}${'☆'.repeat(5 - t.stars)}</div><b>${t.head}</b>${t.say ? ` ${t.say}` : ''}${t.note ? `<br>${t.note}` : ''}</div>
-      ${t.lines.map(([k, v]) => `<h3>${k}</h3>${v}`).join('')}
-      <h3>행운</h3>색 <b>${t.color}</b>${t.hours.length ? ` · 시간 <b>${t.hours.join(', ')}</b>` : ''}
-      <p class="note" style="margin-top:24px">오늘의 운세는 오늘 날짜의 간지(일진)가 내 사주의 중심 글자(일간)와 어떤 관계인지, 그리고 나에게 필요한 기운인지로 봅니다. 매일 자정에 바뀌어요.</p>`;
+    const now = new Date(), t = Daily.daily(me, now), wk = Daily.week(me, now, 7), v = visit(t.date);
+    let done = false; try { done = localStorage.getItem(DONE) === t.date; } catch (x) { /* 무시 */ }
+    const bar = x => `<span class="bar"><i style="width:${x}%" class="${x >= 55 ? 'up' : 'dn'}"></i></span>`;
+    const tm = wk[1];
+    $('today').innerHTML = `
+      <div class="streak">🔥 <b>${v.streak}일 연속</b> 확인 중 <small>· 지금까지 ${v.total}일</small></div>
+      <h2>${now.getMonth() + 1}월 ${now.getDate()}일 (${WD[now.getDay()]}) 오늘의 운세</h2>
+      <div class="card lead dscore"><div class="ring" style="--p:${t.total};--c:var(--${t.total >= 55 ? 'up' : 'down'})"><b>${t.total}</b><small>점</small></div>
+        <div><span class="grade g${t.total >= 55 ? 'up' : 'dn'}">${t.grade}</span> ${t.gradeText}<br><b>${t.head}</b>${t.say ? ` ${t.say}` : ''}${t.note ? `<br><small>${t.note}</small>` : ''}</div></div>
+      <h3>분야별 운세</h3>
+      ${t.cats.map(c => `<div class="cat"><div class="cath"><b>${c.name}</b> ${bar(c.score)} <b>${c.score}</b></div><small>${c.text}</small></div>`).join('')}
+      <h3>시간대별 운</h3>
+      <div class="hours">${t.hours.map(h => `<div class="${h.tone === '상승' ? 'up' : 'dn'}${t.best.some(b => b.i === h.i) ? ' best' : ''}"><b>${h.short}</b></div>`).join('')}</div>
+      <p>👍 좋은 시간: <b>${t.best.map(h => h.name).join(', ')}</b><br>✋ 조심할 시간: <b>${t.worst.name}</b></p>
+      <h3>오늘의 행운</h3>
+      <div class="lucky"><div>🎨<small>색</small><b>${t.lucky.color}</b></div><div>🔢<small>숫자</small><b>${t.lucky.number}</b></div><div>🧭<small>방향</small><b>${t.lucky.dir}</b></div><div>🍚<small>음식</small><b>${t.lucky.food}</b></div><div>🎁<small>아이템</small><b>${t.lucky.item}</b></div></div>
+      <div class="card mission"><b>오늘의 미션</b><br>${t.mission}<button type="button" class="ghost" id="mDone"${done ? ' disabled' : ''}>${done ? '✅ 완료했어요' : '완료하기'}</button></div>
+      <h3>이번 주 흐름</h3>
+      <div class="week">${wk.map((x, k) => `<div class="${x.total >= 55 ? 'up' : 'dn'}${k === 0 ? ' now' : ''}"><i style="height:${x.total}%"></i><small>${k === 0 ? '오늘' : WD[x.date.getDay()]}</small></div>`).join('')}</div>
+      <div class="card">🔮 <b>내일 미리보기</b>: <b>${tm.total}점</b>${tm.total > t.total ? ', 오늘보다 좋아집니다' : tm.total < t.total ? ', 오늘보다 한풀 꺾입니다' : ''}. 자세한 풀이는 내일 0시에 열려요.</div>
+      <button type="button" class="primary" id="share">📤 오늘의 운세 카드 저장·공유</button>
+      <p class="note" style="margin-top:24px">오늘의 운세는 오늘의 간지(일진 ${t.gz})가 내 사주의 중심 글자(일간)와 어떤 관계인지(${t.tenGod}), 나에게 필요한 기운인지, 그날의 기세(12운성 ${t.stage[0]})로 점수를 매깁니다. 시간대는 그날의 시주로 봅니다. 매일 자정에 바뀌어요.</p>`;
+    $('mDone').onclick = () => { try { localStorage.setItem(DONE, t.date); } catch (x) { /* 무시 */ } $('mDone').textContent = '✅ 완료했어요'; $('mDone').disabled = true; };
+    $('share').onclick = () => shareCard(t, now);
+  }
+  // 공유용 세로 카드(1080×1350) 그리기 → 공유 또는 저장
+  function shareCard(t, now) {
+    const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
+    const g = cv.getContext('2d'), F = 'system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    g.fillStyle = '#f6f1e7'; g.fillRect(0, 0, 1080, 1350);
+    g.strokeStyle = '#b0302a'; g.lineWidth = 6; g.strokeRect(40, 40, 1000, 1270);
+    g.fillStyle = '#1f1d1a'; g.textAlign = 'center';
+    g.font = `600 44px ${F}`; g.fillText(`${now.getMonth() + 1}월 ${now.getDate()}일 오늘의 운세`, 540, 160);
+    g.fillStyle = t.total >= 55 ? '#2f6b4f' : '#b0302a'; g.font = `800 220px ${F}`; g.fillText(t.total, 540, 430);
+    g.font = `700 64px ${F}`; g.fillText(`${t.grade} · ${t.gradeText}`, 540, 530);
+    g.fillStyle = '#1f1d1a'; g.font = `500 44px ${F}`;
+    const wrap = (txt, y, max = 22) => { const words = txt.replace(/<[^>]+>/g, '').split(' '); let line = ''; for (const w of words) { if ((line + w).length > max) { g.fillText(line.trim(), 540, y); y += 62; line = ''; } line += w + ' '; } g.fillText(line.trim(), 540, y); return y + 62; };
+    let y = wrap(t.head, 650);
+    g.font = `500 38px ${F}`; g.fillStyle = '#6b645a';
+    y = wrap(t.cats.map(c => `${c.name} ${c.score}`).join(' · '), y + 30, 30);
+    g.fillStyle = '#1f1d1a'; g.font = `600 40px ${F}`;
+    y = wrap(`행운의 색 ${t.lucky.color} · 숫자 ${t.lucky.number}`, y + 30);
+    wrap(`미션: ${t.mission}`, y + 10, 24);
+    g.fillStyle = '#b0302a'; g.font = `700 40px ${F}`; g.fillText('명(命) 사주·관상', 540, 1250);
+    cv.toBlob(async b => {
+      const file = new File([b], `오늘의운세-${t.date}.png`, { type: 'image/png' });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: '오늘의 운세' }); } catch (x) { return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click();
+    }, 'image/png');
   }
 
   // ── 연애·궁합 ──
@@ -339,7 +426,16 @@
     }
   };
 
-  show('saju');
+  // 기억해 둔 정보가 있으면 바로 오늘의 운세
+  (() => {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(SAVE)); } catch (x) { s = null; }
+    if (s && s.date && s.place && s.g) {
+      $('date').value = s.date; $('hour').value = s.hour || ''; place = s.place; $('place').value = s.place.name;
+      document.querySelector(`[name=g][value=${s.g}]`).checked = true; $('loveSt').value = s.love || '솔로'; $('job').value = s.job || '';
+      $('f').onsubmit({ preventDefault() {}, restored: true });
+    } else show('today');
+  })();
 </script>
 </body>
 </html>

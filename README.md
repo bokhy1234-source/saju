@@ -3,7 +3,7 @@
 생년월일시와 출생지로 사주팔자를 계산하고(입춘·절입 기준, 진태양시·한국 서머타임 보정), 과거 검증 문장과 시주 역추적을 제공합니다.
 
 - 화면: `index.html` (정적 페이지, 계산은 브라우저에서 실행)
-- `vary.js` 문장 다양화(문장 칸마다 30가지 이상 조합, 같은 사람은 같은 문장) · `engine.js` 만세력 계산 · `reading.js` 사주풀이·오늘의 운세·궁합 · `face.js` 관상 · `bigfive.js` 성격검사 · `tarot.js` 타로 (78장)
+- `daily.js` 오늘의 운세(총운 점수·분야 5개·시간대·행운·미션·7일 흐름) · `vary.js` 문장 다양화(문장 칸마다 30가지 이상 조합, 같은 사람은 같은 문장) · `engine.js` 만세력 계산 · `reading.js` 사주풀이·오늘의 운세·궁합 · `face.js` 관상 · `bigfive.js` 성격검사 · `tarot.js` 타로 (78장)
 - 테스트: `npm install && npm test`
 - `vendor/lunar.js`: [lunar-javascript](https://github.com/6tail/lunar-javascript) (MIT)
 - `data/kr.json`: 국내 시·군·구 중심 경도 ([korea-sigungu-geocoding](https://github.com/sh5080/korea-sigungu-geocoding), MIT)
