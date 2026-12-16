@@ -16,7 +16,7 @@ const kr = gj.features.map(f => {
   const sido = SIDO[f.properties.sig_cd.slice(0, 2)];
   if (!sido) throw new Error('알 수 없는 시도 코드 ' + f.properties.sig_cd);
   const name = f.properties.sig_kor_nm.replace(/시(?=\S+구$)/, '시 '); // 전주시완산구 → 전주시 완산구
-  return [`${sido} ${name}`, avg(0)];
+  return [`${sido} ${name.startsWith(sido) ? name.replace(/^\S+ /, '') : name}`, avg(0)]; // 서울 서울시 노원구 → 서울 노원구
 }).sort((a, b) => a[0].localeCompare(b[0], 'ko'));
 fs.writeFileSync(out('kr.json'), JSON.stringify(kr));
 
