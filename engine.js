@@ -68,11 +68,11 @@
   // 어떤 해에 이 명식이 '사건'을 예고하는지: 규칙별 [점수, 문장]
   function yearSignals(c, y) {
     const z = yearZhi(y), out = [];
-    if (c.daYun.some(d => d.startYear === y)) out.push([3, '인생의 방향이 바뀌는 전환점이었습니다. 진로나 생활 방식을 새로 정하게 되는 운이에요']);
-    if (clash(z, c.pillars.day[1])) out.push([3, '생활 환경이 크게 흔들리는 운이었습니다. 이사, 이직, 관계 정리 같은 변화요']);
-    if (clash(z, c.pillars.month[1])) out.push([2, '집안이나 소속(가족, 학교, 직장)에 변동이 생기기 쉬운 해였습니다']);
-    if (LIUHE[z] === c.pillars.day[1]) out.push([1, '새로운 인연이나 중요한 약속·계약이 들어오는 해였습니다']);
-    if (c.pillars.hour && clash(z, c.pillars.hour[1])) out.push([2, '계획하던 일이나 자녀·후배 관련으로 예상 밖의 변화가 있던 해였습니다']);
+    if (c.daYun.some(d => d.startYear === y)) out.push([3, '인생의 방향을 새로 틀었습니다']);
+    if (clash(z, c.pillars.day[1])) out.push([3, '사는 곳, 일, 사람 중 하나가 크게 흔들렸습니다']);
+    if (clash(z, c.pillars.month[1])) out.push([2, '집안이나 소속(학교·직장)에 변동이 있었습니다']);
+    if (LIUHE[z] === c.pillars.day[1]) out.push([1, '중요한 인연이나 계약이 들어왔습니다']);
+    if (c.pillars.hour && clash(z, c.pillars.hour[1])) out.push([2, '계획하던 일에 예상 밖의 변수가 생겼습니다']);
     return out;
   }
 
@@ -84,8 +84,11 @@
       if (s.length) rows.push({ year: y, score: s.reduce((a, x) => a + x[0], 0), text: s.sort((a, b) => b[0] - a[0])[0][1] });
     }
     const picked = rows.sort((a, b) => b.score - a.score || b.year - a.year).slice(0, n);
-    return picked.sort((a, b) => a.year - b.year).map(r => ({ year: r.year, text: `${r.year}년 무렵은 ${r.text}.` }));
+    return picked.sort((a, b) => a.year - b.year).map(r => ({ year: r.year, text: `<b>${r.year}년</b>, ${r.text}.` }));
   }
 
-  return { EL_KO, chart, pastChecks, tzOffset, localToUtc };
+  // 그날의 일진(일주 간지): 오늘의 운세용
+  const dayGZ = (y, m, d) => Solar.fromYmd(y, m, d).getLunar().getDayInGanZhi();
+
+  return { EL_KO, chart, pastChecks, dayGZ, tzOffset, localToUtc };
 });

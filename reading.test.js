@@ -36,12 +36,30 @@ test('해석: 과거·미래·월별·주제가 채워지고 빈 값이 없음 (
   const bad = /undefined|NaN|null/;
   for (const [y, m, d, h, g] of [[1983, 5, 1, 7, 'F'], [1990, 6, 15, undefined, 'M'], [2001, 12, 25, 23, 'F'], [1965, 2, 4, 4, 'M']]) {
     const c = S.chart({ year: y, month: m, day: d, hour: h, minute: 0, place: { lon: 126.98, tz: 'Asia/Seoul' }, gender: g });
-    const r = R.read(c, 2026, 12);
+    const r = R.read(c, { now: 2026, month: 12, pastChecks: S.pastChecks(c, 2026, 6), status: { love: '솔로', job: '직장' } });
     assert.ok(!bad.test(r.summary) && !bad.test(r.persona), `${y} summary`);
     assert.ok(r.past.length >= 1 && r.future.length >= 3 && r.months.length === 12 && r.topics.length === 5, `${y} shape`);
-    [...r.past, ...r.future, ...r.months].forEach(x => assert.ok(['좋음', '보통', '주의'].includes(x.tone) && !bad.test(x.text + x.label), `${y} ${x.label}`));
+    [...r.past, ...r.future, ...r.months].forEach(x => assert.ok(['상승', '조심'].includes(x.tone) && !bad.test(x.text + x.label), `${y} ${x.label}`));
     r.topics.forEach(([t, b]) => assert.ok(!bad.test(b), `${y} ${t}`));
     assert.strictEqual(r.months[0].label, '2026년 12월');
     assert.ok(Object.values(r.traits).every(v => [1, 0, -1].includes(v)));
   }
+});
+
+test('오늘의 운세: 별 1~5, 문장 채워짐 / 일진 2000-01-01 戊午', () => {
+  assert.strictEqual(S.dayGZ(2000, 1, 1), '戊午');
+  const c = S.chart({ year: 1983, month: 5, day: 1, hour: 8, minute: 0, place: { lon: 128.8, tz: 'Asia/Seoul' }, gender: 'F' });
+  for (let d = 1; d <= 30; d++) {
+    const t = R.today(c, S.dayGZ(2026, 11, d));
+    assert.ok(t.stars >= 1 && t.stars <= 5 && t.head && t.lines.length === 3 && t.color);
+  }
+});
+
+test('궁합: 일간 합(甲-己) + 일지 합이면 높은 점수, 일지 충이면 감점', () => {
+  const fake = (day, els) => ({ pillars: { year: '甲子', month: '甲子', day, hour: null }, elements: els, input: { gender: 'F' } });
+  const els = { 木: 2, 火: 1, 土: 1, 金: 1, 水: 1 };
+  const hi = R.match(fake('甲子', els), fake('己丑', els)), lo = R.match(fake('甲子', els), fake('庚午', els));
+  assert.ok(hi.score > lo.score, `${hi.score} > ${lo.score}`);
+  assert.ok(hi.lines.some(l => l.includes('일간이 합')) && lo.lines.some(l => l.includes('부딪힙니다')));
+  assert.ok(hi.score <= 98 && lo.score >= 35);
 });
