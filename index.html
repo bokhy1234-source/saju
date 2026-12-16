@@ -28,8 +28,16 @@
   .bars div { display:flex; align-items:center; gap:8px; } .bars i { display:inline-block; height:12px; background:var(--ink); border-radius:3px; }
   .yun { display:flex; gap:6px; overflow-x:auto; } .yun div { flex:0 0 auto; border:1px solid var(--line); border-radius:8px; padding:6px 10px; text-align:center; background:#fffdf8; font-size:14px; } .yun b { display:block; font-size:20px; }
   .check { border-left:3px solid var(--seal); background:#fffdf8; padding:12px 14px; margin:12px 0; border-radius:0 10px 10px 0; }
-  .check .btns { display:flex; gap:6px; margin-top:8px; } .check button { flex:1; padding:8px; background:var(--paper); border:1px solid var(--line); }
+  .check .btns { display:flex; gap:6px; margin-top:8px; } .check button { flex:1; padding:8px 4px; font-size:15px; white-space:nowrap; background:var(--paper); border:1px solid var(--line); }
   .check button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+  .sug { border:1px solid var(--line); border-radius:10px; background:#fffdf8; margin-top:4px; overflow:hidden; }
+  .sug button { display:block; width:100%; text-align:left; padding:10px 12px; background:none; border-bottom:1px solid var(--line); border-radius:0; }
+  .sug button:last-child { border-bottom:0; } .sug small { color:var(--sub); }
+  .picked { color:var(--sub); font-size:14px; margin-top:4px; }
+  .err:empty { display:none; } .err { background:#fbeceb; padding:10px 12px; border-radius:10px; }
+  .card { background:#fffdf8; border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:16px; }
+  .ghost { margin-top:10px; padding:12px; width:100%; background:var(--paper); border:1px solid var(--ink); }
+  footer { margin-top:48px; color:var(--sub); font-size:12px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -38,17 +46,19 @@
   <h1>나의 사주 <span>命</span></h1>
   <p class="sub">태어난 날과 곳을 알려주세요. 시간을 몰라도 괜찮아요.</p>
 
-  <form id="f">
+  <form id="f" novalidate>
     <label for="date">생년월일 (양력)</label>
-    <input id="date" type="date" required min="1900-01-01" max="2100-12-31">
+    <input id="date" type="date" min="1900-01-01" max="2100-12-31">
     <label for="time">태어난 시간</label>
     <input id="time" type="time">
     <label class="note" style="font-weight:400"><input id="nohour" type="checkbox" style="width:auto"> 시간을 몰라요</label>
-    <label for="city">태어난 곳</label>
-    <select id="city"></select>
+    <label for="place">태어난 곳</label>
+    <input id="place" autocomplete="off" placeholder="예: 전주, 강남구, Tokyo, New York" aria-describedby="picked">
+    <div id="sug" class="sug" hidden></div>
+    <div id="picked" class="picked"></div>
     <label>성별</label>
     <div class="choice">
-      <label><input type="radio" name="g" value="F" required>여성</label>
+      <label><input type="radio" name="g" value="F">여성</label>
       <label><input type="radio" name="g" value="M">남성</label>
     </div>
     <button class="primary">사주 보기</button>
@@ -56,62 +66,116 @@
   </form>
 
   <section id="out" hidden aria-live="polite"></section>
+  <footer>재미로 보는 운세이며, 중요한 결정은 스스로 판단하세요. 입력한 정보는 이 기기 밖으로 보내지 않아요.<br>도시 데이터: GeoNames (CC BY 4.0)</footer>
 </main>
 
 <script src="vendor/lunar.js"></script>
 <script src="engine.js"></script>
 <script>
   const $ = id => document.getElementById(id);
-  $('city').innerHTML = Object.keys(Saju.CITIES).map(c => `<option>${c}</option>`).join('');
   $('nohour').onchange = e => { $('time').disabled = e.target.checked; };
 
-  let input, answers = {};
-  $('f').onsubmit = e => {
-    e.preventDefault(); $('err').textContent = '';
-    const [y, m, d] = $('date').value.split('-').map(Number);
-    const t = !$('nohour').checked && $('time').value ? $('time').value.split(':').map(Number) : null;
-    input = { year: y, month: m, day: d, hour: t ? t[0] : undefined, minute: t ? t[1] : 0, city: $('city').value, gender: (document.querySelector('[name=g]:checked') || {}).value };
-    try { render(Saju.chart(input)); } catch (x) { $('err').textContent = x.message; }
+  // ── 출생지 검색: 국내 시·군·구(한글) + 해외 도시(영문, 입력하면 그때 불러옴) ──
+  let KR = [], WORLD = null, place = null;
+  fetch('data/kr.json').then(r => r.json()).then(d => { KR = d.map(([name, lon]) => ({ name, lon, tz: 'Asia/Seoul' })); });
+  const loadWorld = () => WORLD || (WORLD = fetch('data/world.json').then(r => r.json())
+    .then(d => d.map(([n, cc, lon, tz]) => ({ name: `${n} (${cc})`, lon, tz }))));
+  const norm = s => s.toLowerCase().replace(/\s/g, '');
+  $('place').oninput = async () => {
+    place = null; $('picked').textContent = '';
+    const q = norm($('place').value);
+    if (!q) return ($('sug').hidden = true);
+    let hits = KR.filter(p => norm(p.name).includes(q));
+    if (/[a-z]/.test(q)) hits = hits.concat((await loadWorld()).filter(p => norm(p.name).startsWith(q)));
+    if (norm($('place').value) !== q) return; // 그 사이 더 입력됨
+    $('sug').innerHTML = hits.slice(0, 8).map((p, i) => `<button type="button" data-i="${i}">${p.name}${p.tz === 'Asia/Seoul' ? '' : ` <small>${p.tz}</small>`}</button>`).join('')
+      || '<div class="note" style="padding:10px 12px">찾는 곳이 없어요. 가까운 큰 도시로 골라 주세요.</div>';
+    $('sug').hidden = false;
+    $('sug').querySelectorAll('button').forEach(b => b.onclick = () => {
+      place = hits[+b.dataset.i]; $('place').value = place.name; $('sug').hidden = true;
+      $('picked').textContent = `✓ 경도 ${place.lon}° · ${place.tz}`;
+    });
   };
 
-  function render(c) {
-    answers = {};
+  // ── 사주 보기 ──
+  let input, answers = {}, answersKey = '', hourQs = 3;
+  $('f').onsubmit = e => {
+    e.preventDefault();
+    const fail = (msg, el) => { $('err').textContent = msg; el && el.focus(); $('err').scrollIntoView({ block: 'center' }); };
+    $('err').textContent = '';
+    if (!$('date').value) return fail('생년월일을 입력해 주세요.', $('date'));
+    if (!place) return fail('태어난 곳을 검색해서 목록에서 골라 주세요.', $('place'));
+    const g = document.querySelector('[name=g]:checked');
+    if (!g) return fail('성별을 골라 주세요.');
+    const [y, m, d] = $('date').value.split('-').map(Number);
+    const t = !$('nohour').checked && $('time').value ? $('time').value.split(':').map(Number) : null;
+    input = { year: y, month: m, day: d, hour: t ? t[0] : undefined, minute: t ? t[1] : 0, place, gender: g.value };
+    const key = [y, m, d, place.name, g.value].join('|');
+    if (key !== answersKey) { answers = {}; answersKey = key; hourQs = 3; } // 같은 사람이면 남긴 반응 유지
+    if (show()) $('out').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  function show() {
+    let c;
+    try { c = Saju.chart(input); } catch (x) { $('err').textContent = x.message; return; }
     const max = Math.max(...Object.values(c.elements), 1);
     const cell = (p, i, me) => p ? `<td${me ? ' class="me"' : ''}>${p[i]}</td>` : '<td>?</td>';
     const P = c.pillars, cols = [P.hour, P.day, P.month, P.year];
+    const checks = Saju.pastChecks(c, undefined, 4, hourQs);
     $('out').innerHTML = `
       <h2>사주팔자</h2>
       <table class="pillars"><tr><th>시</th><th>일 (나)</th><th>월</th><th>년</th></tr>
         <tr>${cols.map((p, k) => cell(p, 0, k === 1)).join('')}</tr>
         <tr>${cols.map(p => cell(p, 1)).join('')}</tr></table>
-      <p class="note">${c.hourKnown ? `출생지 태양시 ${c.solarTime} 기준으로 보정했어요.` : '시간을 몰라 시주는 비워 두었어요. 아래 반응을 남기면 시주를 추정해 드려요.'}</p>
+      <p class="note">${!c.hourKnown ? '시간을 몰라 시주는 비워 두었어요. 아래 반응을 남기면 시주를 추정해 드려요.'
+        : input.estimated ? `🔎 지나온 길 반응으로 추정한 시간(태양시 ${c.solarTime})으로 본 사주예요.`
+        : `${input.place.name} 태양시 ${c.solarTime} 기준으로 보정했어요.`}</p>
       <h2>오행</h2>
       <div class="bars">${Object.entries(c.elements).map(([k, v]) => `<div><span style="width:3em">${k} ${Saju.EL_KO[k]}</span><i style="width:${v / max * 60}%"></i>${v}</div>`).join('')}</div>
       <p class="note">당신을 나타내는 글자(일간)는 <b>${c.dayMaster.gan}</b>, ${Saju.EL_KO[c.dayMaster.element]}(${c.dayMaster.element})의 기운이에요.</p>
       <h2>대운 (10년 흐름)</h2>
       <div class="yun">${c.daYun.map(d => `<div><b>${d.ganZhi}</b>${d.startAge}세 · ${d.startYear}</div>`).join('')}</div>
       <h2>지나온 길</h2>
-      ${Saju.pastChecks(c).map(x => `<div class="check" data-y="${x.year}"><div>${x.text}</div>
-        <div class="btns"><button data-a="1">맞아요</button><button data-a="0">아니요</button><button data-a="">모르겠어요</button></div></div>`).join('') || '<p class="note">아직 살펴볼 과거가 짧아요.</p>'}
+      ${checks.map(x => `<div class="check" data-y="${x.year}"><div>${x.text}</div>
+        <div class="btns">${[['1', '맞아요'], ['0', '아니요'], ['', '모르겠어요']].map(([a, t]) =>
+          `<button type="button" data-a="${a}" aria-pressed="${a !== '' && (x.year in answers) && answers[x.year] === (a === '1')}">${t}</button>`).join('')}</div></div>`).join('')
+        || '<p class="note">아직 살펴볼 과거가 짧아요.</p>'}
       <p class="note">반응을 남기면 해석이 더 정밀해져요.</p>
-      <p id="hourGuess" class="note"></p>`;
-    $('out').hidden = false; $('out').scrollIntoView({ behavior: 'smooth' });
-
+      <div id="analysis"></div>`;
+    $('out').hidden = false;
     $('out').querySelectorAll('.check button').forEach(b => b.onclick = () => {
       const box = b.closest('.check'), y = +box.dataset.y;
-      box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b && b.dataset.a !== ''));
       if (b.dataset.a === '') delete answers[y]; else answers[y] = b.dataset.a === '1';
-      if (!c.hourKnown) guessHour();
+      analyze(c, checks);
     });
+    analyze(c, checks);
+    return c;
   }
 
-  function guessHour() {
+  // 반응 → 적중 요약 + 시주 추정/확인 → 버튼으로 결과에 반영
+  function analyze(c, checks) {
     const list = Object.entries(answers).map(([year, yes]) => ({ year: +year, yes }));
-    if (list.length < 2) return;
-    const r = Saju.rankHours(input, list);
-    $('hourGuess').innerHTML = r.decided
-      ? `🔎 반응을 보면 <b>${r.ranks[0].pillar}시 (${r.ranks[0].range})</b>에 태어났을 가능성이 가장 높아요.`
-      : '🔎 시주를 좁히려면 반응이 조금 더 필요해요.';
+    const box = $('analysis');
+    if (!list.length) return (box.innerHTML = '');
+    const hit = list.filter(a => a.yes).length;
+    let html = `<div class="card">지나온 길 ${list.length}개 중 <b>${hit}개</b>가 맞았어요.`;
+    const r = list.length >= 2 ? Saju.rankHours(input, list) : null;
+    const top = r && r.decided ? r.ranks[0] : null;
+    if (!c.hourKnown) {
+      if (top) html += `<br>🔎 반응을 보면 <b>${top.pillar}시 (${top.range})</b>에 태어났을 가능성이 가장 높아요.
+        <button type="button" class="ghost" id="useHour">이 시간으로 사주 다시 보기</button>`;
+      else if (list.length >= checks.length) html += `<br>🔎 시주를 좁히려면 반응이 더 필요해요.<button type="button" class="ghost" id="more">질문 더 보기</button>`;
+      else html += '<br>🔎 반응을 더 남기면 태어난 시간을 추정해 드려요.';
+    } else if (top && !input.estimated && list.length >= 3) {
+      const mine = r.ranks.find(x => x.zhi === c.pillars.hour[1]);
+      if (top.zhi !== mine.zhi && top.score >= mine.score + 2)
+        html += `<br>⚠️ 반응을 보면 입력한 시간보다 <b>${top.pillar}시 (${top.range})</b>와 더 잘 맞아요. 출생 시간을 한 번 확인해 보세요.
+          <button type="button" class="ghost" id="useHour">${top.pillar}시로 다시 보기</button>`;
+    }
+    box.innerHTML = html + '</div>';
+    if ($('useHour')) $('useHour').onclick = () => { input = { ...input, hour: top.civilHour, minute: 0, estimated: true }; show(); $('out').scrollIntoView({ behavior: 'smooth' }); };
+    if ($('more')) $('more').onclick = () => { hourQs += 3; show(); };
   }
 </script>
 </body>

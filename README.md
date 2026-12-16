@@ -5,3 +5,6 @@
 - 화면: `index.html` (정적 페이지, 계산은 브라우저에서 실행)
 - 엔진: `engine.js` / 테스트: `npm install && npm test`
 - `vendor/lunar.js`: [lunar-javascript](https://github.com/6tail/lunar-javascript) (MIT)
+- `data/kr.json`: 국내 시·군·구 중심 경도 ([korea-sigungu-geocoding](https://github.com/sh5080/korea-sigungu-geocoding), MIT)
+- `data/world.json`: 해외 도시 인구 1.5만 이상 ([GeoNames](https://www.geonames.org/), CC BY 4.0, all-the-cities 경유) + 시간대(tz-lookup, CC0)
+- 데이터 다시 만들기: `npm install && npm run build:cities`
