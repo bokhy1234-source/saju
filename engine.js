@@ -77,35 +77,15 @@
   }
 
   // 과거 검증 문장: 만 12세 이후~작년, 신호가 강한 해 최대 n개(최근 우선)
-  // hourQs: 시간 모를 때 시주 후보를 가리는 질문 수('더 물어보기'로 늘림)
-  function pastChecks(c, now = new Date().getFullYear(), n = 4, hourQs = 3) {
+  function pastChecks(c, now = new Date().getFullYear(), n = 4) {
     const rows = [];
     for (let y = c.input.year + 12; y < now; y++) {
       const s = yearSignals(c, y);
       if (s.length) rows.push({ year: y, score: s.reduce((a, x) => a + x[0], 0), text: s.sort((a, b) => b[0] - a[0])[0][1] });
     }
     const picked = rows.sort((a, b) => b.score - a.score || b.year - a.year).slice(0, n);
-    // 시간 모름: 최근 3년은 해마다 한 시진 후보와만 충하므로, 그 반응이 시주 후보를 가려줌
-    // (다른 신호가 있는 해는 모든 후보가 똑같이 예측하니 제외)
-    if (!c.hourKnown) for (let y = now - 1, k = 0; k < hourQs && y > c.input.year + 12; y--) if (!yearSignals(c, y).length && ++k) picked.push({ year: y, text: '계획하던 일이나 아랫사람·자녀 관련으로 예상 밖의 변화가 있던 해였습니다' });
     return picked.sort((a, b) => a.year - b.year).map(r => ({ year: r.year, text: `${r.year}년 무렵은 ${r.text}.` }));
   }
 
-  // 시간 모를 때: 12개 시주 후보를 과거 반응(answers: [{year, yes}])과 대조해 순위
-  function rankHours(input, answers) {
-    const byZhi = {};
-    for (let hour = 0; hour < 24; hour++) { // 출생지 시계로 매시 정각을 돌려 12시진을 모두 얻음
-      const c = chart({ ...input, hour, minute: 0 });
-      byZhi[c.pillars.hour[1]] = byZhi[c.pillars.hour[1]] || Object.assign(c, { civilHour: hour });
-    }
-    const ranks = Object.values(byZhi).map(c => {
-      const i = ZHI.indexOf(c.pillars.hour[1]);
-      const score = answers.reduce((s, a) => s + (yearSignals(c, a.year).length ? (a.yes ? 1 : -1) : 0), 0);
-      return { zhi: ZHI[i], range: `태양시 ${String((i * 2 + 23) % 24).padStart(2, '0')}~${String((i * 2 + 1) % 24).padStart(2, '0')}시`, pillar: c.pillars.hour, civilHour: c.civilHour, score };
-    });
-    ranks.sort((a, b) => b.score - a.score);
-    return { ranks, decided: ranks[0].score > ranks[1].score }; // 동점이면 아직 판단 보류
-  }
-
-  return { EL_KO, chart, pastChecks, rankHours, tzOffset, localToUtc };
+  return { EL_KO, chart, pastChecks, tzOffset, localToUtc };
 });

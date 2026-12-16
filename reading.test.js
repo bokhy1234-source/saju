@@ -28,11 +28,20 @@ test('己丑 일주, 월령 辰土 + 火 인성 → 신강, 용신은 부족한 
   assert.strictEqual(a.yong, '金');
 });
 
-test('해석 문장: 모든 섹션이 채워지고 빈 값이 없음 (시간 모름 포함, 여러 생일)', () => {
+test('월주: 2024년 1월 乙丑, 2월 丙寅, 12월 丙子', () => {
+  assert.deepStrictEqual([[2024, 1], [2024, 2], [2024, 12]].map(([y, m]) => R.monthGZ(y, m)), ['乙丑', '丙寅', '丙子']);
+});
+
+test('해석: 과거·미래·월별·주제가 채워지고 빈 값이 없음 (시간 모름 포함, 여러 생일)', () => {
+  const bad = /undefined|NaN|null/;
   for (const [y, m, d, h, g] of [[1983, 5, 1, 7, 'F'], [1990, 6, 15, undefined, 'M'], [2001, 12, 25, 23, 'F'], [1965, 2, 4, 4, 'M']]) {
     const c = S.chart({ year: y, month: m, day: d, hour: h, minute: 0, place: { lon: 126.98, tz: 'Asia/Seoul' }, gender: g });
-    const { sections } = R.read(c, 2026);
-    assert.strictEqual(sections.length, 7);
-    sections.forEach(([title, body]) => assert.ok(body.length > 30 && !/undefined|NaN|null/.test(body), `${y} ${title}: ${body}`));
+    const r = R.read(c, 2026, 12);
+    assert.ok(!bad.test(r.summary) && !bad.test(r.persona), `${y} summary`);
+    assert.ok(r.past.length >= 1 && r.future.length >= 3 && r.months.length === 12 && r.topics.length === 5, `${y} shape`);
+    [...r.past, ...r.future, ...r.months].forEach(x => assert.ok(['좋음', '보통', '주의'].includes(x.tone) && !bad.test(x.text + x.label), `${y} ${x.label}`));
+    r.topics.forEach(([t, b]) => assert.ok(!bad.test(b), `${y} ${t}`));
+    assert.strictEqual(r.months[0].label, '2026년 12월');
+    assert.ok(Object.values(r.traits).every(v => [1, 0, -1].includes(v)));
   }
 });

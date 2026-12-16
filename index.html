@@ -5,102 +5,144 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>사주 보기</title>
 <style>
-  :root { --paper:#f6f1e7; --ink:#1f1d1a; --sub:#6b645a; --line:#d9cfbd; --seal:#b0302a; }
+  :root { --paper:#f6f1e7; --ink:#1f1d1a; --sub:#6b645a; --line:#d9cfbd; --seal:#b0302a; --card:#fffdf8; --good:#2f6b4f; --warn:#b0302a; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.7 "Noto Serif KR","Apple SD Gothic Neo",serif; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.75 "Noto Serif KR","Apple SD Gothic Neo",serif; }
   main { max-width:560px; margin:0 auto; padding:32px 20px 64px; }
   h1 { font-size:28px; margin:0 0 4px; } h1 span { color:var(--seal); }
-  h2 { font-size:20px; margin:36px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  h2 { font-size:21px; margin:40px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  h3 { font-size:17px; margin:20px 0 4px; }
   p.sub { color:var(--sub); margin:0 0 24px; }
   label { display:block; margin:16px 0 6px; font-weight:600; }
-  input, select { width:100%; font:inherit; padding:12px; border:1px solid var(--line); border-radius:10px; background:#fffdf8; }
-  .row { display:flex; gap:8px; } .row > * { flex:1; }
-  .choice { display:flex; gap:8px; } .choice label { flex:1; margin:0; font-weight:400; border:1px solid var(--line); border-radius:10px; padding:10px; text-align:center; background:#fffdf8; cursor:pointer; }
+  input, select { width:100%; font:inherit; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
+  .choice { display:flex; gap:8px; } .choice label { flex:1; margin:0; font-weight:400; border:1px solid var(--line); border-radius:10px; padding:10px; text-align:center; background:var(--card); cursor:pointer; }
   .choice input { width:auto; margin-right:6px; }
-  button { font:inherit; border:0; border-radius:12px; cursor:pointer; }
+  button { font:inherit; border:0; border-radius:12px; cursor:pointer; color:var(--ink); }
   .primary { width:100%; margin-top:28px; padding:16px; background:var(--ink); color:var(--paper); font-size:18px; }
-  .err { color:var(--seal); margin-top:12px; }
-  table.pillars { width:100%; border-collapse:collapse; text-align:center; }
-  table.pillars th { color:var(--sub); font-weight:400; font-size:14px; }
-  table.pillars td { font-size:32px; padding:8px 0; border:1px solid var(--line); background:#fffdf8; line-height:1.3; }
-  table.pillars td.me { color:var(--seal); }
-  .note { color:var(--sub); font-size:14px; }
-  .bars div { display:flex; align-items:center; gap:8px; } .bars i { display:inline-block; height:12px; background:var(--ink); border-radius:3px; }
-  .yun { display:flex; gap:6px; overflow-x:auto; } .yun div { flex:0 0 auto; border:1px solid var(--line); border-radius:8px; padding:6px 10px; text-align:center; background:#fffdf8; font-size:14px; } .yun b { display:block; font-size:20px; }
-  .check { border-left:3px solid var(--seal); background:#fffdf8; padding:12px 14px; margin:12px 0; border-radius:0 10px 10px 0; }
-  .check .btns { display:flex; gap:6px; margin-top:8px; } .check button { flex:1; padding:8px 4px; font-size:15px; white-space:nowrap; background:var(--paper); border:1px solid var(--line); }
-  .check button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
-  .sug { border:1px solid var(--line); border-radius:10px; background:#fffdf8; margin-top:4px; overflow:hidden; }
+  .ghost { margin-top:12px; padding:14px; width:100%; background:var(--card); border:1px solid var(--ink); }
+  .err:empty { display:none; } .err { color:var(--seal); background:#fbeceb; padding:10px 12px; border-radius:10px; margin-top:12px; }
+  .note, small { color:var(--sub); font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:12px 0; }
+  .summary { border:2px solid var(--ink); font-size:18px; }
+  .tag { display:inline-block; font-size:13px; padding:1px 8px; border-radius:20px; margin-left:6px; border:1px solid currentColor; vertical-align:2px; }
+  .t-좋음 { color:var(--good); } .t-주의 { color:var(--warn); } .t-보통 { color:var(--sub); }
+  .period { border-left:3px solid var(--line); padding:2px 0 2px 14px; margin:16px 0; }
+  .period.now { border-left-color:var(--seal); }
+  .check { background:var(--card); border-radius:10px; padding:10px 12px; margin:8px 0; font-size:16px; }
+  .btns { display:flex; gap:6px; margin-top:8px; } .btns button { flex:1; padding:8px 4px; font-size:15px; white-space:nowrap; background:var(--paper); border:1px solid var(--line); }
+  .btns button[aria-pressed="true"] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  .months { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:15px; }
+  .months div { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 8px; }
+  .sug { border:1px solid var(--line); border-radius:10px; background:var(--card); margin-top:4px; overflow:hidden; }
   .sug button { display:block; width:100%; text-align:left; padding:10px 12px; background:none; border-bottom:1px solid var(--line); border-radius:0; }
-  .sug button:last-child { border-bottom:0; } .sug small { color:var(--sub); }
-  .picked { color:var(--sub); font-size:14px; margin-top:4px; }
-  .err:empty { display:none; } .err { background:#fbeceb; padding:10px 12px; border-radius:10px; }
-  .card { background:#fffdf8; border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:16px; }
-  .ghost { margin-top:10px; padding:12px; width:100%; background:var(--paper); border:1px solid var(--ink); }
+  .sug button:last-child { border-bottom:0; }
+  .deck { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:12px 0; }
+  .deck button { width:64px; height:100px; border-radius:8px; background:repeating-linear-gradient(45deg,#2a2622 0 6px,#3a342e 6px 12px); border:2px solid var(--line); color:var(--paper); font-size:22px; }
+  .deck button[disabled] { opacity:.25; }
+  .tcard { display:flex; gap:12px; align-items:flex-start; } .tcard .face { flex:0 0 64px; height:100px; border-radius:8px; border:2px solid var(--ink); background:var(--card); display:flex; align-items:center; justify-content:center; text-align:center; font-size:13px; padding:4px; line-height:1.3; }
+  .tcard .face.rev { transform:rotate(180deg); }
+  details { margin-top:40px; } summary { cursor:pointer; color:var(--sub); }
+  table.pillars { width:100%; border-collapse:collapse; text-align:center; margin-top:12px; }
+  table.pillars th { color:var(--sub); font-weight:400; font-size:14px; }
+  table.pillars td { font-size:28px; padding:6px 0; border:1px solid var(--line); background:var(--card); line-height:1.3; }
   footer { margin-top:48px; color:var(--sub); font-size:12px; }
-  .reading small { color:var(--sub); }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <main>
   <h1>나의 사주 <span>命</span></h1>
-  <p class="sub">태어난 날과 곳을 알려주세요. 시간을 몰라도 괜찮아요.</p>
+  <p class="sub">태어난 날과 곳을 알려주세요. 시간은 대략만 알아도 괜찮아요.</p>
 
   <form id="f" novalidate>
     <label for="date">생년월일 (양력)</label>
     <input id="date" type="date" min="1900-01-01" max="2100-12-31">
-    <label for="time">태어난 시간</label>
-    <input id="time" type="time">
-    <label class="note" style="font-weight:400"><input id="nohour" type="checkbox" style="width:auto"> 시간을 몰라요</label>
+    <label for="hour">태어난 시간 (대략)</label>
+    <select id="hour">
+      <option value="">모름</option>
+      <option value="0:30">자정 ~ 새벽 1시</option>
+      <option value="2:00">새벽 1시 ~ 3시</option>
+      <option value="4:00">새벽 3시 ~ 5시</option>
+      <option value="6:00">새벽 5시 ~ 아침 7시</option>
+      <option value="8:00">아침 7시 ~ 9시</option>
+      <option value="10:00">오전 9시 ~ 11시</option>
+      <option value="12:00">오전 11시 ~ 오후 1시</option>
+      <option value="14:00">오후 1시 ~ 3시</option>
+      <option value="16:00">오후 3시 ~ 5시</option>
+      <option value="18:00">오후 5시 ~ 7시</option>
+      <option value="20:00">저녁 7시 ~ 9시</option>
+      <option value="22:00">밤 9시 ~ 11시</option>
+      <option value="23:30">밤 11시 ~ 자정</option>
+    </select>
+    <details style="margin-top:6px"><summary class="note">정확한 시각을 알아요</summary><input id="time" type="time" style="margin-top:6px"></details>
     <label for="place">태어난 곳</label>
-    <input id="place" autocomplete="off" placeholder="예: 전주, 강남구, Tokyo, New York" aria-describedby="picked">
+    <input id="place" autocomplete="off" placeholder="예: 전주, 강남구, Tokyo">
     <div id="sug" class="sug" hidden></div>
-    <div id="picked" class="picked"></div>
     <label>성별</label>
     <div class="choice">
       <label><input type="radio" name="g" value="F">여성</label>
       <label><input type="radio" name="g" value="M">남성</label>
     </div>
-    <button class="primary">사주 보기</button>
+    <button class="primary">사주 풀이 보기</button>
     <p class="err" id="err" role="alert"></p>
   </form>
 
   <section id="out" hidden aria-live="polite"></section>
+
+  <section id="bf" hidden>
+    <h2>성격검사로 사주와 비교하기</h2>
+    <p class="note">10문항, 1분이면 끝나요. 타고난 사주와 지금의 나를 비교해 드려요.</p>
+    <div id="bfQs"></div>
+    <div id="bfOut"></div>
+  </section>
+
+  <section id="tarot" hidden>
+    <h2>타로로 지금의 고민 보기</h2>
+    <div class="choice" id="topic">
+      <label><input type="radio" name="topic" value="전반적인 운" checked>전반</label>
+      <label><input type="radio" name="topic" value="연애">연애</label>
+      <label><input type="radio" name="topic" value="일과 돈">일·돈</label>
+    </div>
+    <p class="note" id="tHint">마음속으로 고민을 떠올리고 카드 3장을 고르세요.</p>
+    <div class="deck" id="deck"></div>
+    <div id="tOut"></div>
+  </section>
+
+  <details id="pro" hidden><summary>전문가용 명식 보기</summary><div id="proBody"></div></details>
+
   <footer>재미로 보는 운세이며, 중요한 결정은 스스로 판단하세요. 입력한 정보는 이 기기 밖으로 보내지 않아요.<br>도시 데이터: GeoNames (CC BY 4.0)</footer>
 </main>
 
 <script src="vendor/lunar.js"></script>
 <script src="engine.js"></script>
 <script src="reading.js"></script>
+<script src="bigfive.js"></script>
+<script src="tarot.js"></script>
 <script>
   const $ = id => document.getElementById(id);
-  $('nohour').onchange = e => { $('time').disabled = e.target.checked; };
+  const tag = t => `<span class="tag t-${t}">${t}</span>`;
 
-  // ── 출생지 검색: 국내 시·군·구(한글) + 해외 도시(영문, 입력하면 그때 불러옴) ──
+  // ── 출생지 검색: 국내 시·군·구(한글) + 해외 도시(영문 입력 시 불러옴) ──
   let KR = [], WORLD = null, place = null;
   fetch('data/kr.json').then(r => r.json()).then(d => { KR = d.map(([name, lon]) => ({ name, lon, tz: 'Asia/Seoul' })); });
   const loadWorld = () => WORLD || (WORLD = fetch('data/world.json').then(r => r.json())
     .then(d => d.map(([n, cc, lon, tz]) => ({ name: `${n} (${cc})`, lon, tz }))));
   const norm = s => s.toLowerCase().replace(/\s/g, '');
   $('place').oninput = async () => {
-    place = null; $('picked').textContent = '';
+    place = null;
     const q = norm($('place').value);
     if (!q) return ($('sug').hidden = true);
     let hits = KR.filter(p => norm(p.name).includes(q));
     if (/[a-z]/.test(q)) hits = hits.concat((await loadWorld()).filter(p => norm(p.name).startsWith(q)));
-    if (norm($('place').value) !== q) return; // 그 사이 더 입력됨
-    $('sug').innerHTML = hits.slice(0, 8).map((p, i) => `<button type="button" data-i="${i}">${p.name}${p.tz === 'Asia/Seoul' ? '' : ` <small>${p.tz}</small>`}</button>`).join('')
+    if (norm($('place').value) !== q) return;
+    $('sug').innerHTML = hits.slice(0, 8).map((p, i) => `<button type="button" data-i="${i}">${p.name}</button>`).join('')
       || '<div class="note" style="padding:10px 12px">찾는 곳이 없어요. 가까운 큰 도시로 골라 주세요.</div>';
     $('sug').hidden = false;
-    $('sug').querySelectorAll('button').forEach(b => b.onclick = () => {
-      place = hits[+b.dataset.i]; $('place').value = place.name; $('sug').hidden = true;
-      $('picked').textContent = `✓ 경도 ${place.lon}° · ${place.tz}`;
-    });
+    $('sug').querySelectorAll('button').forEach(b => b.onclick = () => { place = hits[+b.dataset.i]; $('place').value = place.name; $('sug').hidden = true; });
   };
 
-  // ── 사주 보기 ──
-  let input, answers = {}, answersKey = '', hourQs = 3;
+  // ── 사주 풀이 ──
+  let c, r, answers = {};
   $('f').onsubmit = e => {
     e.preventDefault();
     const fail = (msg, el) => { $('err').textContent = msg; el && el.focus(); $('err').scrollIntoView({ block: 'center' }); };
@@ -110,75 +152,103 @@
     const g = document.querySelector('[name=g]:checked');
     if (!g) return fail('성별을 골라 주세요.');
     const [y, m, d] = $('date').value.split('-').map(Number);
-    const t = !$('nohour').checked && $('time').value ? $('time').value.split(':').map(Number) : null;
-    input = { year: y, month: m, day: d, hour: t ? t[0] : undefined, minute: t ? t[1] : 0, place, gender: g.value };
-    const key = [y, m, d, place.name, g.value].join('|');
-    if (key !== answersKey) { answers = {}; answersKey = key; hourQs = 3; } // 같은 사람이면 남긴 반응 유지
-    if (show()) $('out').scrollIntoView({ behavior: 'smooth' });
+    const tv = $('time').value || $('hour').value;
+    const t = tv ? tv.split(':').map(Number) : null;
+    const input = { year: y, month: m, day: d, hour: t ? t[0] : undefined, minute: t ? t[1] : 0, place, gender: g.value };
+    try { c = Saju.chart(input); } catch (x) { return fail(x.message); }
+    const now = new Date();
+    r = Reading.read(c, now.getFullYear(), now.getMonth() + 1);
+    answers = {};
+    render();
+    $('out').scrollIntoView({ behavior: 'smooth' });
   };
 
-  function show() {
-    let c;
-    try { c = Saju.chart(input); } catch (x) { $('err').textContent = x.message; return; }
-    const max = Math.max(...Object.values(c.elements), 1);
-    const cell = (p, i, me) => p ? `<td${me ? ' class="me"' : ''}>${p[i]}</td>` : '<td>?</td>';
-    const P = c.pillars, cols = [P.hour, P.day, P.month, P.year];
-    const checks = Saju.pastChecks(c, undefined, 4, hourQs);
+  function render() {
+    const checks = Saju.pastChecks(c, undefined, 6);
+    const inPeriod = p => checks.filter(x => x.year >= p.from && x.year <= p.to);
+    const checkHtml = x => `<div class="check" data-y="${x.year}">${x.text}<div class="btns">
+      <button type="button" data-a="1">맞아요</button><button type="button" data-a="0">아니에요</button></div></div>`;
+    const loose = checks.filter(x => !r.past.some(p => x.year >= p.from && x.year <= p.to));
+
     $('out').innerHTML = `
-      <h2>사주팔자</h2>
-      <table class="pillars"><tr><th>시</th><th>일 (나)</th><th>월</th><th>년</th></tr>
-        <tr>${cols.map((p, k) => cell(p, 0, k === 1)).join('')}</tr>
-        <tr>${cols.map(p => cell(p, 1)).join('')}</tr></table>
-      <p class="note">${!c.hourKnown ? '시간을 몰라 시주는 비워 두었어요. 아래 반응을 남기면 시주를 추정해 드려요.'
-        : input.estimated ? `🔎 지나온 길 반응으로 추정한 시간(태양시 ${c.solarTime})으로 본 사주예요.`
-        : `${input.place.name} 태양시 ${c.solarTime} 기준으로 보정했어요.`}</p>
-      ${Reading.read(c).sections.map(([t, b]) => `<h2>${t}</h2><div class="reading">${b}</div>`).join('')}
-      <h2>오행</h2>
-      <div class="bars">${Object.entries(c.elements).map(([k, v]) => `<div><span style="width:3em">${k} ${Saju.EL_KO[k]}</span><i style="width:${v / max * 60}%"></i>${v}</div>`).join('')}</div>
-      <p class="note">당신을 나타내는 글자(일간)는 <b>${c.dayMaster.gan}</b>, ${Saju.EL_KO[c.dayMaster.element]}(${c.dayMaster.element})의 기운이에요.</p>
-      <h2>대운 (10년 흐름)</h2>
-      <div class="yun">${c.daYun.map(d => `<div><b>${d.ganZhi}</b>${d.startAge}세 · ${d.startYear}</div>`).join('')}</div>
+      <div class="card summary">${r.summary}</div>
+      <h2>나는 어떤 사람</h2><div>${r.persona}</div>
+
       <h2>지나온 길</h2>
-      ${checks.map(x => `<div class="check" data-y="${x.year}"><div>${x.text}</div>
-        <div class="btns">${[['1', '맞아요'], ['0', '아니요'], ['', '모르겠어요']].map(([a, t]) =>
-          `<button type="button" data-a="${a}" aria-pressed="${a !== '' && (x.year in answers) && answers[x.year] === (a === '1')}">${t}</button>`).join('')}</div></div>`).join('')
-        || '<p class="note">아직 살펴볼 과거가 짧아요.</p>'}
-      <p class="note">반응을 남기면 해석이 더 정밀해져요.</p>
-      <div id="analysis"></div>`;
+      ${r.past.map(p => `<div class="period"><h3>${p.label} ${tag(p.tone)}</h3>${p.text}${inPeriod(p).map(checkHtml).join('')}</div>`).join('')}
+      ${loose.length ? `<div class="period"><h3>최근</h3>${loose.map(checkHtml).join('')}</div>` : ''}
+      <div id="hits"></div>
+
+      <h2>앞으로의 운</h2>
+      ${r.future.map((f, i) => `<div class="period${i === 0 ? ' now' : ''}"><h3>${f.label} ${tag(f.tone)}</h3>${f.text}</div>`).join('')}
+      <h3>앞으로 12개월</h3>
+      <div class="months">${r.months.map(x => `<div><b>${x.label.replace(/^\d+년 /, '')}</b> ${tag(x.tone)}<br><small>${x.text}</small></div>`).join('')}</div>
+
+      ${r.topics.map(([t, b]) => `<h2>${t}</h2><div>${b}</div>`).join('')}
+
+      <div class="card" style="margin-top:40px">더 정확하게 보고 싶다면
+        <button type="button" class="ghost" id="goBf">🧠 성격검사로 사주와 비교하기 (1분)</button>
+        <button type="button" class="ghost" id="goTarot">🃏 타로 3장으로 지금 고민 보기</button>
+      </div>`;
     $('out').hidden = false;
+
     $('out').querySelectorAll('.check button').forEach(b => b.onclick = () => {
-      const box = b.closest('.check'), y = +box.dataset.y;
-      box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b && b.dataset.a !== ''));
-      if (b.dataset.a === '') delete answers[y]; else answers[y] = b.dataset.a === '1';
-      analyze(c, checks);
+      const box = b.closest('.check');
+      box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      answers[box.dataset.y] = b.dataset.a === '1';
+      const v = Object.values(answers), hit = v.filter(Boolean).length;
+      $('hits').innerHTML = `<div class="card">지나온 길 ${v.length}개 중 <b>${hit}개</b>가 맞았어요.${v.length >= 3 && hit / v.length < 0.5 ? '<br><small>잘 안 맞는다면 태어난 시간이나 날짜(음력/양력)를 다시 확인해 보세요.</small>' : ''}</div>`;
     });
-    analyze(c, checks);
-    return c;
+    $('goBf').onclick = () => { $('bf').hidden = false; $('bf').scrollIntoView({ behavior: 'smooth' }); };
+    $('goTarot').onclick = () => { $('tarot').hidden = false; $('tarot').scrollIntoView({ behavior: 'smooth' }); };
+    renderBigFive(); renderTarot(); renderPro();
   }
 
-  // 반응 → 적중 요약 + 시주 추정/확인 → 버튼으로 결과에 반영
-  function analyze(c, checks) {
-    const list = Object.entries(answers).map(([year, yes]) => ({ year: +year, yes }));
-    const box = $('analysis');
-    if (!list.length) return (box.innerHTML = '');
-    const hit = list.filter(a => a.yes).length;
-    let html = `<div class="card">지나온 길 ${list.length}개 중 <b>${hit}개</b>가 맞았어요.`;
-    const r = list.length >= 2 ? Saju.rankHours(input, list) : null;
-    const top = r && r.decided ? r.ranks[0] : null;
-    if (!c.hourKnown) {
-      if (top) html += `<br>🔎 반응을 보면 <b>${top.pillar}시 (${top.range})</b>에 태어났을 가능성이 가장 높아요.
-        <button type="button" class="ghost" id="useHour">이 시간으로 사주 다시 보기</button>`;
-      else if (list.length >= checks.length) html += `<br>🔎 시주를 좁히려면 반응이 더 필요해요.<button type="button" class="ghost" id="more">질문 더 보기</button>`;
-      else html += '<br>🔎 반응을 더 남기면 태어난 시간을 추정해 드려요.';
-    } else if (top && !input.estimated && list.length >= 3) {
-      const mine = r.ranks.find(x => x.zhi === c.pillars.hour[1]);
-      if (top.zhi !== mine.zhi && top.score >= mine.score + 2)
-        html += `<br>⚠️ 반응을 보면 입력한 시간보다 <b>${top.pillar}시 (${top.range})</b>와 더 잘 맞아요. 출생 시간을 한 번 확인해 보세요.
-          <button type="button" class="ghost" id="useHour">${top.pillar}시로 다시 보기</button>`;
-    }
-    box.innerHTML = html + '</div>';
-    if ($('useHour')) $('useHour').onclick = () => { input = { ...input, hour: top.civilHour, minute: 0, estimated: true }; show(); $('out').scrollIntoView({ behavior: 'smooth' }); };
-    if ($('more')) $('more').onclick = () => { hourQs += 3; show(); };
+  // ── 성격검사 ──
+  function renderBigFive() {
+    const bf = new Array(BigFive.ITEMS.length).fill(null);
+    $('bfOut').innerHTML = '';
+    $('bfQs').innerHTML = BigFive.ITEMS.map(([, q], i) => `<div class="check" data-i="${i}">${i + 1}. ${q}<div class="btns">
+      <button type="button" data-v="1">그렇다</button><button type="button" data-v="0">반반</button><button type="button" data-v="-1">아니다</button></div></div>`).join('');
+    $('bfQs').querySelectorAll('button').forEach(b => b.onclick = () => {
+      const box = b.closest('.check');
+      box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      bf[+box.dataset.i] = +b.dataset.v;
+      if (bf.includes(null)) return;
+      const cmp = BigFive.compare(r.traits, BigFive.score(bf)), same = cmp.filter(x => x.match).length;
+      $('bfOut').innerHTML = `<div class="card summary">사주와 지금의 나, 5가지 중 <b>${same}가지</b>가 같아요.</div>` +
+        cmp.map(x => `<h3>${x.name} ${x.match ? '<span class="tag t-좋음">일치</span>' : '<span class="tag t-주의">달라짐</span>'}</h3>${x.text}`).join('');
+      $('bfOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  // ── 타로 ──
+  function renderTarot() {
+    const picks = Tarot.draw(7), chosen = [];
+    $('tOut').innerHTML = '';
+    $('deck').innerHTML = picks.map((_, i) => `<button type="button" data-i="${i}" aria-label="카드 ${i + 1}">✦</button>`).join('');
+    $('deck').querySelectorAll('button').forEach(b => b.onclick = () => {
+      b.disabled = true; chosen.push(picks[+b.dataset.i]);
+      $('tHint').textContent = chosen.length < 3 ? `${Tarot.POS[chosen.length]}를 뜻할 카드를 골라 주세요. (${chosen.length}/3)` : '카드를 펼쳤어요.';
+      if (chosen.length < 3) return;
+      $('deck').querySelectorAll('button').forEach(x => (x.disabled = true));
+      const topic = document.querySelector('[name=topic]:checked').value, t = Tarot.read(chosen, topic, r.yearTone, r.year);
+      $('tOut').innerHTML = t.lines.map(l => `<div class="card tcard"><div class="face${l.reversed ? ' rev' : ''}">${l.name}<br>${l.en}</div>
+        <div><b>${l.pos}</b> · ${l.name}${l.reversed ? ' (역방향)' : ''}<br>${l.text}</div></div>`).join('') +
+        `<div class="card summary">${t.combo}</div><button type="button" class="ghost" id="again">다시 뽑기</button>`;
+      $('again').onclick = () => { $('tHint').textContent = '마음속으로 고민을 떠올리고 카드 3장을 고르세요.'; renderTarot(); };
+    });
+  }
+
+  // ── 전문가용 ──
+  function renderPro() {
+    const P = c.pillars, cols = [P.hour, P.day, P.month, P.year], cell = (p, i) => `<td>${p ? p[i] : '?'}</td>`;
+    $('proBody').innerHTML = `<table class="pillars"><tr><th>시</th><th>일</th><th>월</th><th>년</th></tr>
+      <tr>${cols.map(p => cell(p, 0)).join('')}</tr><tr>${cols.map(p => cell(p, 1)).join('')}</tr></table>
+      <p class="note">${c.hourKnown ? `출생지 태양시 ${c.solarTime} 기준` : '시간 모름: 시주 제외'} · 오행 ${Object.entries(c.elements).map(([k, v]) => `${k}${v}`).join(' ')} ·
+      ${r.analysis.strong ? '신강' : '신약'}(${r.analysis.supportPct}%) · 용신 ${r.analysis.yong}</p>
+      <p class="note">대운: ${c.daYun.map(d => `${d.ganZhi}(${d.startYear})`).join(' ')}</p>`;
+    $('pro').hidden = false;
   }
 </script>
 </body>
