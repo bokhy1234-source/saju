@@ -29,6 +29,8 @@
   .lead { border:2px solid var(--ink); font-size:18px; margin-top:20px; }
   .tag { display:inline-block; font-size:13px; padding:0 8px; border-radius:20px; margin-left:6px; border:1px solid currentColor; vertical-align:2px; }
   .keys { color:var(--seal); font-weight:700; margin:4px 0 10px; } .past { font-size:14px; opacity:.85; }
+  .scene { font-family:serif; font-size:17px; line-height:1.7; border-left:4px solid var(--seal); }
+  .life { display:flex; gap:3px; align-items:flex-end; height:90px; margin:8px 0 2px; } .life div { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; text-align:center; font-size:10px; } .life i { display:block; border-radius:3px 3px 0 0; } .life .up i { background:var(--up); } .life .dn i { background:var(--down); } .life .past { opacity:.35; } .life .now i { outline:2px solid var(--ink); }
   .t-상승 { color:var(--up); } .t-조심 { color:var(--down); }
   .period { border-left:3px solid var(--line); padding:2px 0 2px 14px; margin:16px 0; } .period.now { border-left-color:var(--seal); }
   .months { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:15px; }
@@ -42,11 +44,19 @@
   .btns button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
   .stars { color:var(--seal); font-size:26px; letter-spacing:2px; }
   .score { font-size:44px; font-weight:700; color:var(--seal); }
-  .deck { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:12px 0; }
-  .deck button { width:64px; height:100px; border-radius:8px; background:repeating-linear-gradient(45deg,#2a2622 0 6px,#3a342e 6px 12px); border:2px solid var(--line); color:var(--paper); font-size:22px; }
-  .deck button[disabled] { opacity:.25; }
-  .tcard { display:flex; gap:12px; } .tcard .face { flex:0 0 64px; height:100px; border-radius:8px; border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; text-align:center; font-size:13px; padding:4px; line-height:1.3; }
-  .tcard .face.rev { transform:rotate(180deg); }
+  .deck { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:12px 0; }
+  .deck button, .slot .back { width:52px; height:88px; border-radius:6px; background:radial-gradient(circle at 50% 50%,#c9a24a 0 6px,transparent 7px),repeating-linear-gradient(45deg,#1f2a44 0 5px,#2b3858 5px 10px); border:2px solid #c9a24a; color:#c9a24a; padding:0; }
+  .deck button { transition:transform .2s; } .deck button:active { transform:translateY(-6px); }
+  .deck button[disabled] { opacity:.15; }
+  .spread { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0; }
+  .slot { text-align:center; font-size:13px; } .slot .pos { font-weight:700; margin-bottom:4px; }
+  .flip { perspective:800px; aspect-ratio:7/12; } .flip .in { position:relative; width:100%; height:100%; transition:transform .7s; transform-style:preserve-3d; }
+  .flip.open .in { transform:rotateY(180deg); }
+  .flip .back, .flip .front { position:absolute; inset:0; width:100%; height:100%; backface-visibility:hidden; border-radius:8px; }
+  .flip .front { transform:rotateY(180deg); overflow:hidden; border:1px solid var(--line); background:#fff; }
+  .flip .front img { width:100%; height:100%; display:block; } .flip .front.rev img { transform:rotate(180deg); }
+  .tcard { display:flex; gap:12px; align-items:flex-start; } .tcard img { flex:0 0 64px; width:64px; border-radius:6px; border:1px solid var(--line); } .tcard img.rev { transform:rotate(180deg); }
+  .tkey { color:var(--seal); font-weight:700; }
   .photo { width:100%; max-height:360px; object-fit:contain; border-radius:12px; background:#eee; margin-top:12px; }
   details { margin-top:36px; } summary { cursor:pointer; color:var(--sub); }
   footer { margin-top:48px; color:var(--sub); font-size:12px; }
@@ -119,14 +129,14 @@
   </section>
 
   <section id="tarot" class="tab" hidden>
-    <h2>타로 <small>(재미로 보는 오늘의 고민)</small></h2>
+    <h2>타로 <small>(78장 · 재미로 보는 오늘의 고민)</small></h2>
     <div class="choice"><label><input type="radio" name="topic" value="전반적인 운" checked>전반</label><label><input type="radio" name="topic" value="연애">연애</label><label><input type="radio" name="topic" value="일과 돈">일·돈</label></div>
     <p class="note" id="tHint">마음속으로 고민을 떠올리고 카드 3장을 고르세요. 과거, 현재, 미래 순서예요.</p>
     <div class="deck" id="deck"></div>
     <div id="tOut"></div>
   </section>
 
-  <footer>재미로 보는 운세이며, 중요한 결정은 스스로 판단하세요. 입력한 정보와 사진은 이 기기 밖으로 보내지 않아요.<br>도시 데이터: GeoNames (CC BY 4.0) · 얼굴 분석: MediaPipe (Apache-2.0)</footer>
+  <footer>재미로 보는 운세이며, 중요한 결정은 스스로 판단하세요. 입력한 정보와 사진은 이 기기 밖으로 보내지 않아요.<br>도시 데이터: GeoNames (CC BY 4.0) · 얼굴 분석: MediaPipe (Apache-2.0) · 타로 그림: Rider-Waite-Smith (1909, 퍼블릭 도메인)</footer>
 </main>
 
 <script src="vendor/lunar.js"></script>
@@ -204,14 +214,17 @@
       <div class="card past"><small>🔎 지나온 길 — 맞는지만 살짝 확인해 보세요</small><br>${r.pastBrief.map(x => `· ${x}`).join('<br>') || '아직 지나온 대운이 짧아요.'}</div>
       <h2>${r.year.year}년 운세 ${tag(r.year.tone)}</h2>
       <p class="keys">${r.year.keys.map(k => '#' + k).join(' ')}</p>
-      <div>${r.year.text}</div><p>${r.year.half}</p>
+      <div class="card scene">${r.year.scene}</div>
+      <div>${r.year.text}</div><p><b>기세: ${r.year.stage[0]}(${r.year.stage[1]})</b> — ${r.year.stage[2]}${r.year.tone === '조심' ? ' 다만 올해는 방향을 잘못 잡으면 그 기세가 그대로 독이 됩니다.' : ''}</p><p>${r.year.half}</p>
       ${r.year.best.length ? `<p>🟢 <b>잡아야 할 달</b>: ${r.year.best.join(', ')}</p>` : ''}
       ${r.year.worst.length ? `<p>🔴 <b>조심할 달</b>: ${r.year.worst.join(', ')}</p>` : ''}
       <div class="card"><b>${r.year.doLabel}</b><br>${r.year.do}</div>
       <h2>앞으로 12개월</h2>
-      <div class="months">${r.months.map(x => `<div><b>${x.y}.${x.m}</b> ${tag(x.tone)}<br><small>${x.text}</small></div>`).join('')}</div>
+      <div class="months">${r.months.map(x => `<div><b>${x.y}.${x.m}</b> ${tag(x.tone)} <small class="note">${x.stage}</small><br><small>${x.text}</small></div>`).join('')}</div>
       <h2>10년 큰 흐름</h2>
-      ${r.decades.map((d, i) => `<div class="period${i === 0 ? ' now' : ''}"><h3>${d.label} ${tag(d.tone)}</h3><p class="keys">${d.keys.map(k => '#' + k).join(' ')}</p>${d.text}<br><small>👉 ${d.tip}</small></div>`).join('')}
+      <div class="life">${r.life.map(l => `<div class="${l.tone === '상승' ? 'up' : 'dn'}${l.now ? ' now' : ''}${l.past ? ' past' : ''}"><i style="height:${l.tone === '상승' ? 70 : 30}%"></i><small>${l.from}세</small></div>`).join('')}</div>
+      <p class="note">막대가 높으면 올라가는 10년, 낮으면 버티는 10년이에요. 테두리가 지금이에요.</p>
+      ${r.decades.map((d, i) => `<div class="period${i === 0 ? ' now' : ''}"><h3>${d.label} ${tag(d.tone)}</h3><p class="keys">${d.keys.map(k => '#' + k).join(' ')} · 기세 ${d.stage[1]}</p><p><i>${d.scene}</i></p>${d.text}<br><small>👉 ${d.tip}</small></div>`).join('')}
       ${r.topics.map(([t, b]) => `<h2>${t}</h2><div>${b}</div>`).join('')}
       <h2>운 올리는 법</h2><div class="card">${r.boost}</div>
       <div class="card" style="margin-top:36px">🧠 <b>성격검사로 사주와 비교하기</b> <small>(1분)</small><br><small>타고난 사주와 지금의 나는 얼마나 같을까요?</small>
@@ -267,19 +280,33 @@
 
   // ── 타로 ──
   function renderTarot() {
-    const picks = Tarot.draw(7), chosen = [];
-    $('tOut').innerHTML = '';
+    const picks = Tarot.draw(12), chosen = [];
+    $('tOut').innerHTML = `<div class="spread">${Tarot.POS.map(p => `<div class="slot"><div class="pos">${p}</div><div class="flip"><div class="in"><div class="back"></div><div class="front"></div></div></div></div>`).join('')}</div>`;
+    $('deck').hidden = false;
     $('deck').innerHTML = picks.map((_, i) => `<button type="button" data-i="${i}" aria-label="카드 ${i + 1}">✦</button>`).join('');
+    const slots = $('tOut').querySelectorAll('.flip');
     $('deck').querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (chosen.length >= 3) return;
       b.disabled = true; chosen.push(picks[+b.dataset.i]);
       if (chosen.length < 3) return ($('tHint').textContent = `이번엔 ${Tarot.POS[chosen.length]} 카드를 골라 주세요. (${chosen.length}/3)`);
-      $('deck').querySelectorAll('button').forEach(x => (x.disabled = true));
+      $('deck').hidden = true;
       const topic = document.querySelector('[name=topic]:checked').value;
       const t = Tarot.read(chosen, topic, r ? r.yearTone : '상승', r ? r.year_ : new Date().getFullYear());
-      $('tHint').textContent = '카드를 펼쳤어요.';
-      $('tOut').innerHTML = t.lines.map(l => `<div class="card tcard"><div class="face${l.reversed ? ' rev' : ''}">${l.name}<br>${l.en}</div><div><b>${l.pos}</b> · ${l.name}${l.reversed ? ' (역방향)' : ''}<br>${l.text}</div></div>`).join('') +
-        (r ? `<div class="card lead">${t.combo}</div>` : '') + '<button type="button" class="ghost" id="again">다시 뽑기</button>';
-      $('again').onclick = () => { $('tHint').textContent = '마음속으로 고민을 떠올리고 카드 3장을 고르세요. 과거, 현재, 미래 순서예요.'; renderTarot(); };
+      $('tHint').textContent = '카드를 펼칩니다…';
+      t.lines.forEach((l, k) => {
+        const f = slots[k].querySelector('.front');
+        f.className = 'front' + (l.reversed ? ' rev' : '');
+        f.innerHTML = `<img src="img/tarot/${l.img}.jpg" alt="${l.name}">`;
+        setTimeout(() => slots[k].classList.add('open'), 300 + k * 450);
+      });
+      setTimeout(() => {
+        $('tHint').textContent = `${topic}에 대한 카드예요.`;
+        $('tOut').insertAdjacentHTML('beforeend', `<div class="card lead">${t.overall}</div>` +
+          t.lines.map(l => `<div class="card tcard"><img src="img/tarot/${l.img}.jpg" alt=""${l.reversed ? ' class="rev"' : ''}><div><b>${l.pos}</b> · ${l.name}${l.reversed ? ' (역방향)' : ''}<br><small>${l.en}</small><br><span class="tkey">${l.key}</span><br>${l.text}</div></div>`).join('') +
+          (r ? `<div class="card lead">${t.combo}</div>` : '<p class="note">생년월일을 넣고 사주를 보면, 올해 사주 흐름과 카드를 함께 읽어 드려요.</p>') +
+          '<button type="button" class="ghost" id="again">다시 뽑기</button>');
+        $('again').onclick = () => { $('tHint').textContent = '마음속으로 고민을 떠올리고 카드 3장을 고르세요. 과거, 현재, 미래 순서예요.'; renderTarot(); };
+      }, 1800);
     });
   }
 
@@ -302,9 +329,10 @@
       const res = (await getLandmarker()).detect(img);
       const f = Face.read(Face.measure(res.faceLandmarks[0], img.naturalWidth, img.naturalHeight));
       $('faceOut').innerHTML = `<div class="card lead">${f.summary}</div>` +
-        (f.smile ? '<p class="note">웃는 사진이라 입과 인중은 빼고 봤어요. 무표정 사진이면 더 정확해요.</p>' : '') +
-        f.items.map(([t, b]) => `<h3>${t}</h3>${b}`).join('') +
-        '<p class="note" style="margin-top:20px">관상은 이마·눈·코·입·턱의 비율을 전통 관상학의 기준(삼정, 오관)으로 읽은 것이에요. 재미로 봐 주세요.</p>';
+        (f.turned ? '<p class="err">고개가 옆으로 돌아간 사진이라 비율이 틀어질 수 있어요. 정면 사진이면 더 정확해요.</p>' : '') +
+        (f.smile ? '<p class="note">웃는 사진이라 입·입술·인중은 빼고 봤어요. 무표정 사진이면 더 정확해요.</p>' : '') +
+        f.items.map(([t, b]) => `<h3>${t}</h3><div>${b}</div>`).join('') +
+        '<p class="note" style="margin-top:20px">이마·눈·코·입·턱의 비율을 실제 동북아시아인 얼굴 사진 4,961장과 비교해 "상위 몇 %"를 재고, 전통 관상학(삼정·오관)의 기준으로 읽었어요. 재미로 봐 주세요.</p>';
     } catch (x) {
       $('faceOut').innerHTML = `<p class="err">${/얼굴/.test(x.message) ? '얼굴을 찾지 못했어요. 정면 얼굴이 잘 보이는 사진으로 다시 골라 주세요.' : '분석에 실패했어요. 다른 사진으로 다시 해 주세요.'}</p>`;
     }

@@ -64,3 +64,17 @@ test('궁합: 일간 합(甲-己) + 일지 합이면 높은 점수, 일지 충�
   assert.ok(hi.lines.some(l => l.includes('일간이 합')) && lo.lines.some(l => l.includes('부딪힙니다')));
   assert.ok(hi.score <= 98 && lo.score >= 35);
 });
+
+test('12운성·물상: 전통 표와 일치, 문장이 사람마다 갈림', () => {
+  assert.deepStrictEqual(['甲卯', '乙寅', '丙寅', '癸卯', '辛亥'].map(([g, z]) => R.stage(g, z)[0]), ['제왕', '제왕', '장생', '장생', '목욕']);
+  assert.strictEqual(R.scene('己', '丁', '해'), '논밭에 촛불이 비칩니다. 얼었던 땅이 녹듯 막힌 일이 풀리고 귀인이 나타나는 해입니다.');
+  let seed = 7; const rnd = n => Math.floor((seed = (seed * 16807) % 2147483647) / 2147483647 * n);
+  const seen = new Set();
+  for (let k = 0; k < 200; k++) {
+    const c = S.chart({ year: 1960 + rnd(45), month: 1 + rnd(12), day: 1 + rnd(28), hour: rnd(24), minute: 0, place: { name: '서울', lon: 126.98, tz: 'Asia/Seoul' }, gender: rnd(2) ? 'M' : 'F' });
+    const r = R.read(c, { now: 2026, month: 12 });
+    assert.strictEqual(r.life.length, c.daYun.length);
+    seen.add(r.persona + r.decades.map(d => d.scene + d.text).join(''));
+  }
+  assert.ok(seen.size >= 190, `서로 다른 풀이 ${seen.size}/200`);
+});

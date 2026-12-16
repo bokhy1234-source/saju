@@ -26,7 +26,8 @@ test('타로: 서로 다른 3장, 사주 흐름과 교차 해석', () => {
     assert.strictEqual(new Set(picks.map(p => p.i)).size, 3);
     const r = T.read(picks, '연애', '상승', 2027);
     assert.strictEqual(r.lines.length, 3);
-    assert.ok(r.combo.includes('2027') && !/undefined/.test(r.combo + JSON.stringify(r.lines)));
+    assert.ok(r.overall && r.combo.includes('2027') && !/undefined/.test(r.combo + JSON.stringify(r.lines)));
   }
-  assert.strictEqual(T.CARDS.length, 22);
+  assert.strictEqual(T.CARDS.length, 78);
+  assert.ok(T.CARDS.every(c => c.length === 11 && /^[mwcsp]\d\d$/.test(c[2])));
 });

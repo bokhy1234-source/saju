@@ -126,6 +126,56 @@
   // 받침 유무로 조사 선택: josa('정재', '이가') → '정재가'
   const josa = (w, pair) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? pair[0] : pair[1]); };
   const yearGZ = y => GAN[(y - 4) % 10] + ZHI[(y - 4) % 12];
+  // 조후(調候): 일간 × 태어난 계절. 『궁통보감』식으로 계절이 일간에 주는 온도·습도를 풀어 쓴 문장
+  const SEASON = { 寅: 0, 卯: 0, 辰: 0, 巳: 1, 午: 1, 未: 1, 申: 2, 酉: 2, 戌: 2, 亥: 3, 子: 3, 丑: 3 };
+  const SEASON_KO = ['봄', '여름', '가을', '겨울'];
+  const JOHU = {
+    甲: ['봄에 태어난 큰 나무라 기운이 하늘로 뻗칩니다. 자라는 힘은 넘치는데, 다듬어 줄 도끼(金)를 만나야 재목이 됩니다. 엄한 스승이나 까다로운 상사를 만났을 때 오히려 크게 됩니다.', '한여름의 나무라 잎은 무성한데 뿌리가 목마릅니다. 겉으로는 잘나가 보여도 속은 늘 지쳐 있습니다. 물(水) 같은 쉼과 공부가 당신을 살립니다.', '가을의 나무라 이미 단단하게 여물었습니다. 시련이 와도 꺾이지 않고 오히려 재목으로 다듬어집니다. 늦게 인정받는 대신 오래 쓰이는 사람입니다.', '겨울나무라 겉은 앙상해도 뿌리에 힘을 모아 둔 사람입니다. 태양(火)을 만나야 꽃이 핍니다. 따뜻한 사람, 밝은 환경으로 가야 운이 열립니다.'],
+    乙: ['봄꽃이라 타고난 매력과 생기가 넘칩니다. 어디서든 눈에 띄지만, 비슷한 꽃이 많아 경쟁도 치열합니다.', '여름 화초라 화려하게 피어나지만 쉽게 시듭니다. 물(水)처럼 나를 채워 줄 사람과 휴식이 꼭 필요합니다.', '가을 들꽃이라 바람(金)에 흔들리면서도 꺾이지 않습니다. 여린 듯 질긴 생명력이 당신의 진짜 힘입니다.', '겨울에 핀 꽃이라 귀합니다. 다만 햇볕(火)이 없으면 얼어붙으니, 따뜻한 사람 곁에서 비로소 활짝 핍니다.'],
+    丙: ['봄 햇살이라 만물을 키우는 기운입니다. 당신이 있는 곳에 사람이 모이고 일이 자랍니다.', '한여름 태양이라 기세가 너무 뜨겁습니다. 열정은 최고지만 주변을 태울 수 있으니, 물(水)처럼 식혀 줄 사람이 필요합니다.', '가을 해라 빛이 부드럽고 결실을 비춥니다. 젊을 때보다 나이 들수록 빛이 깊어집니다.', '겨울 해라 짧지만 가장 반가운 빛입니다. 어려울 때 더 빛나는 사람, 위기에 강한 사람입니다.'],
+    丁: ['봄밤의 촛불이라 나무(木)가 땔감이 되어 줍니다. 도와주는 사람이 많아 오래 탑니다.', '한낮의 촛불이라 빛이 잘 안 보입니다. 큰 무대보다 나만의 전문 분야에서 깊이로 승부해야 빛납니다.', '가을밤의 등불이라 쓸모가 큽니다. 사람들이 어두울 때 당신을 찾습니다. 기술과 전문성이 재산이 됩니다.', '겨울밤의 난롯불이라 모두가 당신 곁에 모입니다. 다만 땔감(木)이 떨어지지 않게, 나를 채우는 시간이 꼭 필요합니다.'],
+    戊: ['봄 산이라 나무가 자라며 산을 흔듭니다. 남을 키우느라 내가 깎이는 일이 많습니다. 지킬 선을 정하세요.', '여름 산이라 뜨겁고 메마릅니다. 겉은 듬직한데 속에 열이 쌓입니다. 물(水) 같은 여유와 돈의 흐름이 필요합니다.', '가을 산이라 단풍이 들고 열매가 맺힙니다. 재주가 결실로 이어지는 복 있는 구조입니다.', '겨울 산이라 눈 덮여 고요합니다. 혼자 버티는 힘은 최고인데, 햇볕(火)이 들어야 사람이 찾아옵니다.'],
+    己: ['봄 논밭이라 씨를 뿌리면 바로 자랍니다. 무엇을 키워도 되는 땅, 사람을 키우는 일에 복이 있습니다.', '여름 논밭이라 햇볕은 넘치는데 물이 마릅니다. 열심히 일하는데 돈이 안 고이는 느낌, 물(水) 같은 재테크 감각이 필요합니다.', '가을 논밭이라 거둘 것이 많습니다. 다만 너무 퍼주면 내 곳간이 빕니다. 남는 것을 꼭 챙기세요.', '겨울 논밭이라 얼어서 쉬고 있습니다. 늦게 피는 대신 봄이 오면 가장 크게 거둡니다. 햇볕(火) 같은 사람이 열쇠입니다.'],
+    庚: ['봄의 쇠라 나무를 다듬는 도끼입니다. 할 일도 결단할 일도 많습니다. 당신이 정리해야 일이 굴러갑니다.', '여름의 쇠라 불(火)에 녹으며 단련됩니다. 젊어서 고생이 많지만 그만큼 명검이 됩니다.', '가을의 쇠라 가장 단단하고 날카롭습니다. 결단력은 최고, 다만 날이 너무 서서 사람을 벱니다.', '겨울의 쇠라 차갑게 식어 있습니다. 실력은 있는데 드러나지 않습니다. 불(火) 같은 무대와 기회가 필요합니다.'],
+    辛: ['봄의 보석이라 아직 흙 속에 있습니다. 갈고닦으면 빛나는데, 그때까지 기다림이 필요합니다.', '여름의 보석이라 열에 약합니다. 압박이 심하면 금이 가니, 물(水)로 식히듯 쉬는 시간이 필수입니다.', '가을의 보석이라 가장 빛나는 때에 태어났습니다. 안목과 자존심이 최고이고, 남과 비교되는 걸 못 견딥니다.', '겨울의 보석이라 맑고 차갑습니다. 냉철한 판단이 강점, 다만 외로움을 많이 탑니다.'],
+    壬: ['봄 강물이라 들판을 적시며 흐릅니다. 가진 재능을 나눌수록 커지는 사람입니다.', '여름 강이라 물이 말라 갑니다. 일은 넘치는데 체력이 못 따라갑니다. 쇠(金) 같은 든든한 지원군이 필요합니다.', '가을 강이라 맑고 깊습니다. 머리가 비상하고 판단이 정확합니다.', '겨울 바다라 기세가 거셉니다. 스케일은 크지만 넘치기 쉬우니, 둑(土)이 되어 줄 원칙이 필요합니다.'],
+    癸: ['봄비라 만물을 살리는 사람입니다. 남을 돕는 일에서 보람과 복을 함께 얻습니다.', '여름 소나기라 반갑지만 금방 마릅니다. 열정이 확 타올랐다 식습니다. 꾸준함이 숙제입니다.', '가을 이슬이라 맑고 차분합니다. 생각이 깊고 감수성이 뛰어나 예술과 연구에 맞습니다.', '겨울비라 차갑고 외롭습니다. 생각이 많아 가라앉기 쉬우니, 햇볕(火) 같은 밝은 사람이 꼭 곁에 있어야 합니다.'],
+  };
+
+  // 물상(物象): 내 일간과 들어오는 천간을 자연물로 그려 한 문장으로. 오행 25쌍 × 천간 이름
+  const NOUN = { 甲: '큰 나무', 乙: '꽃', 丙: '태양', 丁: '촛불', 戊: '큰 산', 己: '논밭', 庚: '무쇠', 辛: '보석', 壬: '큰 강', 癸: '빗물' };
+  const SCENE = {
+    木: { 木: '{A} 곁에 {B이} 자랍니다. 함께 숲을 이룰 동료가 생기지만, 햇빛을 나눠 가질 경쟁도 시작되는 {T}입니다.', 火: '{A이} {B을} 만나 활짝 피어납니다. 감춰 둔 재능이 밖으로 드러나는 {T}입니다.', 土: '{A이} {B}에 뿌리를 내립니다. 내 땅, 내 돈을 차지하러 가는 {T}입니다.', 金: '{A}에 {B}의 날이 닿습니다. 다듬어지는 아픔이 있지만, 그래야 재목이 되는 {T}입니다.', 水: '{A}에 {B이} 스며듭니다. 메말랐던 뿌리가 살아나고 도와주는 손길이 닿는 {T}입니다.' },
+    火: { 木: '{A}에 {B이} 땔감으로 들어옵니다. 기운을 채워 주는 사람과 문서가 들어오는 {T}입니다.', 火: '{A} 곁에 {B이} 함께 타오릅니다. 기세는 두 배지만, 누가 더 빛나느냐를 두고 부딪히는 {T}입니다.', 土: '{A이} {B을} 데웁니다. 내 열정이 결과물로 굳어지는 {T}입니다.', 金: '{A이} {B을} 녹여 모양을 빚습니다. 내 손으로 돈과 성과를 만들어 내는 {T}입니다.', 水: '{A}에 {B이} 쏟아집니다. 불이 꺼질 듯한 압박 속에서 진짜 실력이 드러나는 {T}입니다.' },
+    土: { 木: '{A}에 {B이} 뿌리를 박습니다. 나를 흔드는 책임과 자리가 함께 오는 {T}입니다.', 火: '{A}에 {B이} 비칩니다. 얼었던 땅이 녹듯 막힌 일이 풀리고 귀인이 나타나는 {T}입니다.', 土: '{A} 위에 {B이} 겹쳐 쌓입니다. 든든하지만 무거워지고, 내 편과 경쟁자가 함께 늘어나는 {T}입니다.', 金: '{A}에서 {B이} 캐어져 나옵니다. 묻혀 있던 재능이 세상에 드러나는 {T}입니다.', 水: '{A이} {B을} 가두어 저수지를 만듭니다. 흘러가던 돈을 내 것으로 붙잡는 {T}입니다.' },
+    金: { 木: '{A이} {B을} 베어 재목을 만듭니다. 내 결단으로 돈과 성과를 거두는 {T}입니다.', 火: '{A이} {B}에 달궈집니다. 뜨거운 시련이 오지만, 그 불이 나를 명검으로 만드는 {T}입니다.', 土: '{A이} {B} 속에서 길러집니다. 든든한 뒷배와 배움이 나를 키우는 {T}입니다.', 金: '{A과} {B이} 부딪쳐 불꽃이 튑니다. 경쟁이 붙는 만큼 나도 날카로워지는 {T}입니다.', 水: '{A이} {B}에 씻겨 빛이 납니다. 내 말과 재주가 빛을 보는 {T}입니다.' },
+    水: { 木: '{A이} {B을} 키웁니다. 내가 가진 것을 쏟아 무언가를 길러 내는 {T}입니다.', 火: '{A이} {B을} 만나 김이 솟구칩니다. 큰돈과 큰 움직임이 생기는 {T}입니다.', 土: '{A} 앞에 {B이} 둑을 쌓습니다. 흐름이 막히는 답답함 속에서 책임과 자리가 생기는 {T}입니다.', 金: '{B}에서 맑은 샘이 솟아 {A을} 채웁니다. 마르지 않는 지원과 문서운이 오는 {T}입니다.', 水: '{A}에 {B이} 합쳐져 물살이 거세집니다. 사람이 몰려들지만 휩쓸리지 않게 중심을 잡아야 하는 {T}입니다.' },
+  };
+  const JOSA = { 이: '이가', 을: '을를', 과: '과와' };
+  // scene('己', '丁', '해') → '논밭에 촛불이 비칩니다. …해입니다.'
+  // 조심 운이면 그림(첫 문장)만 쓰고 뜻은 부담 쪽으로: 좋은 그림 + 나쁜 판정이 서로 모순되지 않게
+  const scene = (me, g, T, t) => { const s = sceneRaw(me, g, T); return t === '조심' ? s.split('. ')[0] + `. 그림은 그럴듯해 보여도, 지금 당신 사주에는 이 기운이 득보다 부담으로 들어오는 ${T}입니다.` : s; };
+  const sceneRaw = (me, g, T) => SCENE[elOfGan(me)][elOfGan(g)]
+    .replace(/\{([AB])(이|을|과)?\}/g, (_, w, j) => { const n = NOUN[w === 'A' ? me : g]; return j ? josa(n, JOSA[j]) : n; })
+    .replace(/\{T\}/g, T);
+
+  // 12운성: 일간이 그 지지에서 갖는 기세. 양간은 순행, 음간은 역행
+  const SHENG = { 甲: 11, 乙: 6, 丙: 2, 丁: 9, 戊: 2, 己: 9, 庚: 5, 辛: 0, 壬: 8, 癸: 3 };
+  const STAGE = [
+    ['장생', '새싹', '새싹이 트는 기세입니다. 새로 시작하는 일이 쑥쑥 자랍니다.'],
+    ['목욕', '설렘', '들뜨고 설레는 기세입니다. 연애와 유혹이 많고, 그만큼 실수도 많습니다.'],
+    ['관대', '자신감', '옷을 갖춰 입고 세상에 나서는 기세입니다. 자신감이 넘치고 무대가 넓어집니다.'],
+    ['건록', '실속', '내 힘으로 밥벌이를 확실히 하는 기세입니다. 일과 수입이 단단해집니다.'],
+    ['제왕', '최고조', '기세가 최고조입니다. 무엇을 해도 밀리지 않지만, 정점 다음엔 내리막이 온다는 걸 기억하세요.'],
+    ['쇠', '노련함', '한발 물러나 노련함으로 버티는 기세입니다. 무리하지 않으면 실속은 다 챙깁니다.'],
+    ['병', '체력 저하', '기운이 떨어지는 때입니다. 몸이 먼저 신호를 보내니 속도를 줄이세요.'],
+    ['사', '마무리', '하나가 멈추는 기세입니다. 끝낼 것을 끝내야 새것이 들어옵니다.'],
+    ['묘', '저축', '거두어 창고에 넣는 기세입니다. 모으고 정리하기에 가장 좋은 때입니다.'],
+    ['절', '전환', '끊어지고 새로 이어지는 기세입니다. 일과 관계의 판이 바뀝니다.'],
+    ['태', '구상', '새것을 잉태하는 기세입니다. 아직 보이지 않지만 씨앗이 들어섭니다.'],
+    ['양', '준비', '조용히 키우는 기세입니다. 서두르지 않으면 크게 자랍니다.'],
+  ];
+  const stage = (me, z) => { const d = yang(me) ? ZHI.indexOf(z) - SHENG[me] : SHENG[me] - ZHI.indexOf(z); return STAGE[(d % 12 + 12) % 12]; };
   // 양력 m월의 대표 월주(그달 절입 이후 기준): 1월=丑월(전년도 간), 2월=寅월 …
   function monthGZ(y, m) {
     const yy = m === 1 ? y - 1 : y, k = m === 1 ? 11 : m - 2;
@@ -182,7 +232,8 @@
     const ages = d => `${d.startYear - birth}~${d.startYear - birth + 9}세`;
     const F = (gz, t) => FUT[tenGod(me, gz[0])][t === '상승' ? 'up' : 'down'];
 
-    const persona = `당신은 <b>${img}</b>입니다. ${hook}<br><br>${edge}<br><br>` +
+    const season = SEASON[Pl.month[1]];
+    const persona = `당신은 <b>${SEASON_KO[season]}에 태어난 ${img}</b>입니다. ${hook}<br><br>${JOHU[me][season]}<br><br>${edge}<br><br>` +
       `${MANY[GROUP[top]][0]} ${missing.length ? NONE[GROUP[missing[0]]] : ''}`;
 
     // 지나온 길: 신뢰용으로 짧게. 직전 10년 한 줄 + 가장 뚜렷했던 해 2개
@@ -197,7 +248,7 @@
     for (let k = 0; k < 12; k++) {
       const m = (monthNow - 1 + k) % 12 + 1, y = now + Math.floor((monthNow - 1 + k) / 12), gz = monthGZ(y, m), t = tone(a, gz), tg = tenGod(me, gz[0]);
       const ev = clash(gz[1], Pl.day[1]) ? ' · 이동·변동 수' : LIUHE[gz[1]] === Pl.day[1] ? ' · 반가운 인연' : '';
-      months.push({ y, m, tone: t, tg, text: FUT[tg][t === '상승' ? 'mUp' : 'mDown'] + ev });
+      months.push({ y, m, tone: t, tg, stage: stage(me, gz[1])[1], text: FUT[tg][t === '상승' ? 'mUp' : 'mDown'] + ev });
     }
     const inY = [];
     for (let m = 1; m <= 12; m++) { const gz = monthGZ(Y, m); inY.push({ m, tone: tone(a, gz), tg: tenGod(me, gz[0]) }); }
@@ -208,6 +259,7 @@
     const good = inY.filter(x => x.tone === '상승'), bad = inY.filter(x => x.tone === '조심');
     const year = {
       year: Y, gz: ygz, tone: yt, keys: yf.key,
+      scene: scene(me, ygz[0], '해', yt), stage: stage(me, ygz[1]),
       text: (yt === '상승' ? yf.up : yf.down) + event(ygz[1], Pl.day[1]),
       half, best: good.slice(0, 3).map(x => `${x.m}월(${FUT[x.tg].mUp})`), worst: bad.slice(0, 2).map(x => `${x.m}월(${FUT[x.tg].mDown})`),
       do: yt === '상승' ? yf.do : yf.avoid, doLabel: yt === '상승' ? '이렇게 하세요' : '이것만은 피하세요',
@@ -216,8 +268,8 @@
     // 10년 흐름
     const dy = c.daYun.filter(d => d.startYear <= now).pop(), next = c.daYun.find(d => d.startYear > now);
     const decades = [];
-    if (dy) { const t = tone(a, dy.ganZhi), f = FUT[tenGod(me, dy.ganZhi[0])]; decades.push({ label: `지금의 10년 · ${ages(dy)} (${dy.startYear}~${dy.startYear + 9}년)`, tone: t, keys: f.key, text: F(dy.ganZhi, t), tip: t === '상승' ? f.do : f.avoid }); }
-    if (next) { const t = tone(a, next.ganZhi), f = FUT[tenGod(me, next.ganZhi[0])]; decades.push({ label: `다음 10년 · ${ages(next)} (${next.startYear}~${next.startYear + 9}년)`, tone: t, keys: f.key, text: F(next.ganZhi, t), tip: t === '상승' ? f.do : f.avoid }); }
+    if (dy) { const t = tone(a, dy.ganZhi), f = FUT[tenGod(me, dy.ganZhi[0])]; decades.push({ label: `지금의 10년 · ${ages(dy)} (${dy.startYear}~${dy.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, dy.ganZhi[0], '10년', t), stage: stage(me, dy.ganZhi[1]), text: F(dy.ganZhi, t), tip: t === '상승' ? f.do : f.avoid }); }
+    if (next) { const t = tone(a, next.ganZhi), f = FUT[tenGod(me, next.ganZhi[0])]; decades.push({ label: `다음 10년 · ${ages(next)} (${next.startYear}~${next.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, next.ganZhi[0], '10년', t), stage: stage(me, next.ganZhi[1]), text: F(next.ganZhi, t), tip: t === '상승' ? f.do : f.avoid }); }
 
     const bestM = gods => months.find(x => x.tone === '상승' && gods.includes(x.tg));
     const g = MANY[GROUP[top]];
@@ -249,7 +301,9 @@
     const summary = `당신은 <b>${img}</b>. ${decades[0] ? `지금 <b>${decades[0].tone === '상승' ? '올라가는' : '버텨야 하는'} 10년</b>에 서 있고, ` : ''}` +
       `<b>${Y}년</b>의 키워드는 <b>${yf.key.map(k => '#' + k).join(' ')}</b>입니다.` + (good.length ? ` 잡아야 할 달은 <b>${good.slice(0, 3).map(x => x.m + '월').join(', ')}</b>.` : '');
 
-    return { analysis: a, summary, persona, pastBrief, year, months, decades, topics, boost, traits: traits(a, me), yearTone: yt, year_: Y };
+    // 인생 그래프: 대운별 흐름 한눈에
+    const life = c.daYun.map(d => ({ from: d.startYear - birth, to: d.startYear - birth + 9, start: d.startYear, tone: tone(a, d.ganZhi), stage: stage(me, d.ganZhi[1])[1], now: d === dy, past: d.startYear + 9 < now }));
+    return { analysis: a, summary, persona, pastBrief, year, months, decades, life, topics, boost, traits: traits(a, me), yearTone: yt, year_: Y };
   }
 
   // 오늘의 운세: 오늘 일진(day 간지)이 내 일간에 무엇인지(십신) + 용신 여부 + 내 일지와 충·합
@@ -287,5 +341,5 @@
     return { score, verdict, lines, style: LOVE_STYLE[d1[0]], partnerStyle: LOVE_STYLE[d2[0]] };
   }
 
-  return { tenGod, analyze, read, today, match, tone, yearGZ, monthGZ, josa, LOVE_STYLE };
+  return { tenGod, analyze, read, today, match, tone, yearGZ, monthGZ, josa, scene, stage, LOVE_STYLE };
 });
