@@ -38,6 +38,17 @@
   .cat { margin:10px 0; } .cath { display:flex; align-items:center; gap:8px; } .cath b:first-child { width:72px; } .bar { flex:1; height:10px; background:var(--line); border-radius:5px; overflow:hidden; } .bar i { display:block; height:100%; } .bar .up { background:var(--up); } .bar .dn { background:var(--down); }
   .hours { display:grid; grid-template-columns:repeat(12,1fr); gap:2px; } .hours div { text-align:center; padding:8px 0; border-radius:4px; font-size:13px; color:#fff; } .hours .up { background:var(--up); } .hours .dn { background:#c9a7a3; } .hours .best { outline:3px solid var(--ink); }
   .lucky { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; text-align:center; } .lucky div { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 2px; font-size:20px; } .lucky small { display:block; font-size:11px; color:var(--sub); } .lucky b { display:block; font-size:13px; word-break:keep-all; }
+  .ritual { text-align:center; padding:28px 8px; }
+  .ritual .seal { display:inline-grid; place-items:center; width:64px; height:64px; border-radius:12px; background:var(--seal); color:#fff; font-size:34px; font-weight:800; animation:pulse 1s ease-in-out infinite; }
+  .ritual .pbar { height:6px; background:var(--line); border-radius:3px; margin:18px auto; max-width:320px; overflow:hidden; }
+  .ritual .pbar i { display:block; height:100%; width:0; background:var(--seal); transition:width .35s; }
+  .ritual ol { list-style:none; padding:0; margin:0 auto; max-width:420px; text-align:left; font-size:14px; }
+  .ritual li { padding:4px 0 4px 22px; position:relative; color:var(--ink); }
+  .ritual li::before { content:'⋯'; position:absolute; left:0; color:var(--seal); }
+  .ritual li.ok { color:#8a8378; } .ritual li.ok::before { content:'✓'; }
+  @keyframes pulse { 50% { transform:scale(.9); opacity:.75; } }
+  @media (prefers-reduced-motion: reduce) { .ritual .seal { animation:none; } }
+  .story p { margin:0 0 10px; line-height:1.75; } .story .saying { text-align:center; font-weight:600; color:var(--seal); margin:14px 0 0; }
   .mission { margin-top:18px; border-color:var(--seal); }
   .week { display:flex; gap:6px; align-items:flex-end; height:110px; } .week div { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; text-align:center; } .week i { display:block; border-radius:4px 4px 0 0; } .week .up i { background:var(--up); } .week .dn i { background:var(--down); } .week .now small { font-weight:700; }
   label.inline { display:flex; gap:8px; align-items:center; font-weight:400; margin-top:14px; } label.inline input { width:auto; }
@@ -225,7 +236,41 @@
     if (!e.restored) window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  function render(name) {
+  // 분석 연출: 결과를 바로 던지지 않고 실제 계산 단계를 보여 준 뒤 펼침(탭·사람마다 처음 한 번)
+  const seen = new Set();
+  const wait = ms => new Promise(ok => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? ms / 4 : ms));
+  async function ritual(box, steps) {
+    box.innerHTML = `<div class="ritual" role="status" aria-live="polite"><div class="seal">命</div><div class="pbar"><i></i></div><ol></ol></div>`;
+    const ol = box.querySelector('ol'), bar = box.querySelector('.pbar i');
+    for (let i = 0; i < steps.length; i++) {
+      ol.querySelectorAll('li').forEach(li => li.classList.add('ok'));
+      ol.insertAdjacentHTML('beforeend', `<li>${steps[i]}</li>`);
+      bar.style.width = `${Math.round((i + 1) / steps.length * 100)}%`;
+      await wait(380 + (i % 3) * 120);
+    }
+    ol.querySelectorAll('li').forEach(li => li.classList.add('ok'));
+    await wait(250);
+  }
+  const KO_EL = { 木: '나무', 火: '불', 土: '흙', 金: '쇠', 水: '물' };
+  function steps(name) {
+    const i = me.input, p = me.pillars, a = r.analysis, now = new Date();
+    const el = Object.entries(me.elements).map(([k, v]) => `${k}${v}`).join(' ');
+    if (name === 'saju') return [`만세력에서 ${i.year}년 ${i.month}월 ${i.day}일을 찾는 중…`,
+      me.hourKnown ? `${i.place.name || '출생지'} 경도로 진태양시 보정 중… (${me.solarTime})` : '태어난 시를 몰라도 되는 연·월·일로 세우는 중…',
+      `사주팔자 세우는 중… ${p.year} · ${p.month} · ${p.day}${p.hour ? ' · ' + p.hour : ''}`,
+      `일간 ${p.day[0]} 기준 · 오행 균형 계산 중… ${el}`,
+      `대운 ${me.daYun.length}개 · ${now.getFullYear()}년 세운 대입 중…`, '수천 개의 풀이 문장 중 당신에게 맞는 문장 고르는 중…'];
+    const t = Daily.daily(me, now);
+    return [`오늘의 일진 ${t.story.name}, ${t.story.beast}의 날 확인 중…`,
+      `내 일간 ${p.day[0]}에게 오늘은? … ${t.tenGod}`, `오늘 내 기세(12운성) 보는 중… ${t.stage[0]}`,
+      '12시진 흐름 계산 중…', `행운의 기운(${KO_EL[a.yong]}) 찾는 중…`];
+  }
+  async function render(name) {
+    if ((name === 'saju' || name === 'today') && !seen.has(name + $('meText').textContent)) {
+      seen.add(name + $('meText').textContent);
+      await ritual($(name), steps(name));
+      if (tab !== name) return;
+    }
     if (name === 'saju') renderSaju();
     if (name === 'today') renderToday();
     if (name === 'love') renderLove();
@@ -307,6 +352,11 @@
       <h2>${now.getMonth() + 1}월 ${now.getDate()}일 (${WD[now.getDay()]}) 오늘의 운세</h2>
       <div class="card lead dscore"><div class="ring" style="--p:${t.total};--c:var(--${t.total >= 55 ? 'up' : 'down'})"><b>${t.total}</b><small>점</small></div>
         <div><span class="grade g${t.total >= 55 ? 'up' : 'dn'}">${t.grade}</span> ${t.gradeText}<br><b>${t.head}</b>${t.say ? ` ${t.say}` : ''}${t.note ? `<br><small>${t.note}</small>` : ''}</div></div>
+      <h3>오늘의 이야기</h3>
+      <div class="card story"><p>${t.story.title}</p><p>${t.story.scene}</p><p>${t.story.main}</p><p>${t.story.energy}</p>
+        <p><b>오전</b> ${t.story.flow[0]}<br><b>오후</b> ${t.story.flow[1]}<br><b>저녁</b> ${t.story.flow[2]}</p>
+        <p>🤝 오늘 도움 되는 사람: <b>${t.story.help}</b><br>🙅 오늘 거리 둘 사람: <b>${t.story.avoid}</b><br>📍 가면 좋은 곳: <b>${t.story.place}</b></p>
+        <p class="saying">“${t.story.saying}”</p></div>
       <h3>분야별 운세</h3>
       ${t.cats.map(c => `<div class="cat"><div class="cath"><b>${c.name}</b> ${bar(c.score)} <b>${c.score}</b></div><small>${c.text}</small></div>`).join('')}
       <h3>시간대별 운</h3>
@@ -353,7 +403,7 @@
   function renderLove() {
     $('loveMe').innerHTML = `<h2>나의 연애 스타일</h2>${Reading.LOVE_STYLE[me.pillars.day[0]]}<h2>나의 연애운</h2>${r.topics.find(([t]) => t === '연애와 결혼')[1]}`;
   }
-  $('matchBtn').onclick = () => {
+  $('matchBtn').onclick = async () => {
     $('pErr').textContent = '';
     const pg = document.querySelector('[name=pg]:checked');
     if (!$('pDate').value) return ($('pErr').textContent = '상대 생년월일을 입력해 주세요.');
@@ -361,9 +411,13 @@
     const [y, m, d] = $('pDate').value.split('-').map(Number);
     // 상대는 날짜만으로: 시간 모름, 출생지는 서울 기준(일주 중심이라 영향 적음)
     const p = Saju.chart({ year: y, month: m, day: d, place: { lon: 126.98, tz: 'Asia/Seoul' }, gender: pg.value }), x = Reading.match(me, p);
+    $('matchBtn').disabled = true;
+    $('matchOut').scrollIntoView({ behavior: 'smooth' });
+    await ritual($('matchOut'), [`두 사람의 일주 세우는 중… ${me.pillars.day} × ${p.pillars.day}`, `일지 합·충 확인 중… ${me.pillars.day[1]} ↔ ${p.pillars.day[1]}`,
+      '서로에게 필요한 오행 비교 중…', '두 사람의 연애 스타일 맞춰 보는 중…']);
+    $('matchBtn').disabled = false;
     $('matchOut').innerHTML = `<div class="card lead" style="text-align:center"><div class="score">${x.score}점</div><b>${x.verdict}</b></div>
       ${x.lines.map(l => `<p>${l}</p>`).join('')}<h3>그 사람의 연애 스타일</h3>${x.partnerStyle}`;
-    $('matchOut').scrollIntoView({ behavior: 'smooth' });
   };
 
   // ── 타로 ──
@@ -415,7 +469,9 @@
     try {
       await img.decode();
       const res = (await getLandmarker()).detect(img);
-      const f = Face.read(Face.measure(res.faceLandmarks[0], img.naturalWidth, img.naturalHeight));
+      const m = Face.measure(res.faceLandmarks[0], img.naturalWidth, img.naturalHeight), f = Face.read(m);
+      await ritual($('faceOut'), ['얼굴 기준점 478개 찾는 중…', `삼정(이마·코·턱) 비율 재는 중… ${[m.upper, m.middle, m.lower].map(v => v ? (v * 100).toFixed(0) + '%' : '').filter(Boolean).join(' : ')}`,
+        '눈·코·입 크기를 4,961명과 비교 중…', '관상 풀이 고르는 중…']);
       $('faceOut').innerHTML = `<div class="card lead">${f.summary}</div>` +
         (f.turned ? '<p class="err">고개가 옆으로 돌아간 사진이라 비율이 틀어질 수 있어요. 정면 사진이면 더 정확해요.</p>' : '') +
         (f.smile ? '<p class="note">웃는 사진이라 입·입술·인중은 빼고 봤어요. 무표정 사진이면 더 정확해요.</p>' : '') +

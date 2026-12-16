@@ -24,3 +24,15 @@ test('오늘의 운세: 7일 흐름, 문장 칸 30가지 이상', () => {
   assert.strictEqual(w[0].total, D.daily(me, new Date(2026, 11, 16)).total);
   for (const [k, parts] of Object.entries(D.slots())) assert.ok(new Set(V.all(parts)).size >= 30, `${k}: ${new Set(V.all(parts)).size}`);
 });
+
+test('오늘의 이야기: 일진 이름·하루 흐름·사람·장소·한마디, 애매한 장소 없음', () => {
+  const names = new Set(), mains = new Set();
+  for (let k = 0; k < 60; k++) {
+    const s = D.daily(me, new Date(2026, 0, 1 + k)).story;
+    assert.ok(/[갑을병정무기경신임계][자축인묘진사오미신유술해]일\(/.test(s.title) && s.flow.length === 3 && s.help && s.avoid && s.place && s.saying);
+    assert.ok(!/undefined|집 근처|가까운 곳/.test(JSON.stringify(s)));
+    names.add(s.name); mains.add(s.main);
+  }
+  assert.strictEqual(names.size, 60, '60갑자가 모두 다른 이름');
+  assert.ok(mains.size >= 30, `본문 ${mains.size}가지`);
+});
