@@ -459,7 +459,7 @@
       <h3>오늘의 이야기</h3>
       <div class="card story"><p>${t.story.title}</p><p>${t.story.scene}</p><p>${t.story.main}</p><p>${t.story.energy}</p>
         <p><b>오전</b> ${t.story.flow[0]}<br><b>오후</b> ${t.story.flow[1]}<br><b>저녁</b> ${t.story.flow[2]}</p>
-        <p>🤝 오늘 도움 되는 사람: <b>${t.story.help}</b><br>🙅 오늘 거리 둘 사람: <b>${t.story.avoid}</b><br>📍 가면 좋은 곳: <b>${t.story.place}</b></p>
+        <p>🤝 오늘 도움 되는 사람: <b>${t.story.help}</b> <small>${t.story.helpWhy}</small><br>🙅 오늘 거리 둘 사람: <b>${t.story.avoid}</b><br>📍 가면 좋은 곳: <b>${t.story.place}</b> <small>${t.story.placeWhy}</small></p>
         <p class="saying">“${t.story.saying}”</p></div>
       <h3>분야별 운세</h3>
       ${t.cats.map(c => `<div class="cat"><div class="cath"><b>${c.name}</b> ${bar(c.score)} <b>${c.score}</b></div><small>${c.text}</small></div>`).join('')}

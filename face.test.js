@@ -46,7 +46,7 @@ test('얼굴이 없으면 안내', () => {
 
 test('표현: 모든 문장 칸이 30가지 이상, 실제 얼굴 수치마다 다른 문장', () => {
   const V = require('./vary');
-  for (const [k, parts] of Object.entries(F.slots())) assert.ok(new Set(V.all(parts)).size >= 30, `${k}: ${new Set(V.all(parts)).size}`);
+  for (const [k, parts] of Object.entries(F.slots())) assert.ok(new Set(V.all(parts)).size >= 100, `${k}: ${new Set(V.all(parts)).size}`);
   const base = F.measure(canon.lm, canon.w, canon.h), seen = new Set();
   for (let i = 0; i < 50; i++) seen.add(F.read({ ...base, upper: 0.15 + i * 0.001, nose: 1.2 }).summary);
   assert.ok(seen.size >= 20, `요약 ${seen.size}/50`);

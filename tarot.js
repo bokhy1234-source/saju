@@ -139,7 +139,7 @@
     none: [['메이저 카드가 한 장도 없습니다.', '큰 카드가 하나도 나오지 않았습니다.', '세 장 모두 마이너 카드입니다.', '운명의 카드는 보이지 않습니다.', '메이저 아르카나가 빠졌습니다.', '일상의 카드만 나왔습니다.'],
       ['운명이 아니라 <b>내 손으로 바꿀 수 있는 일</b>입니다.', '<b>마음먹기에 달린</b> 문제입니다.', '<b>작은 행동 하나로</b> 결과가 달라집니다.', '<b>생각보다 가벼운</b> 일입니다.', '<b>당신이 주도권</b>을 쥐고 있습니다.', '<b>오늘의 선택</b>이 그대로 결과가 됩니다.']],
   };
-  function slots() { const o = {}; for (const [k, v] of Object.entries(FLOW)) o['flow.' + k] = v; for (const [k, v] of Object.entries(MAJ)) o['major.' + k] = v; return o; }
+  function slots() { const o = {}; for (const [k, v] of Object.entries(FLOW)) o['flow.' + k] = [...v, H.OPEN.상승]; for (const [k, v] of Object.entries(MAJ)) o['major.' + k] = [...v, H.OPEN.상승]; return o; } // 총평은 늘 밀당 문장과 함께 나옴
 
   // picks: draw 결과, topic: '전반적인 운'|'연애'|'일과 돈', yearTone: 사주 올해 흐름('상승'|'조심'), year: 연도
   function read(picks, topic, yearTone, year) {

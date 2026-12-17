@@ -22,7 +22,7 @@ test('오늘의 운세: 7일 흐름, 문장 칸 30가지 이상', () => {
   const w = D.week(me, new Date(2026, 11, 16));
   assert.strictEqual(w.length, 7);
   assert.strictEqual(w[0].total, D.daily(me, new Date(2026, 11, 16)).total);
-  for (const [k, parts] of Object.entries(D.slots())) assert.ok(new Set(V.all(parts)).size >= 30, `${k}: ${new Set(V.all(parts)).size}`);
+  for (const [k, parts] of Object.entries(D.slots())) assert.ok(new Set(V.all(parts)).size >= 100, `${k}: ${new Set(V.all(parts)).size}`);
 });
 
 test('오늘의 이야기: 일진 이름·하루 흐름·사람·장소·한마디, 애매한 장소 없음', () => {

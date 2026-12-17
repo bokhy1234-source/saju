@@ -135,19 +135,19 @@
     for (const [k, t] of Object.entries(T)) {
       for (const lv of ['hi', 'lo']) {
         out[`${k}.${lv}`] = [FR.map(f => f.replace('{D}', '')), t[lv].d, t[lv].m, t.close];
-        out[`${k}.${lv}.약점`] = [t[lv].w, SOFT];
+        out[`${k}.${lv}.약점`] = [t[lv].w, SOFT, H.TAIL.조심];
       }
       if (t.mid) out[`${k}.mid`] = [MIDFR.map(f => f.replace('{D}', '')), t.mid.d, t.mid.m, t.close];
     }
-    for (const [k, t] of Object.entries(THIRD)) { out[`삼정.${k}`] = [t.a, t.b]; out[`시기.${k}`] = [WHEN.map(x => x.replace('{w}', '')), t.w]; }
-    out['요약'] = [OPEN, PLAIN];
+    for (const [k, t] of Object.entries(THIRD)) { out[`삼정.${k}`] = [t.a, t.b, H.TAIL.중립]; out[`시기.${k}`] = [WHEN.map(x => x.replace('{w}', '')), t.w, H.OPEN.상승]; /* 시기·요약은 밀당 문장과 함께 나옴 */ }
+    out['요약'] = [OPEN, PLAIN, H.OPEN.상승];
     return out;
   }
 
   function read(m) {
     const smile = m.open > 0.04; // 실측: 입 다문 사진 대부분 0.007 이하, 웃는 사진 0.07 안팎
     const seed = Object.keys(N).map(k => m[k].toFixed(3)).join(',');
-    const pk = (arr, salt) => V.pick(arr, seed, salt);
+    const pk = (arr, salt) => V.pick(arr, seed, salt), tl = H.tails(seed);
     const P = Object.fromEntries(Object.keys(N).map(k => [k, pct(k, m[k])]));
     const lvl = k => (P[k] >= 72 ? 'hi' : P[k] <= 28 ? 'lo' : 'mid');
     const rank = k => { const p = Math.round(P[k]); return p >= 50 ? `상위 ${Math.max(1, 100 - p)}%` : `하위 ${Math.max(1, p)}%`; };
@@ -168,7 +168,7 @@
     // 삼정: 셋 중 평균 대비 가장 큰 곳. 차이가 작으면 고른 상
     const th = ['upper', 'middle', 'lower'].sort((a, b) => P[b] - P[a]);
     const even = P[th[0]] - P[th[2]] < 20, TH = THIRD[even ? 'even' : th[0]];
-    const items = [['삼정 · 운이 오는 시기', `${pk(TH.a, 'ta')} ${pk(TH.b, 'tb')}` +
+    const items = [['삼정 · 운이 오는 시기', `${pk(TH.a, 'ta')} ${pk(TH.b, 'tb')} ${tl('중립', 'th')}` +
       (!even && P[th[2]] <= 28 ? ` 다만 ${THIRD[th[2]].when}의 자리가 약해, ${pk(WEAK3, 'w3')}` : '')]];
     const grp = (title, keys) => {
       const ks = keys.filter(k => !skip.includes(k));
@@ -188,7 +188,7 @@
     const adj = strong.slice(0, 2).map(k => pk(T[k][lvl(k)].a, k + 'a'));
     const when = pk(WHEN, 'when').replace('{w}', pk(TH.w, 'tw'));
     const summary = `${pk(OPEN, 'open')}<b>${adj.length ? adj.join(', ') : pk(PLAIN, 'plain')}</b> 얼굴입니다. ${when}`;
-    const weak = strong.slice(0, 3).map(k => `· ${pk(T[k][lvl(k)].w, k + 'w')} ${pk(SOFT, k + 's')}`);
+    const weak = strong.slice(0, 3).map(k => `· ${pk(T[k][lvl(k)].w, k + 'w')} ${pk(SOFT, k + 's')} ${tl('조심', k)}`);
     items.push(['조심할 점', weak.length ? weak.join('<br>') : `· 두드러진 약점이 없는 대신, 강한 한 방도 없습니다. ${pk(SOFT, 'none')}`]);
     // 약점이 셋 다 뚜렷한 얼굴은 절반쯤 겁주고 달래는 쪽, 나머지는 당겼다 경고하는 쪽
     return { summary: H.wrap(summary, weak.length >= 3 && V.hash(seed) % 2 ? '조심' : '상승', seed, 'f'), items, smile, turned: m.turn > 0.3, period: even ? 'even' : th[0] };

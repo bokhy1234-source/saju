@@ -81,5 +81,5 @@ test('12운성·물상: 전통 표와 일치, 문장이 사람마다 갈림', ()
 
 test('표현: 사주·오늘의 운세 문장 칸이 모두 30가지 이상', () => {
   const V = require('./vary');
-  for (const [k, parts] of Object.entries(R.slots())) assert.ok(new Set(V.all(parts)).size >= 30, `${k}: ${new Set(V.all(parts)).size}`);
+  for (const [k, parts] of Object.entries(R.slots())) assert.ok(new Set(V.all(parts)).size >= 100, `${k}: ${new Set(V.all(parts)).size}`);
 });
