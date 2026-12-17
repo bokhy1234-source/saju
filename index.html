@@ -112,12 +112,13 @@
   .tab:not([hidden]) > * { animation:rise .4s ease-out both; }
   @media (prefers-reduced-motion: reduce) { *, *::before { animation:none !important; } .ritual .enso circle { stroke-dashoffset:18; } }
   /* 성격검사 */
-  .check { background:var(--card); border:1px solid rgba(236,229,214,.08); border-radius:16px; padding:16px 14px 10px; margin:10px 0; font-size:15.5px; transition:opacity .2s,border-color .2s; }
-  .check.done { opacity:.6; } .check .q b { color:var(--gold); margin-right:6px; font-family:var(--serif); }
-  .scale { display:grid; grid-template-columns:repeat(10,1fr); gap:4px; margin-top:12px; }
-  .scale button { padding:10px 0; font-size:13.5px; font-weight:700; border-radius:8px; color:var(--ink); background:rgba(201,164,92,calc(.04 + var(--k)*.035)); border:1px solid rgba(201,164,92,calc(.12 + var(--k)*.04)); }
-  .scale button[aria-checked="true"] { background:linear-gradient(180deg,#f1dca6,#c9a45c); color:#1a140a; border-color:transparent; transform:scale(1.08); }
   .ends { display:flex; justify-content:space-between; margin-top:4px; } .ends small { font-size:11.5px; }
+  #bf { scroll-margin-top:70px; }
+  .bfq { min-height:150px; display:flex; flex-direction:column; justify-content:center; text-align:center; padding:24px 8px; }
+  .bfq small { color:var(--gold); font-family:var(--serif); letter-spacing:.1em; } .bfq p { font-size:21px; line-height:1.5; margin:10px 0 0; font-family:var(--serif); }
+  .bfopts { display:grid; gap:8px; } .bfopts button { padding:15px; font-size:16px; border-radius:12px; color:var(--ink); background:rgba(201,164,92,calc(.04 + var(--k)*.05)); border:1px solid rgba(201,164,92,calc(.12 + var(--k)*.08)); }
+  .bfopts button[aria-checked="true"] { background:linear-gradient(180deg,#f1dca6,#c9a45c); color:#1a140a; border-color:transparent; }
+  .bfback { margin-top:14px; } .bftype { font-family:var(--serif); font-size:44px; letter-spacing:.12em; color:var(--gold2); margin:4px 0; }
   .bfprog { position:sticky; top:58px; z-index:4; display:flex; align-items:center; gap:10px; background:rgba(13,12,11,.9); padding:8px 0; } .bfprog span { flex:1; height:3px; background:rgba(236,229,214,.1); border-radius:2px; } .bfprog i { display:block; height:100%; width:0; background:var(--gold); transition:width .3s; border-radius:2px; }
   /* 궁합·기타 */
   .stars { color:var(--gold); font-size:26px; letter-spacing:2px; }
@@ -236,8 +237,8 @@
   </section>
 
   <section id="bigfive" class="tab" hidden>
-    <h2>성격검사 <small>(Big Five · 3분)</small></h2>
-    <p>심리학에서 가장 널리 쓰는 성격 5요인(사교성·배려심·성실성·예민함·호기심)을 20문항, 1~10점으로 재요. 생년월일을 넣었다면 <b>타고난 사주 성향과 지금의 나</b>를 비교해 드려요.</p>
+    <h2>성격검사 <small>(Big Five · 40문항 · 약 5분)</small></h2>
+    <p>심리학에서 가장 많이 검증된 성격 5요인(Big Five) 검사예요. 150문항 중 매번 다른 40문항이 한 장씩 나와요. 결과로 <b>5요인 · 세부 성향 30가지 · 16가지 유형</b>을 알려 드리고, 생년월일을 넣었다면 <b>타고난 사주와 지금의 나</b>를 비교해 드려요.</p>
     <div id="bf"></div>
   </section>
 
@@ -328,7 +329,7 @@
   // 뜸 들이기: 실제 계산 단계를 하나씩, 기다리는 동안 용어 카드를 넘김(약 7초)
   async function ritual(box, steps, kind = 'saju', ms = 7000) {
     const terms = Hook.TERMS[kind], start = Math.floor(Math.random() * terms.length);
-    box.innerHTML = `<div class="ritual" role="status" aria-live="polite"><div class="enso"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46"/></svg><b>${kind === 'face' ? '相' : kind === 'tarot' ? '秘' : '命'}</b></div><div class="pbar"><i></i></div><ol></ol>
+    box.innerHTML = `<div class="ritual" role="status" aria-live="polite"><div class="enso"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46"/></svg><b>${kind === 'face' ? '相' : kind === 'tarot' ? '秘' : kind === 'mind' ? '心' : '命'}</b></div><div class="pbar"><i></i></div><ol></ol>
       <div class="term"><small>알고 계셨나요?</small><b></b><p></p></div></div>`;
     const ol = box.querySelector('ol'), bar = box.querySelector('.pbar i'), card = box.querySelector('.term');
     let n = 0;
@@ -404,35 +405,43 @@
     return `<p class="note">시 ${P.hour || '?'} · 일 ${P.day} · 월 ${P.month} · 년 ${P.year}<br>${me.hourKnown ? `태양시 ${me.solarTime} 기준` : '시간 모름'} · 오행 ${Object.entries(me.elements).map(([k, v]) => k + v).join(' ')} · ${a.strong ? '신강' : '신약'}(${a.supportPct}%) · 용신 ${a.yong}<br>대운 ${me.daYun.map(d => `${d.ganZhi}(${d.startYear})`).join(' ')}</p>`;
   }
   function renderBigFive() {
-    const N = BigFive.ITEMS.length, bf = new Array(N).fill(null);
-    $('bf').innerHTML = `<p class="note">각 문장이 나와 얼마나 같은지 1~10점으로 골라 주세요. 깊이 고민하지 말고 첫 느낌으로요.</p>
-      <div class="bfprog"><span><i></i></span><small>0 / ${N}</small></div>` +
-      BigFive.ITEMS.map(([, q], i) => `<div class="check" data-i="${i}"><div class="q"><b>${i + 1}</b> ${q}</div>
-      <div class="scale" role="radiogroup" aria-label="${i + 1}번 문항 점수">${Array.from({ length: 10 }, (_, k) => `<button type="button" role="radio" aria-checked="false" data-v="${k + 1}" style="--k:${k}">${k + 1}</button>`).join('')}</div>
-      <div class="ends"><small>${BigFive.SCALE[0]}</small><small>${BigFive.SCALE[1]}</small></div></div>`).join('') + '<div id="bfOut"></div>';
-    const bar = p => `<span class="bar"><i style="width:${p}%" class="${p >= 50 ? 'up' : 'dn'}"></i></span>`;
-    $('bf').querySelectorAll('.scale button').forEach(b => b.onclick = () => {
-      const box = b.closest('.check'), i = +box.dataset.i, first = bf[i] === null;
-      box.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b));
-      bf[i] = +b.dataset.v; box.classList.add('done');
-      const n = bf.filter(v => v !== null).length;
-      $('bf').querySelector('.bfprog i').style.width = `${n / N * 100}%`; $('bf').querySelector('.bfprog small').textContent = `${n} / ${N}`;
-      const next = $('bf').querySelector(`.check[data-i="${i + 1}"]`);
-      if (first && next && bf[i + 1] === null) next.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (n < N) return;
-      const sc = BigFive.score(bf), pc = BigFive.percent(bf);
-      const rows = Object.entries(BigFive.TRAIT).map(([k, [name, hi, lo]]) => `<div class="cat"><div class="cath"><b>${name}</b> ${bar(pc[k])} <b>${pc[k]}</b></div><small>${pc[k] >= 50 ? `${BigFive.band(pc[k])} <b>${hi}</b> 쪽이에요.` : `${BigFive.band(pc[k])} <b>${lo}</b> 쪽이에요.`}</small></div>`).join('');
-      if (!r) {
-        $('bfOut').innerHTML = `<div class="card lead">당신은 ${Object.entries(BigFive.TRAIT).map(([k, [, hi, lo]]) => sc[k] > 0 ? hi : sc[k] < 0 ? lo : '').filter(Boolean).slice(0, 3).join(', ') || '어느 쪽으로도 치우치지 않은'} 사람이에요.</div>` + rows +
-          '<div class="card" style="margin-top:20px">생년월일을 넣으면 <b>타고난 사주 성향과 비교</b>해 드려요.<button type="button" class="ghost" id="bfBirth">사주 입력하러 가기</button></div>';
-        $('bfBirth').onclick = () => show('saju');
-      } else {
+    const items = BigFive.draw(), N = items.length, ans = new Array(N).fill(null);
+    let i = 0, started = false;
+    const bar = p => `<span class="bar"><i style="width:${p}%;background:var(--gold)"></i></span>`;
+    function ask() {
+      $('bf').innerHTML = `<div class="bfprog"><span><i style="width:${i / N * 100}%"></i></span><small>${i + 1} / ${N}</small></div>
+        <div class="bfq" aria-live="polite"><small>Q${i + 1}</small><p>${items[i][3]}</p></div>
+        <div class="bfopts" role="radiogroup" aria-label="${i + 1}번 문항">${BigFive.SCALE.map((t, k) => `<button type="button" role="radio" aria-checked="${ans[i] === k + 1}" data-v="${k + 1}" style="--k:${k}">${t}</button>`).slice().reverse().join('')}</div>
+        ${i ? '<button type="button" class="ghost bfback">← 이전 문항</button>' : '<p class="note">깊이 고민하지 말고 첫 느낌으로 골라 주세요.</p>'}`;
+      $('bf').querySelectorAll('.bfopts button').forEach(b => b.onclick = () => {
+        ans[i] = +b.dataset.v; b.setAttribute('aria-checked', 'true');
+        setTimeout(() => (++i < N ? ask() : finish()), 180);
+      });
+      const back = $('bf').querySelector('.bfback');
+      if (back) back.onclick = () => { i--; ask(); };
+      if (started) $('bf').scrollIntoView({ block: 'start' });
+      started = true;
+    }
+    async function finish() {
+      const pc = BigFive.percent(items, ans), sc = BigFive.score(items, ans), code = BigFive.type(pc), [nick, desc, good, warn, job] = BigFive.TYPES[code];
+      const fa = BigFive.facets(items, ans).slice(0, 4);
+      await ritual($('bf'), ['40개 답에서 역문항 뒤집는 중…', '5요인 점수 계산 중…', '세부 성향 30가지 비교 중…', `16가지 유형 중 가까운 유형 찾는 중… ${code}`, r ? '타고난 사주 성향과 맞춰 보는 중…' : '결과 정리하는 중…'], 'mind', 6000);
+      const rows = Object.entries(BigFive.TRAIT).map(([k, [name, hi, lo]]) => `<div class="cat"><div class="cath"><b>${name}</b> ${bar(pc[k])} <b>${pc[k]}</b></div><small>${BigFive.band(pc[k])} <b>${pc[k] >= 50 ? hi : lo}</b> 쪽이에요.</small></div>`).join('');
+      let html = `<div class="card lead"><small>당신의 유형</small><div class="bftype">${code}</div><b>${nick}</b><p>${desc}</p></div>
+        <div class="card"><b>강점</b> ${good}<br><b>조심할 점</b> ${warn}<br><b>잘 맞는 일</b> ${job}</div>
+        <h3>5요인 점수</h3>${rows}
+        <h3>당신을 가장 잘 드러내는 세부 성향</h3>${fa.map(f => `<div class="cat"><div class="cath"><b>${f.name}</b> ${bar(f.pct)} <b>${f.pct}</b></div><small>${f.text} <span class="note">(${BigFive.TRAIT[f.d][0]})</span></small></div>`).join('')}`;
+      if (r) {
         const cmp = BigFive.compare(r.traits, sc), same = cmp.filter(x => x.match).length;
-        $('bfOut').innerHTML = `<div class="card lead">사주와 지금의 나, 5가지 중 <b>${same}가지</b>가 같아요.</div>` + rows +
-          cmp.map(x => `<h3>${x.name} ${x.match ? '<span class="tag t-상승">타고난 대로</span>' : '<span class="tag t-조심">달라짐</span>'}</h3>${x.text}`).join('');
-      }
-      $('bfOut').scrollIntoView({ behavior: 'smooth' });
-    });
+        html += `<h3>사주와 지금의 나 · 5가지 중 <b>${same}가지</b> 같음</h3>` + cmp.map(x => `<h3>${x.name} ${x.match ? '<span class="tag t-상승">타고난 대로</span>' : '<span class="tag t-조심">달라짐</span>'}</h3>${x.text}`).join('');
+      } else html += '<div class="card" style="margin-top:20px">생년월일을 넣으면 <b>타고난 사주 성향과 비교</b>해 드려요.<button type="button" class="ghost" id="bfBirth">사주 입력하러 가기</button></div>';
+      html += '<p class="note">16유형은 5요인 점수로 정한 참고용 유형이에요. 다시 하면 다른 문항이 나와요.</p><button type="button" class="ghost" id="bfAgain">다른 문항으로 다시 하기</button>';
+      $('bf').innerHTML = html;
+      if ($('bfBirth')) $('bfBirth').onclick = () => show('saju');
+      $('bfAgain').onclick = () => { renderBigFive(); window.scrollTo({ top: 0 }); };
+      $('bf').scrollIntoView({ behavior: 'smooth' });
+    }
+    ask();
   }
 
   // ── 오늘의 운세 ──
