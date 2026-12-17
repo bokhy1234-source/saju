@@ -1,9 +1,9 @@
 // 해석 엔진: 팔자 → 십신·신강약·용신(억부) → 단정형 해석 문장 (사주풀이, 오늘의 운세, 연애·궁합)
 // 학파: 억부용신 단순화 + 조후 보조. shortcut: 격국·합화·지장간 비중은 미반영, 전문가 검수 후 확장
 (function (root, factory) {
-  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./vary'));
-  else root.Reading = factory(root.Vary);
-})(this, function (V) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./vary'), require('./hook'));
+  else root.Reading = factory(root.Vary, root.Hook);
+})(this, function (V, H) {
   const GAN = '甲乙丙丁戊己庚辛壬癸', ZHI = '子丑寅卯辰巳午未申酉戌亥';
   const ELS = '木火土金水'; // 상생 순서: 木→火→土→金→水→木
   const elOfGan = g => ELS[Math.floor(GAN.indexOf(g) / 2)];
@@ -377,7 +377,8 @@
 
     // 인생 그래프: 대운별 흐름 한눈에
     const life = c.daYun.map(d => ({ from: d.startYear - birth, to: d.startYear - birth + 9, start: d.startYear, tone: tone(a, d.ganZhi), stage: stage(me, d.ganZhi[1])[1], now: d === dy, past: d.startYear + 9 < now }));
-    return { analysis: a, summary, persona, pastBrief, year, months, decades, life, topics, boost, traits: traits(a, me), yearTone: yt, year_: Y };
+    const summaryH = H.wrap(summary, yt, seed, 'sum');
+    return { analysis: a, summary: summaryH, persona, pastBrief, year, months, decades, life, topics, boost, traits: traits(a, me), yearTone: yt, year_: Y };
   }
 
   // 오늘의 운세: 오늘 일진(day 간지)이 내 일간에 무엇인지(십신) + 용신 여부 + 내 일지와 충·합
@@ -413,6 +414,7 @@
     if (!lines.length) lines.push('서로 다른 세계의 두 사람입니다. 끌림보다 노력으로 만들어 가는 인연입니다.');
     score = Math.max(35, Math.min(98, score));
     const verdict = score >= 85 ? '놓치면 후회할 인연' : score >= 70 ? '잘 맞는 인연' : score >= 55 ? '노력하면 오래 가는 인연' : '불꽃은 튀지만 쉽지 않은 인연';
+    lines[0] = H.wrap(lines[0], score >= 60 ? '상승' : '조심', d1 + d2 + c2.input.year + c2.input.month + c2.input.day, 'm');
     return { score, verdict, lines, style: LOVE_STYLE[d1[0]], partnerStyle: LOVE_STYLE[d2[0]] };
   }
 

@@ -1,9 +1,9 @@
 // 타로: 라이더-웨이트-스미스 78장(1909, 퍼블릭 도메인 그림) · 과거·현재·미래 3장 + 사주 올해 흐름과 교차 해석
 // 카드 뜻은 RWS 전통 해석(A.E. Waite, 'The Pictorial Key to the Tarot', 1910)을 바탕으로 직접 쓴 문장
 (function (root, factory) {
-  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./vary'));
-  else root.Tarot = factory(root.Vary);
-})(this, function (V) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./vary'), require('./hook'));
+  else root.Tarot = factory(root.Vary, root.Hook);
+})(this, function (V, H) {
   // [이름, 영문, 이미지, 정방향 키워드, 역방향 키워드, 정방향 뜻, 역방향 뜻, [연애 정, 연애 역], [일·돈 정, 일·돈 역], 정방향 기운, 역방향 기운]
   // 기운: 1 밝음, 0 중립, -1 조심
   const M = [
@@ -167,7 +167,7 @@
       : ft > st
         ? `사주로 본 ${year}년 흐름은 ${yearTone}이지만, 미래 카드는 <b>더 밝은 쪽</b>을 보여줍니다. ${topic}에서는 기회를 잡을 여지가 있습니다.`
         : `사주로 본 ${year}년 흐름은 ${yearTone}이지만, 미래 카드는 <b>조심하라</b>고 말합니다. ${topic}에서는 한 번 더 확인하고 움직이세요.`;
-    return { lines, overall, combo };
+    return { lines, overall: H.wrap(overall, t2 < 0 ? '조심' : '상승', seed, 't'), combo };
   }
 
   return { CARDS, POS, draw, read, slots };

@@ -4,9 +4,9 @@
 //   출처: github.com/ssyjgs1/Northeast-Asian-Age-Gender-Classifier 데이터셋, 측정 방법은 tools/face-norms/README.md
 // 상위 28% 이상이면 '큼', 하위 28% 이하면 '작음'. 사람마다 두드러진 곳이 달라 풀이가 갈립니다
 (function (root, factory) {
-  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./vary'));
-  else root.Face = factory(root.Vary);
-})(this, function (V) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./vary'), require('./hook'));
+  else root.Face = factory(root.Vary, root.Hook);
+})(this, function (V, H) {
   // lm: [{x,y}] 0~1 정규화 좌표, w/h: 이미지 크기. 기울어진 얼굴은 두 눈을 잇는 선 기준으로 수평 보정
   function measure(lm, w, h) {
     if (!lm || lm.length < 468) throw new Error('얼굴을 찾지 못했어요');
@@ -190,7 +190,8 @@
     const summary = `${pk(OPEN, 'open')}<b>${adj.length ? adj.join(', ') : pk(PLAIN, 'plain')}</b> 얼굴입니다. ${when}`;
     const weak = strong.slice(0, 3).map(k => `· ${pk(T[k][lvl(k)].w, k + 'w')} ${pk(SOFT, k + 's')}`);
     items.push(['조심할 점', weak.length ? weak.join('<br>') : `· 두드러진 약점이 없는 대신, 강한 한 방도 없습니다. ${pk(SOFT, 'none')}`]);
-    return { summary, items, smile, turned: m.turn > 0.3, period: even ? 'even' : th[0] };
+    // 약점이 셋 다 뚜렷한 얼굴은 절반쯤 겁주고 달래는 쪽, 나머지는 당겼다 경고하는 쪽
+    return { summary: H.wrap(summary, weak.length >= 3 && V.hash(seed) % 2 ? '조심' : '상승', seed, 'f'), items, smile, turned: m.turn > 0.3, period: even ? 'even' : th[0] };
   }
 
   return { measure, read, slots };

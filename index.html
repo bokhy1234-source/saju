@@ -100,6 +100,12 @@
   .ritual li { padding:4px 0 4px 24px; position:relative; animation:rise .35s ease-out; }
   .ritual li::before { content:''; position:absolute; left:4px; top:13px; width:7px; height:7px; border:1px solid var(--gold); transform:rotate(45deg); }
   .ritual li.ok { color:rgba(236,229,214,.42); } .ritual li.ok::before { background:var(--gold); }
+  .ritual .term { margin:22px auto 0; max-width:420px; text-align:left; padding:14px 16px; border-radius:12px; background:rgba(201,164,92,.07); border:1px solid var(--line); min-height:104px; }
+  .ritual .term small { display:block; color:var(--gold); font-size:11.5px; letter-spacing:.08em; }
+  .ritual .term b { display:block; font:700 16px var(--serif); color:var(--gold2); margin:2px 0 4px; }
+  .ritual .term p { margin:0; font-size:13.5px; line-height:1.65; color:rgba(236,229,214,.85); }
+  .ritual .term.in b, .ritual .term.in p { animation:rise .5s ease-out; }
+  .hk-상승 { color:var(--gold2); font-style:italic; } .hk-조심 { color:#f0a49c; font-style:italic; }
   @keyframes enso { 0% { stroke-dashoffset:300; opacity:1; } 70% { stroke-dashoffset:18; opacity:1; } 100% { stroke-dashoffset:18; opacity:0; } }
   @keyframes glow { 50% { opacity:.55; } }
   @keyframes rise { from { opacity:0; transform:translateY(6px); } }
@@ -248,6 +254,7 @@
 
 <script src="vendor/lunar.js"></script>
 <script src="vary.js"></script>
+<script src="hook.js"></script>
 <script src="places.js"></script>
 <script src="engine.js"></script>
 <script src="reading.js"></script>
@@ -318,17 +325,26 @@
   // 분석 연출: 결과를 바로 던지지 않고 실제 계산 단계를 보여 준 뒤 펼침(탭·사람마다 처음 한 번)
   const seen = new Set();
   const wait = ms => new Promise(ok => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? ms / 4 : ms));
-  async function ritual(box, steps) {
-    box.innerHTML = `<div class="ritual" role="status" aria-live="polite"><div class="enso"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46"/></svg><b>命</b></div><div class="pbar"><i></i></div><ol></ol></div>`;
-    const ol = box.querySelector('ol'), bar = box.querySelector('.pbar i');
-    for (let i = 0; i < steps.length; i++) {
+  // 뜸 들이기: 실제 계산 단계를 하나씩, 기다리는 동안 용어 카드를 넘김(약 7초)
+  async function ritual(box, steps, kind = 'saju', ms = 7000) {
+    const terms = Hook.TERMS[kind], start = Math.floor(Math.random() * terms.length);
+    box.innerHTML = `<div class="ritual" role="status" aria-live="polite"><div class="enso"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46"/></svg><b>${kind === 'face' ? '相' : kind === 'tarot' ? '秘' : '命'}</b></div><div class="pbar"><i></i></div><ol></ol>
+      <div class="term"><small>알고 계셨나요?</small><b></b><p></p></div></div>`;
+    const ol = box.querySelector('ol'), bar = box.querySelector('.pbar i'), card = box.querySelector('.term');
+    let n = 0;
+    const flip = () => { const [t, d] = terms[(start + n++) % terms.length]; card.classList.remove('in'); void card.offsetWidth; card.querySelector('b').textContent = t; card.querySelector('p').textContent = d; card.classList.add('in'); };
+    flip();
+    const timer = setInterval(flip, 2600), per = ms / steps.length;
+    try {
+      for (let i = 0; i < steps.length; i++) {
+        ol.querySelectorAll('li').forEach(li => li.classList.add('ok'));
+        ol.insertAdjacentHTML('beforeend', `<li>${steps[i]}</li>`);
+        bar.style.width = `${Math.round((i + 1) / steps.length * 100)}%`;
+        await wait(per * (0.8 + (i % 3) * 0.2));
+      }
       ol.querySelectorAll('li').forEach(li => li.classList.add('ok'));
-      ol.insertAdjacentHTML('beforeend', `<li>${steps[i]}</li>`);
-      bar.style.width = `${Math.round((i + 1) / steps.length * 100)}%`;
-      await wait(380 + (i % 3) * 120);
-    }
-    ol.querySelectorAll('li').forEach(li => li.classList.add('ok'));
-    await wait(250);
+      await wait(400);
+    } finally { clearInterval(timer); }
   }
   const KO_EL = { 木: '나무', 火: '불', 土: '흙', 金: '쇠', 水: '물' };
   function steps(name) {
@@ -502,7 +518,7 @@
     $('matchBtn').disabled = true;
     $('matchOut').scrollIntoView({ behavior: 'smooth' });
     await ritual($('matchOut'), [`두 사람의 일주 세우는 중… ${me.pillars.day} × ${p.pillars.day}`, `일지 합·충 확인 중… ${me.pillars.day[1]} ↔ ${p.pillars.day[1]}`,
-      '서로에게 필요한 오행 비교 중…', '두 사람의 연애 스타일 맞춰 보는 중…']);
+      '서로에게 필요한 오행 비교 중…', '두 사람의 연애 스타일 맞춰 보는 중…', '인연의 무게 다는 중…']);
     $('matchBtn').disabled = false;
     $('matchOut').innerHTML = `<div class="card lead" style="text-align:center"><div class="score">${x.score}점</div><b>${x.verdict}</b></div>
       ${x.lines.map(l => `<p>${l}</p>`).join('')}<h3>그 사람의 연애 스타일</h3>${x.partnerStyle}`;
@@ -515,13 +531,18 @@
     $('deck').hidden = false;
     $('deck').innerHTML = picks.map((_, i) => `<button type="button" data-i="${i}" aria-label="카드 ${i + 1}">✦</button>`).join('');
     const slots = $('tOut').querySelectorAll('.flip');
-    $('deck').querySelectorAll('button').forEach(b => b.onclick = () => {
+    $('deck').querySelectorAll('button').forEach(b => b.onclick = async () => {
       if (chosen.length >= 3) return;
       b.disabled = true; chosen.push(picks[+b.dataset.i]);
       if (chosen.length < 3) return ($('tHint').textContent = `이번엔 ${Tarot.POS[chosen.length]} 카드를 골라 주세요. (${chosen.length}/3)`);
       $('deck').hidden = true;
       const topic = document.querySelector('[name=topic]:checked').value;
       const t = Tarot.read(chosen, topic, r ? r.yearTone : '상승', r ? r.year_ : new Date().getFullYear());
+      $('tHint').textContent = '카드에 질문을 새기는 중이에요…';
+      const rb = document.createElement('div'); $('tOut').prepend(rb);
+      await ritual(rb, [`"${topic}"에 대한 질문을 카드에 새기는 중…`, '78장 중 고른 3장의 정·역방향 확인 중…', `과거 · 현재 · 미래 자리에 놓는 중…`,
+        `메이저 ${chosen.filter(c => c.i < 22).length}장 · 마이너 ${chosen.filter(c => c.i >= 22).length}장, 수트의 기운 읽는 중…`, r ? `${r.year_}년 사주 흐름(${r.yearTone})과 맞춰 보는 중…` : '세 장이 이어지는 이야기 찾는 중…'], 'tarot', 6000);
+      rb.remove();
       $('tHint').textContent = '카드를 펼칩니다…';
       t.lines.forEach((l, k) => {
         const f = slots[k].querySelector('.front');
@@ -578,8 +599,8 @@
       const res = lm.detect(cv);
       if (!res.faceLandmarks || !res.faceLandmarks.length) throw new Error('noface');
       const m = Face.measure(res.faceLandmarks[0], cv.width, cv.height), f = Face.read(m);
-      await ritual($('faceOut'), ['얼굴 기준점 478개 찾는 중…', `삼정(이마·코·턱) 비율 재는 중… ${[m.upper, m.middle, m.lower].map(v => (v * 100).toFixed(0) + '%').join(' : ')}`,
-        '눈·코·입 크기를 4,961명과 비교 중…', '관상 풀이 고르는 중…']);
+      await ritual($('faceOut'), ['얼굴 기준점 478개 찾는 중…', '이마·눈썹·눈·코·입·턱 선 긋는 중…', `삼정(이마·코·턱) 비율 재는 중… ${[m.upper, m.middle, m.lower].map(v => (v * 100).toFixed(0) + '%').join(' : ')}`,
+        '눈·코·입 크기를 4,961명과 비교 중…', '오관(눈썹·눈·코·입·귀) 읽는 중…', '관상 풀이 고르는 중…'], 'face');
       $('faceOut').innerHTML = `<div class="card lead">${f.summary}</div>` +
         (f.turned ? '<p class="err">고개가 옆으로 돌아간 사진이라 비율이 틀어질 수 있어요. 정면 사진이면 더 정확해요.</p>' : '') +
         (f.smile ? '<p class="note">웃는 사진이라 입·입술·인중은 빼고 봤어요. 무표정 사진이면 더 정확해요.</p>' : '') +

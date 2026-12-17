@@ -1,9 +1,9 @@
 // 오늘의 운세(확장판): 그날 일진 × 내 사주 → 총운 점수, 5개 분야 점수·풀이, 시간대별 운, 행운 정보, 오늘의 미션, 7일 흐름
 // 점수 근거: 일진 천간이 용신·희신이면 +, 기신이면 −(Reading.tone) / 일지와 합 +, 충 − / 일간의 12운성 기세
 (function (root, factory) {
-  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./reading'), require('./vary'), require('./engine'));
-  else root.Daily = factory(root.Reading, root.Vary, root.Saju);
-})(this, function (R, V, S) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./reading'), require('./vary'), require('./engine'), require('./hook'));
+  else root.Daily = factory(root.Reading, root.Vary, root.Saju, root.Hook);
+})(this, function (R, V, S, H) {
   const GAN = '甲乙丙丁戊己庚辛壬癸', ZHI = '子丑寅卯辰巳午未申酉戌亥', ELS = '木火土金水';
   const MAIN = '癸己甲乙戊丙丁己庚辛戊壬';
   const el = ch => ELS[Math.floor((GAN.includes(ch) ? GAN.indexOf(ch) : GAN.indexOf(MAIN[ZHI.indexOf(ch)])) / 2)];
@@ -142,7 +142,7 @@
     return {
       name, beast, title: `오늘은 <b>${beast}의 날</b>, ${name}입니다.`,
       scene: `${BR_IMG[zi]}의 기운 위로 ${NOUN[gz[0]]}의 기운이 내려온 날입니다. ${R.scene(me, gz[0], '날', t)}`,
-      main: `${pk(DP_LEAD, 'dl')}${pk(DAYP[tg][t === '상승' ? 0 : 1], 'dp')} ${pk(DP_TAIL[t], 'dt')}`,
+      main: H.wrap(`${pk(DP_LEAD, 'dl')}${pk(DAYP[tg][t === '상승' ? 0 : 1], 'dp')} ${pk(DP_TAIL[t], 'dt')}`, t, seed, 'dm'),
       energy: `오늘 당신의 기세는 <b>${st[1]}</b>(${st[0]}). ${st[2]}`,
       flow: [seg('오전', [3, 4, 5]), seg('오후', [6, 7, 8]), seg('저녁', [9, 10, 11])],
       help: `${pk(PEOPLE[a.yong], 'ph')}, ${pk(PEOPLE[heui], 'ph2')}`,
