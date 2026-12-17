@@ -11,6 +11,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "lunar-javascript": "^1.7.9"
   },
   "devDependencies": {
