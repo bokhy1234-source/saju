@@ -479,7 +479,7 @@
     g.fillStyle = '#e8cf96'; g.font = `600 40px ${F}`;
     y = wrap(`행운의 색 ${t.lucky.color} · 숫자 ${t.lucky.number}`, y + 30);
     wrap(`미션: ${t.mission}`, y + 10, 24);
-    g.fillStyle = '#c9a45c'; g.font = `700 40px ${F}`; g.fillText('명(命) 사주·관상', 540, 1250);
+    g.fillStyle = '#c9a45c'; g.font = `700 40px ${F}`; g.fillText('명(命) 사주 · saju-eqf.pages.dev', 540, 1250);
     cv.toBlob(async b => {
       const file = new File([b], `오늘의운세-${t.date}.png`, { type: 'image/png' });
       try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: '오늘의 운세' }); } catch (x) { return; }
