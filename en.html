@@ -4,113 +4,133 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>K-Saju Compatibility · You × Your Bias · Korean Four Pillars</title>
-<meta name="description" content="Korean Saju (Four Pillars of Destiny) compatibility. Enter two birthdays: you and your crush, partner or K-pop bias. Free, instant, nothing stored.">
+<meta name="description" content="Korean Saju (Four Pillars of Destiny) compatibility in English, 日本語, 中文, हिन्दी and 한국어. You × your crush, partner or K-pop bias. Free, instant, nothing stored.">
 <meta name="theme-color" content="#0d0c0b">
 <style>
-  :root { --bg:#0d0c0b; --ink:#ece5d6; --sub:#a39a89; --gold:#c9a45c; --gold2:#e8cf96; --card:#171512; --card2:#1d1a16; --up:#5fb39a; --down:#e0645a; --serif:Georgia,"Times New Roman",serif; --sans:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  :root { --bg:#0d0c0b; --ink:#ece5d6; --sub:#a39a89; --gold:#c9a45c; --gold2:#e8cf96; --card:#171512; --card2:#1d1a16; --down:#e0645a; --serif:Georgia,"Times New Roman","Noto Serif CJK",serif; --sans:system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",sans-serif; }
   * { box-sizing:border-box; }
   html { background:var(--bg); }
   body { margin:0; min-height:100vh; color:var(--ink); font:16.5px/1.7 var(--sans); background:radial-gradient(ellipse 120% 600px at top,#241d12,var(--bg)) no-repeat var(--bg); }
-  main { max-width:560px; margin:0 auto; padding:28px 20px 80px; }
-  h1 { text-align:center; margin:10px 0 0; font:700 30px var(--serif); color:var(--gold2); } h1 b { font-size:48px; display:block; }
-  .tag { text-align:center; color:var(--sub); margin:8px 0 22px; font-size:14.5px; }
+  main { max-width:560px; margin:0 auto; padding:18px 20px 80px; }
+  .langs { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+  .langs a { padding:4px 11px; border-radius:999px; border:1px solid rgba(236,229,214,.15); color:var(--sub); text-decoration:none; font-size:13.5px; }
+  .langs a[aria-current] { color:#1a140a; background:linear-gradient(180deg,#f1dca6,#c9a45c); border-color:transparent; font-weight:700; }
+  h1 { text-align:center; margin:18px 0 0; font:700 28px var(--serif); color:var(--gold2); } h1 b { font-size:46px; display:block; }
+  .tag { text-align:center; color:var(--sub); margin:8px 0 18px; font-size:14.5px; }
+  .modes { display:flex; gap:8px; } .modes button { flex:1; padding:12px 6px; border-radius:12px; border:1px solid rgba(236,229,214,.15); background:none; color:var(--sub); font-weight:600; }
+  .modes button[aria-pressed="true"] { border-color:var(--gold); color:var(--gold2); background:rgba(201,164,92,.1); }
   h2 { font:700 20px var(--serif); color:var(--gold2); margin:28px 0 8px; } h3 { font:700 16px var(--serif); color:var(--gold); margin:18px 0 4px; }
   label { display:block; margin:16px 0 6px; font-weight:600; font-size:14px; color:var(--sub); }
   input { width:100%; padding:13px; font:inherit; color:var(--ink); background:var(--card); border:1px solid rgba(236,229,214,.15); border-radius:12px; color-scheme:dark; }
-  .choice { display:flex; gap:8px; } .choice label { flex:1; margin:0; padding:11px; text-align:center; border:1px solid rgba(236,229,214,.15); border-radius:12px; color:var(--ink); font-weight:500; cursor:pointer; }
-  .choice label:has(input:checked) { border-color:var(--gold); color:var(--gold2); background:rgba(201,164,92,.1); } .choice input { margin-right:6px; accent-color:var(--gold); }
   button { font:inherit; cursor:pointer; } .primary { display:block; width:100%; margin-top:22px; padding:16px; border:0; border-radius:12px; font-weight:700; color:#1a140a; background:linear-gradient(180deg,#f1dca6,#c9a45c); }
   .ghost { display:block; width:100%; margin-top:12px; padding:14px; background:none; border:1px solid var(--gold); color:var(--gold2); border-radius:12px; font-weight:600; }
   .card { background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid rgba(236,229,214,.08); border-radius:16px; padding:18px; margin:12px 0; }
   .score { text-align:center; font:800 64px var(--serif); color:var(--gold2); } .verdict { text-align:center; font-weight:700; }
   .duo { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .duo .card { margin:0; } .duo b { color:var(--gold2); font-family:var(--serif); } .duo small { color:var(--sub); }
-  .han { font:700 30px var(--serif); color:var(--gold); }
+  .han { font:700 30px var(--serif); color:var(--gold); } .pos { color:var(--gold2); font-weight:700; }
   .err { color:var(--down); min-height:1em; } .note { color:var(--sub); font-size:13px; }
-  details { margin-top:14px; font-size:14px; } summary { color:var(--gold); cursor:pointer; } details li { color:var(--sub); font-family:ui-monospace,monospace; font-size:12.5px; }
-  a { color:var(--gold2); } .hk { font-style:normal; }
+  details { margin-top:14px; font-size:14px; } summary { color:var(--gold); cursor:pointer; } details li { color:var(--sub); font-size:13px; }
+  a { color:var(--gold2); }
 </style>
 </head>
 <body>
 <main>
-  <h1><b>命</b>K-Saju Compatibility</h1>
-  <p class="tag">Korean Four Pillars of Destiny (사주). Two birthdays are all it takes:<br>you and your crush, your partner, or your K-pop bias.</p>
-  <div id="inv" class="card" hidden>💌 <b>Someone sent you a compatibility link.</b><br><small>Enter your birthday to see your result together.</small></div>
-
-  <label for="d1">Your birthday</label><input id="d1" type="date" min="1900-01-01" max="2100-12-31">
-  <div class="choice" style="margin-top:8px"><label><input type="radio" name="g1" value="F">Female</label><label><input type="radio" name="g1" value="M">Male</label></div>
-  <label for="d2">Their birthday <small>(crush · partner · bias)</small></label><input id="d2" type="date" min="1900-01-01" max="2100-12-31">
-  <div class="choice" style="margin-top:8px"><label><input type="radio" name="g2" value="F">Female</label><label><input type="radio" name="g2" value="M">Male</label></div>
-  <button type="button" class="primary" id="go">Check our compatibility</button>
+  <nav class="langs" id="langs"></nav>
+  <h1><b>命</b><span id="t_title"></span></h1>
+  <p class="tag" id="t_tagline"></p>
+  <div class="modes"><button type="button" id="mLove"></button><button type="button" id="mKpop"></button></div>
+  <div id="inv" class="card" hidden></div>
+  <label for="d1" id="t_you"></label><input id="d1" type="date" min="1900-01-01" max="2100-12-31">
+  <div id="kOnly"><label for="bn" id="t_biasName"></label><input id="bn" maxlength="20"></div>
+  <label for="d2" id="t_them"></label><input id="d2" type="date" min="1900-01-01" max="2100-12-31">
+  <button type="button" class="primary" id="go"></button>
   <p class="err" id="err" role="alert"></p>
   <div id="out"></div>
-  <p class="note" style="margin-top:30px">Birth time is not needed: compatibility is read from the Day Pillar. Birthdays stay on your device and are never sent anywhere. For entertainment.<br><a href="./">한국어 전체 사주풀이 →</a></p>
+  <p class="note" style="margin-top:30px"><span id="t_note"></span><br><a href="./" id="t_full"></a></p>
 </main>
 <script src="vendor/lunar.js"></script>
 <script src="vary.js"></script>
 <script src="hook.js"></script>
 <script src="engine.js"></script>
 <script src="reading.js"></script>
-<script src="en.js"></script>
+<script src="world.js"></script>
 <script>
   const $ = id => document.getElementById(id);
-  const SEOUL = { lon: 126.98, tz: 'Asia/Seoul' };
-  const chart = (v, g) => { const [y, m, d] = v.split('-').map(Number); return Saju.chart({ year: y, month: m, day: d, place: SEOUL, gender: g }); };
-  // ?with=YYYYMMDDF: the sender's birthday, so the receiver only enters their own
-  const w = (new URLSearchParams(location.search).get('with') || '').match(/^(\d{4})(\d{2})(\d{2})([FM])$/);
-  if (w && +w[2] >= 1 && +w[2] <= 12 && +w[3] >= 1 && +w[3] <= 31) {
-    $('d2').value = `${w[1]}-${w[2]}-${w[3]}`; document.querySelector(`[name=g2][value=${w[4]}]`).checked = true; $('inv').hidden = false;
+  const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const q = new URLSearchParams(location.search);
+  const lang = World.pickLang(q.get('lang'), navigator.language), T = World.L[lang], U = T.ui, f = World.fill;
+  let mode = q.get('mode') === 'kpop' ? 'kpop' : 'love', last = null;
+  document.documentElement.lang = lang;
+  // 언어 버튼: 같은 주소에 lang만 바꿈
+  $('langs').innerHTML = Object.entries(World.L).map(([k, v]) => { const u = new URLSearchParams(location.search); u.set('lang', k); return `<a href="?${u}"${k === lang ? ' aria-current="true"' : ''}>${v.name}</a>`; }).join('');
+  ['title', 'tagline', 'you', 'biasName', 'note', 'full'].forEach(k => ($('t_' + k).textContent = U[k]));
+  $('mLove').textContent = U.modeLove; $('mKpop').textContent = U.modeKpop; document.title = `${U.title} · K-Saju`;
+  function setMode(m) {
+    mode = m; $('mLove').setAttribute('aria-pressed', m === 'love'); $('mKpop').setAttribute('aria-pressed', m === 'kpop');
+    $('kOnly').hidden = m !== 'kpop'; $('t_them').textContent = m === 'kpop' ? U.bias : U.them; $('go').textContent = m === 'kpop' ? U.btnK : U.btn; $('out').innerHTML = '';
   }
-  let last = null;
+  $('mLove').onclick = () => setMode('love'); $('mKpop').onclick = () => setMode('kpop');
+  setMode(mode);
+  // 한국어 사이트에 저장한 내 생일이 있으면 미리 채움(같은 기기 localStorage)
+  try { const s = JSON.parse(localStorage.getItem('myeong.me')); if (s && s.date) $('d1').value = s.date; } catch (x) { /* 없음 */ }
+  // ?with=YYYYMMDD: 보낸 사람 생일 → 받는 사람은 자기 생일만
+  const w = (q.get('with') || '').match(/^(\d{4})(\d{2})(\d{2})[FM]?$/);
+  if (w && +w[2] >= 1 && +w[2] <= 12 && +w[3] >= 1 && +w[3] <= 31) { $('d2').value = `${w[1]}-${w[2]}-${w[3]}`; $('inv').textContent = U.invite; $('inv').hidden = false; }
+
+  const SEOUL = { lon: 126.98, tz: 'Asia/Seoul' };
+  // 궁합은 일주 중심이라 시간·성별은 결과에 영향 없음(대운 방향용으로만 필요)
+  const chart = v => { const [y, m, d] = v.split('-').map(Number); return Saju.chart({ year: y, month: m, day: d, place: SEOUL, gender: 'F' }); };
+  const strongest = c => Object.keys(c.elements).reduce((p, k) => (c.elements[k] > c.elements[p] ? k : p));
   $('go').onclick = () => {
     $('err').textContent = '';
-    const g1 = document.querySelector('[name=g1]:checked'), g2 = document.querySelector('[name=g2]:checked');
-    if (!$('d1').value || !$('d2').value) return ($('err').textContent = 'Please enter both birthdays.');
-    if (!g1 || !g2) return ($('err').textContent = 'Please choose both genders.');
+    if (!$('d1').value || !$('d2').value) return ($('err').textContent = U.errDate);
     let c1, c2;
-    try { c1 = chart($('d1').value, g1.value); c2 = chart($('d2').value, g2.value); } catch (x) { return ($('err').textContent = 'Please check the dates (1900–2100).'); }
+    try { c1 = chart($('d1').value); c2 = chart($('d2').value); } catch (x) { return ($('err').textContent = U.errRange); }
     const x = Reading.match(c1, c2), d1 = c1.pillars.day, d2 = c2.pillars.day, a1 = Reading.analyze(c1), a2 = Reading.analyze(c2);
+    const k = mode === 'kpop', n = k ? (esc($('bn').value.trim()) || U.them2) : U.them2, b = World.band(x.score);
     const codes = x.codes.length ? x.codes : ['none'];
-    last = { x, d1, d2, c1 };
-    const who = (d, label) => `<div class="card"><small>${label}</small><div class="han">${d}</div><b>${EN.DM[d[0]][0]}</b><br><small>${EN.DM[d[0]][1]}</small></div>`;
-    $('out').innerHTML = `<div class="card" style="margin-top:26px"><div class="score">${x.score}</div><div class="verdict">${EN.verdict(x.score)}</div></div>
-      <div class="duo">${who(d1, 'YOU')}${who(d2, 'THEM')}</div>
-      <h2>What the pillars say</h2>${codes.map(k => `<p>${EN.LINE[k]}</p>`).join('')}
-      <h3>How you love</h3><p>${EN.LOVE[d1[0]]}</p><h3>How they love</h3><p>${EN.LOVE[d2[0]]}</p>
-      <details><summary>🔎 Why this result? (the evidence)</summary><ul>
-        <li>You ${d1} · Them ${d2} (Day Pillars compared)</li>
-        <li>Your Useful God: ${EN.EL[a1.yong]} · Their strongest element: ${EN.EL[Object.keys(c2.elements).reduce((p, q) => (c2.elements[q] > c2.elements[p] ? q : p))]}</li>
-        <li>Their Useful God: ${EN.EL[a2.yong]} · Your strongest element: ${EN.EL[Object.keys(c1.elements).reduce((p, q) => (c1.elements[q] > c1.elements[p] ? q : p))]}</li>
-        ${x.codes.map(k => `<li>${EN.WHY[k]}</li>`).join('') || '<li>No combination or clash between the Day Pillars</li>'}</ul></details>
-      <button type="button" class="primary" id="card">📤 Save / share the result card</button>
-      <button type="button" class="ghost" id="link">🔗 Send my link to someone</button><p class="note" id="linkNote"></p>`;
-    $('card').onclick = shareCard;
-    $('link').onclick = shareLink;
+    last = { x, d1, d2, c1, k, n: k ? ($('bn').value.trim() || U.them2) : '', verdict: (k ? T.KV : T.V)[b] };
+    const who = (d, label) => `<div class="card"><small>${label}</small><div class="han">${d}</div><b>${T.DM[d[0]][0]}</b><br><small>${T.DM[d[0]][1]}</small>${k ? `<p class="pos">🎤 ${T.POS[d[0]][0]}</p><small>${T.POS[d[0]][1]}</small>` : ''}</div>`;
+    $('out').innerHTML = `<div class="card" style="margin-top:26px"><div class="score">${x.score}</div><div class="verdict">${last.verdict}</div></div>
+      ${k ? `<h2>${U.pos}</h2>` : ''}<div class="duo">${who(d1, U.you2)}${who(d2, n)}</div>
+      <h2>${U.said}</h2>${codes.map(c => `<p>${T.LINE[c]}</p>`).join('')}
+      <h3>${U.howYou}</h3><p>${T.LOVE[d1[0]]}</p><h3>${f(U.howThem, { n })}</h3><p>${T.LOVE[d2[0]]}</p>
+      <details><summary>${U.why}</summary><ul>
+        <li>${f(U.pillars, { a: d1, b: d2 })}</li>
+        <li>${f(U.useful, { w: U.you2, u: T.EL[a1.yong], o: n, m: T.EL[strongest(c2)] })}</li>
+        <li>${f(U.useful, { w: n, u: T.EL[a2.yong], o: U.you2, m: T.EL[strongest(c1)] })}</li>
+        ${x.codes.map(c => `<li>${T.WHY[c]}</li>`).join('') || `<li>${U.noRel}</li>`}</ul></details>
+      <button type="button" class="primary" id="card">${U.save}</button>
+      <button type="button" class="ghost" id="link">${U.send}</button><p class="note" id="linkNote"></p>`;
+    $('card').onclick = shareCard; $('link').onclick = shareLink;
     $('out').scrollIntoView({ behavior: 'smooth' });
   };
   function shareCard() {
-    const { x, d1, d2 } = last, cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
-    const g = cv.getContext('2d'), F = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+    const { x, d1, d2, k, n, verdict } = last, cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
+    const g = cv.getContext('2d'), F = 'system-ui, -apple-system, "Segoe UI", "Noto Sans CJK", "Noto Sans Devanagari", sans-serif';
     const bg = g.createRadialGradient(540, 0, 50, 540, 300, 1100); bg.addColorStop(0, '#2a2216'); bg.addColorStop(1, '#0d0c0b'); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350);
     g.strokeStyle = '#c9a45c'; g.lineWidth = 3; g.strokeRect(40, 40, 1000, 1270); g.textAlign = 'center';
-    g.fillStyle = '#ece5d6'; g.font = `600 46px ${F}`; g.fillText('Our K-Saju Compatibility', 540, 170);
+    const wrap = (t, y, max, lh) => { const words = t.includes(' ') ? t.split(' ') : [...t]; let line = ''; for (const w of words) { const nx = line + (t.includes(' ') && line ? ' ' : '') + w; if (g.measureText(nx).width > max && line) { g.fillText(line, 540, y); y += lh; line = w; } else line = nx; } g.fillText(line, 540, y); return y + lh; };
+    g.fillStyle = '#ece5d6'; g.font = `600 46px ${F}`; g.fillText(k ? f(U.cardK, { n }) : U.card, 540, 170);
     g.fillStyle = '#e8cf96'; g.font = `800 240px Georgia, serif`; g.fillText(x.score, 540, 450);
-    g.font = `700 52px ${F}`; g.fillText(EN.verdict(x.score), 540, 550);
-    g.fillStyle = '#c9a45c'; g.font = `700 110px Georgia, serif`; g.fillText(`${d1} × ${d2}`, 540, 740);
+    g.font = `700 48px ${F}`; let y = wrap(verdict, 540, 900, 64);
+    g.fillStyle = '#c9a45c'; g.font = `700 110px Georgia, serif`; g.fillText(`${d1} × ${d2}`, 540, y + 130);
     g.fillStyle = '#ece5d6'; g.font = `500 40px ${F}`;
-    [EN.DM[d1[0]][0], '×', EN.DM[d2[0]][0]].forEach((t, i) => g.fillText(t, 540, 850 + i * 62));
-    g.fillStyle = '#c9a45c'; g.font = `700 38px ${F}`; g.fillText('Check yours · saju-eqf.pages.dev/en', 540, 1250);
-    cv.toBlob(async b => {
-      const file = new File([b], `ksaju-${x.score}.png`, { type: 'image/png' });
-      try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: 'K-Saju Compatibility' }); } catch (e) { return; }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click();
+    const lab = d => (k ? `${T.DM[d[0]][0].split(' · ')[0]} · ${T.POS[d[0]][0]}` : T.DM[d[0]][0]);
+    [lab(d1), '×', lab(d2)].forEach((t, i) => g.fillText(t, 540, y + 240 + i * 62));
+    g.fillStyle = '#c9a45c'; g.font = `700 38px ${F}`; g.fillText(U.foot, 540, 1250);
+    cv.toBlob(async bl => {
+      const file = new File([bl], `ksaju-${x.score}.png`, { type: 'image/png' });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: U.title }); } catch (e) { return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = file.name; a.click();
     }, 'image/png');
   }
   async function shareLink() {
     const i = last.c1.input, p = n => String(n).padStart(2, '0');
-    const url = `${location.origin}${location.pathname}?with=${i.year}${p(i.month)}${p(i.day)}${i.gender}`, text = 'What is our Korean saju compatibility? Enter your birthday:';
-    $('linkNote').textContent = 'The link contains your birthday and gender. Send it only to people you trust.';
-    try { if (navigator.share) return await navigator.share({ title: 'K-Saju Compatibility', text, url }); } catch (e) { return; }
-    try { await navigator.clipboard.writeText(`${text} ${url}`); $('linkNote').textContent = 'Link copied. (It contains your birthday and gender.)'; } catch (e) { $('linkNote').textContent = url; }
+    const url = `${location.origin}${location.pathname}?lang=${lang}&mode=${mode}&with=${i.year}${p(i.month)}${p(i.day)}`;
+    $('linkNote').textContent = U.linkNote;
+    try { if (navigator.share) return await navigator.share({ title: U.title, text: U.share, url }); } catch (e) { return; }
+    try { await navigator.clipboard.writeText(`${U.share} ${url}`); $('linkNote').textContent = U.copied; } catch (e) { $('linkNote').textContent = url; }
   }
 </script>
 </body>

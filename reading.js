@@ -328,10 +328,10 @@
     for (let k = 0; k < 12; k++) {
       const m = (monthNow - 1 + k) % 12 + 1, y = now + Math.floor((monthNow - 1 + k) / 12), gz = monthGZ(y, m), t = tone(a, gz), tg = tenGod(me, gz[0]);
       const ev = clash(gz[1], Pl.day[1]) ? ' · 이동·변동 수' : LIUHE[gz[1]] === Pl.day[1] ? ' · 반가운 인연' : '';
-      months.push({ y, m, why: why(a, gz), tone: t, tg, stage: stage(me, gz[1])[1], text: pk(t === '상승' ? [FUT[tg].mUp, ...MV[tg][0]] : [FUT[tg].mDown, ...MV[tg][1]], `m${y}.${m}`) + ev + '. ' + mtail(t, `mt${y}.${m}`) });
+      months.push({ y, m, why: why(a, gz), say: say(a, gz, `${y}년 ${m}월`), tone: t, tg, stage: stage(me, gz[1])[1], text: pk(t === '상승' ? [FUT[tg].mUp, ...MV[tg][0]] : [FUT[tg].mDown, ...MV[tg][1]], `m${y}.${m}`) + ev + '. ' + mtail(t, `mt${y}.${m}`) });
     }
     const inY = [];
-    for (let m = 1; m <= 12; m++) { const gz = monthGZ(Y, m), t = tone(a, gz), tg = tenGod(me, gz[0]); inY.push({ m, gz, tone: t, tg, why: why(a, gz), text: pk(t === '상승' ? [FUT[tg].mUp, ...MV[tg][0]] : [FUT[tg].mDown, ...MV[tg][1]], `m${Y}.${m}`) + (clash(gz[1], Pl.day[1]) ? ' · 이동·변동 수' : LIUHE[gz[1]] === Pl.day[1] ? ' · 반가운 인연' : '') }); }
+    for (let m = 1; m <= 12; m++) { const gz = monthGZ(Y, m), t = tone(a, gz), tg = tenGod(me, gz[0]); inY.push({ m, gz, tone: t, tg, why: why(a, gz), say: say(a, gz, `${m}월`), text: pk(t === '상승' ? [FUT[tg].mUp, ...MV[tg][0]] : [FUT[tg].mDown, ...MV[tg][1]], `m${Y}.${m}`) + (clash(gz[1], Pl.day[1]) ? ' · 이동·변동 수' : LIUHE[gz[1]] === Pl.day[1] ? ' · 반가운 인연' : '') }); }
     const h1 = inY.slice(0, 6).filter(x => x.tone === '상승').length, h2 = inY.slice(6).filter(x => x.tone === '상승').length;
     const hk = HALF[h1 > h2 ? 'first' : h2 > h1 ? 'second' : 'even'], half = `${pk(hk[0], 'h0')} ${pk(hk[1], 'h1')} ${tl(yt, 'half')}`;
     const good = inY.filter(x => x.tone === '상승'), bad = inY.filter(x => x.tone === '조심');
@@ -346,8 +346,8 @@
     // 10년 흐름
     const dy = c.daYun.filter(d => d.startYear <= now).pop(), next = c.daYun.find(d => d.startYear > now);
     const decades = [];
-    if (dy) { const t = tone(a, dy.ganZhi), f = FUT[tenGod(me, dy.ganZhi[0])]; decades.push({ why: why(a, dy.ganZhi), label: `지금의 10년 · ${ages(dy)} (${dy.startYear}~${dy.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, dy.ganZhi[0], '10년', t), stage: stage(me, dy.ganZhi[1]), text: j(pk(LEAD, 'd0l'), F(dy.ganZhi, t), pk(CLOSE[t], 'd0c')), tip: t === '상승' ? f.do : f.avoid }); }
-    if (next) { const t = tone(a, next.ganZhi), f = FUT[tenGod(me, next.ganZhi[0])]; decades.push({ why: why(a, next.ganZhi), label: `다음 10년 · ${ages(next)} (${next.startYear}~${next.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, next.ganZhi[0], '10년', t), stage: stage(me, next.ganZhi[1]), text: j(pk(LEAD, 'd1l'), F(next.ganZhi, t), pk(CLOSE[t], 'd1c')), tip: t === '상승' ? f.do : f.avoid }); }
+    if (dy) { const t = tone(a, dy.ganZhi), f = FUT[tenGod(me, dy.ganZhi[0])]; decades.push({ why: why(a, dy.ganZhi), say: say(a, dy.ganZhi, '지금의 10년'), label: `지금의 10년 · ${ages(dy)} (${dy.startYear}~${dy.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, dy.ganZhi[0], '10년', t), stage: stage(me, dy.ganZhi[1]), text: j(pk(LEAD, 'd0l'), F(dy.ganZhi, t), pk(CLOSE[t], 'd0c')), tip: t === '상승' ? f.do : f.avoid }); }
+    if (next) { const t = tone(a, next.ganZhi), f = FUT[tenGod(me, next.ganZhi[0])]; decades.push({ why: why(a, next.ganZhi), say: say(a, next.ganZhi, '다음 10년'), label: `다음 10년 · ${ages(next)} (${next.startYear}~${next.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, next.ganZhi[0], '10년', t), stage: stage(me, next.ganZhi[1]), text: j(pk(LEAD, 'd1l'), F(next.ganZhi, t), pk(CLOSE[t], 'd1c')), tip: t === '상승' ? f.do : f.avoid }); }
 
     const bestM = gods => months.find(x => x.tone === '상승' && gods.includes(x.tg));
     const g = MANY[GROUP[top]];
@@ -370,6 +370,16 @@
     const zero = Object.keys(c.elements).filter(k => c.elements[k] === 0);
     const weak = zero.length ? zero : [Object.keys(c.elements).reduce((x, y) => (c.elements[y] < c.elements[x] ? y : x))];
     topics.push(['건강', `<b>${weak.map(e => ORGAN[e]).join(' / ')}</b> 쪽이 약하게 타고났습니다. 피곤이 쌓이면 여기부터 신호가 옵니다.<br><small>운세로 보는 경향일 뿐, 건강 문제는 꼭 의사와 상의하세요.</small>`]);
+    // 주제별 근거(쉬운 말)
+    const cnt = g => `${GROUP[g]} ${a.groupCount[g]}개`, elCnt = Object.entries(c.elements).map(([k, v]) => `${EL_KO[k]} ${v}개`).join(' · ');
+    const tw = {
+      재물운: `돈을 뜻하는 재성이 ${a.groupCount[2]}개, 몸집은 ${a.strong ? '신강' : '신약'}(${a.supportPct}%)이에요. 재성이 있어도 몸이 약하면 돈을 담기 어렵고, 몸이 강하면 큰돈도 감당합니다.${moneyM ? ` ${moneyM.m}월은 돈의 기운(${moneyM.tg})이 당신을 돕는 달이라 골랐어요.` : ''}`,
+      '일과 적성': `여덟 글자 중 가장 많은 기운이 <b>${GROUP[top]}</b>(${a.groupCount[top]}개)예요. 이 기운이 일하는 방식을 정합니다. 직장의 틀을 뜻하는 ${cnt(3)}, 재능을 뜻하는 ${cnt(1)}.`,
+      '연애와 결혼': `배우자 자리인 ${hj(Pl.day[1], '은는')} 당신에게 '${spouseGod}'이에요. ${female ? '여성에게 남편을 뜻하는 관성' : '남성에게 아내를 뜻하는 재성'}은 ${spouseN}개입니다.${loveYear ? ` ${loveYear}년(${yearGZ(loveYear)})에 그 기운(${EL_KO[spouseEl]})이 들어와요.` : ''}`,
+      건강: `오행 개수가 ${elCnt}예요. 가장 적은 기운이 맡은 몸이 먼저 지칩니다.`,
+    };
+    topics.forEach(tp => tp.push(tw[tp[0]]));
+    const personaWhy = `태어난 날의 천간 ${hj(me, '은는')} '${img}', 태어난 달 ${hj(Pl.month[1], '은는')} ${SEASON_KO[season]}이에요. 여덟 글자 중 가장 많은 기운은 <b>${GROUP[top]}</b>(${a.groupCount[top]}개)${missing.length ? `, 없는 기운은 <b>${missing.map(g => GROUP[g]).join('·')}</b>` : ''}이라 이렇게 풀었어요.`;
 
     const [place, act, helper] = BOOST[a.yong], [color, dir, num] = LUCK[a.yong];
     const boost = `당신을 살리는 기운은 <b>${KO[a.yong]}</b>입니다.<br>` +
@@ -385,7 +395,7 @@
     // 인생 그래프: 대운별 흐름 한눈에
     const life = c.daYun.map(d => ({ from: d.startYear - birth, to: d.startYear - birth + 9, start: d.startYear, tone: tone(a, d.ganZhi), stage: stage(me, d.ganZhi[1])[1], now: d === dy, past: d.startYear + 9 < now }));
     const summaryH = H.wrap(summary, yt, seed, 'sum');
-    return { analysis: a, base: base(a), summary: summaryH, persona, pastBrief, year, months, decades, life, topics, boost, traits: traits(a, me), yearTone: yt, year_: Y };
+    return { analysis: a, base: base(a), baseSay: baseSay(a), personaWhy, yearSay: say(a, ygz, `${Y}년`), summary: summaryH, persona, pastBrief, year, months, decades, life, topics, boost, traits: traits(a, me), yearTone: yt, year_: Y };
   }
 
   // 오늘의 운세: 오늘 일진(day 간지)이 내 일간에 무엇인지(십신) + 용신 여부 + 내 일지와 충·합
@@ -435,6 +445,21 @@
     const parts = [gz[0], gz[1]].map(ch => `${ch}(${EL_KO[el(ch)]})=${tenGod(a.me, ch)}·${role(el(ch))}`);
     const s = [gz[0], gz[1]].map(el).reduce((n, e) => n + (e === a.yong || e === heui ? 1 : 0) - (e === a.gi ? 1 : 0), 0);
     return `${gz}: ${parts.join(', ')}${s === 0 ? ' (비겨서 천간 십신으로 판정)' : ''} → ${tone(a, gz)}`;
+  }
+  // 쉬운 말 근거: 십신·용신을 일상어로 풀어 씀
+  const MEAN = { 비견: '나와 같은 힘(동료·독립)', 겁재: '경쟁·지출의 기운', 식신: '재능·먹을 복', 상관: '말·도전의 기운', 편재: '큰돈·활동의 기운', 정재: '고정 수입의 기운',
+    편관: '압박·책임의 기운', 정관: '직장·명예의 기운', 편인: '공부·직감의 기운', 정인: '도움·문서의 기운' };
+  const ROLE_KO = { 용신: '당신을 가장 살리는 기운', 희신: '당신에게 힘이 되는 기운', 기신: '당신에게 부담이 되는 기운', 보통: '크게 영향 없는 기운' };
+  const HAN = '갑을병정무기경신임계자축인묘진사오미신유술해', hk = ch => HAN[(GAN + ZHI).indexOf(ch)];
+  // 丁 → '丁(정)은' (조사는 한글 음으로)
+  const hj = (w, pair, extra = '') => `<b>${w}(${[...w].map(hk).join('')}${extra})</b>${josa([...w].map(hk).join(''), pair).slice(-1)}`;
+  const roleOf = (a, e) => { const heui = ELS[(ELS.indexOf(a.yong) + 4) % 5]; return e === a.yong ? '용신' : e === heui ? '희신' : e === a.gi ? '기신' : '보통'; };
+  const baseSay = a => `당신을 대표하는 글자는 태어난 날의 <b>${a.me}(${EL_KO[elOfGan(a.me)]})</b>입니다. 사주 여덟 글자 중 나를 돕는 기운이 ${a.supportPct}%라 ${a.strong ? '힘이 넘치는 편(신강)' : '힘이 약한 편(신약)'}이에요. 그래서 <b>${EL_KO[a.yong]}(${a.yong})</b> 기운이 들어오면 일이 풀리고, <b>${EL_KO[a.gi]}(${a.gi})</b> 기운이 많으면 지칩니다.`;
+  // say(a, '丁未', '2027년') → '2027년은 丁未예요. 丁(불)은 … 그래서 상승으로 봤어요.'
+  function say(a, gz, label) {
+    const one = ch => { const e = el(ch), t = tenGod(a.me, ch), r = roleOf(a, e); return `${hj(ch, '은는', '·' + EL_KO[e])} 당신에게 '${t}', 곧 ${MEAN[t]}이고 ${ROLE_KO[r]}`; };
+    return `${label}의 글자는 <b>${gz}(${[...gz].map(hk).join('')})</b>${josa([...gz].map(hk).join(''), ['이에요', '예요']).slice([...gz].map(hk).join('').length)}. ${one(gz[0])}, ${one(gz[1])}입니다. ${[gz[0], gz[1]].map(el).reduce((n, e) => n + (['용신', '희신'].includes(roleOf(a, e)) ? 1 : 0) - (roleOf(a, e) === '기신' ? 1 : 0), 0) === 0
+      ? `좋고 나쁨이 비겨서, ${gz[0]}의 성격(${tenGod(a.me, gz[0])})이 지금 ${a.strong ? '힘이 넘치는' : '힘이 약한'} 당신에게 필요한지로 판단해 ` : '그래서 '}<b>${tone(a, gz)}</b>으로 봤어요.`;
   }
   function pairWhy(c1, c2, a1, a2) {
     const d1 = c1.pillars.day, d2 = c2.pillars.day;
@@ -497,5 +522,5 @@
     return { score, verdict, main, lines, tenGod: tg, style: WSTYLE[d2[0]][0], how: WSTYLE[d2[0]][1], myStyle: WSTYLE[d1[0]][0], why: w };
   }
 
-  return { tenGod, analyze, read, today, match, work, why, base, ROLES, tone, yearGZ, monthGZ, josa, scene, stage, slots, LOVE_STYLE };
+  return { tenGod, analyze, read, today, match, work, why, base, say, baseSay, ROLES, tone, yearGZ, monthGZ, josa, scene, stage, slots, LOVE_STYLE };
 });

@@ -122,6 +122,9 @@
   .bfprog { position:sticky; top:58px; z-index:4; display:flex; align-items:center; gap:10px; background:rgba(13,12,11,.9); padding:8px 0; } .bfprog span { flex:1; height:3px; background:rgba(236,229,214,.1); border-radius:2px; } .bfprog i { display:block; height:100%; width:0; background:var(--gold); transition:width .3s; border-radius:2px; }
   /* 궁합·기타 */
   .stars { color:var(--gold); font-size:26px; letter-spacing:2px; }
+  .langbar { margin:10px 0 0; font-size:13px; color:var(--sub); position:relative; } .langbar a { color:var(--gold2); text-decoration:none; }
+  .nyimg { display:block; width:100%; margin:18px 0 0; border-radius:16px; border:1px solid var(--line); }
+  .ev { font-size:14px; line-height:1.7; color:var(--sub); border-left:2px solid var(--gold); padding:6px 0 6px 12px; margin:10px 0 14px; } .ev > span { color:var(--gold); font-weight:700; margin-right:6px; } .ev b { color:var(--ink); font-weight:600; }
   details.why { margin:8px 0 0; font-size:13.5px; } details.why summary { color:var(--gold); } details.why ul { margin:8px 0 0; padding-left:18px; color:var(--sub); } details.why li { margin:3px 0; font-family:ui-monospace,monospace; font-size:12.5px; }
   .invite { border:1px solid var(--gold); } .row2 { display:flex; gap:8px; } .row2 > * { flex:1; }
   .score { font:800 48px var(--serif); background:linear-gradient(180deg,#f7e7bd,#c9a45c); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -170,6 +173,7 @@
     <h1><span class="han">命</span><span class="stamp">運</span></h1><div class="brand">명 · 사주명리</div>
     <p class="tagline">만세력 · 진태양시로 세운 <b>당신만의 사주팔자</b></p>
     <div class="trust"><span>절기·경도 보정</span><span>얼굴 4,961명 비교</span><span>기록은 내 기기에만</span></div>
+    <p class="langbar">🌐 <a href="en.html?lang=en">English</a> · <a href="en.html?lang=ja">日本語</a> · <a href="en.html?lang=zh">中文</a> · <a href="en.html?lang=hi">हिन्दी</a></p>
   </header>
   <nav role="tablist">
     <button role="tab" data-tab="today">오늘의 운세</button>
@@ -178,6 +182,7 @@
     <button role="tab" data-tab="face">관상</button>
     <button role="tab" data-tab="love">연애·궁합</button>
     <button role="tab" data-tab="work">업무궁합</button>
+    <button role="tab" data-href="en.html?lang=ko&amp;mode=kpop">최애궁합 🎤</button>
     <button role="tab" data-tab="tarot">타로</button>
     <button role="tab" data-tab="bigfive">성격검사</button>
   </nav>
@@ -221,7 +226,6 @@
     <p class="note">같이 일하는 사람의 생일만 있으면 돼요. 상대 정보는 저장하지 않아요.</p>
     <label>그 사람은 나에게</label>
     <div class="choice"><label><input type="radio" name="wr" value="상사">상사</label><label><input type="radio" name="wr" value="동료" checked>동료</label><label><input type="radio" name="wr" value="후배">후배·직원</label></div>
-    <label for="wName">부를 이름 <small class="note">(선택, 예: 김 팀장)</small></label><input id="wName" maxlength="12" placeholder="그 사람">
     <label for="wDate">그 사람 생년월일 (양력)</label><input id="wDate" type="date" min="1900-01-01" max="2100-12-31">
     <button type="button" class="primary" id="workBtn">업무 궁합 보기</button>
     <p class="err" id="wErr" role="alert"></p>
@@ -291,6 +295,7 @@
   const strip = t => String(t).replace(/<[^>]+>/g, '');
   // 문장 단위로 n자 안쪽까지만(카드에서 말이 중간에 끊기지 않게)
   const cut = (t, n) => { const ss = strip(t).match(/[^.!?]+[.!?]?/g) || ['']; let o = ''; for (const x of ss) { if ((o + x).trim().length > n && o) break; o += x; } return o.trim(); };
+  const ev = t => (t ? `<p class="ev"><span>📜 근거</span>${t}</p>` : '');
   const whyBox = arr => `<details class="why"><summary>🔎 왜 이렇게 나왔나요? (근거 보기)</summary><ul>${arr.map(x => `<li>${x}</li>`).join('')}</ul></details>`;
   const NOW0 = new Date(), NY = NOW0.getMonth() >= 10 ? NOW0.getFullYear() + 1 : NOW0.getFullYear();
   $('nyTab').textContent = `${NY} 신년운세`;
@@ -317,7 +322,7 @@
     $('meLine').hidden = !need || !me;
     if (!need || me) { $(name).hidden = false; render(name); }
   }
-  document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.tab));
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => (b.dataset.href ? (location.href = b.dataset.href) : show(b.dataset.tab)));
   $('forget').onclick = () => { try { [SAVE, VISITS, DONE].forEach(k => localStorage.removeItem(k)); } catch (x) { /* 무시 */ } location.reload(); };
   $('edit').onclick = () => { $('birth').hidden = false; $('meLine').hidden = true; document.querySelectorAll('.tab').forEach(s => (s.hidden = true)); };
 
@@ -414,7 +419,7 @@
     if (inv && !inv.done && name === inv.k) {
       inv.done = true; $('invBanner').hidden = true;
       if (name === 'love') { $('pDate').value = inv.date; document.querySelector(`[name=pg][value=${inv.g}]`).checked = true; $('matchBtn').click(); }
-      else { $('wDate').value = inv.date; $('wName').value = '링크 보낸 사람'; $('workBtn').click(); }
+      else { $('wDate').value = inv.date; $('workBtn').click(); }
     }
     if (name === 'tarot' && !$('deck').children.length) renderTarot();
     if (name === 'bigfive') renderBigFive();
@@ -424,24 +429,24 @@
   function renderSaju() {
     $('saju').innerHTML = `
       <div class="card lead">${r.summary}</div>
-      ${whyBox([r.base, '신강·신약은 나를 돕는 기운(비겁·인성)의 비중으로, 용신은 그 균형을 맞추는 기운으로 정합니다.'])}
-      <h2>타고난 나</h2><div>${r.persona}</div>
+      ${ev(r.baseSay)}
+      <h2>타고난 나</h2><div>${r.persona}</div>${ev(r.personaWhy)}
       <div class="card past"><small>🔎 지나온 길 — 맞는지만 살짝 확인해 보세요</small><br>${r.pastBrief.map(x => `· ${x}`).join('<br>') || '아직 지나온 대운이 짧아요.'}</div>
       <h2>${r.year.year}년 운세 ${tag(r.year.tone)}</h2>
       <p class="keys">${r.year.keys.map(k => '#' + k).join(' ')}</p>
       <div class="card scene">${r.year.scene}</div>
-      <div>${r.year.text}</div>${whyBox([r.base, r.year.why, '들어오는 글자가 용신·희신이면 상승, 기신이면 조심으로 봅니다.'])}<p><b>기세: ${r.year.stage[0]}(${r.year.stage[1]})</b> — ${r.year.stage[2]}${r.year.tone === '조심' ? ' 다만 올해는 방향을 잘못 잡으면 그 기세가 그대로 독이 됩니다.' : ''}</p><p>${r.year.half}</p>
+      <div>${r.year.text}</div>${ev(r.yearSay)}<p><b>기세: ${r.year.stage[0]}(${r.year.stage[1]})</b> — ${r.year.stage[2]}${r.year.tone === '조심' ? ' 다만 올해는 방향을 잘못 잡으면 그 기세가 그대로 독이 됩니다.' : ''}</p><p>${r.year.half}</p>
       ${r.year.best.length ? `<p>🟢 <b>잡아야 할 달</b>: ${r.year.best.join(', ')}</p>` : ''}
       ${r.year.worst.length ? `<p>🔴 <b>조심할 달</b>: ${r.year.worst.join(', ')}</p>` : ''}
       <div class="card"><b>${r.year.doLabel}</b><br>${r.year.do}</div>
       <h2>앞으로 12개월</h2>
       <div class="months">${r.months.map(x => `<div><b>${x.y}.${x.m}</b> ${tag(x.tone)} <small class="note">${x.stage}</small><br><small>${x.text}</small></div>`).join('')}</div>
-      ${whyBox(r.months.map(x => `${x.y}.${x.m} ${x.why}`))}
+      <details class="why"><summary>📜 달마다 근거 보기</summary><ul>${r.months.map(x => `<li style="font-family:inherit;font-size:13.5px">${x.say}</li>`).join('')}</ul></details>
       <h2>10년 큰 흐름</h2>
       <div class="life">${r.life.map(l => `<div class="${l.tone === '상승' ? 'up' : 'dn'}${l.now ? ' now' : ''}${l.past ? ' past' : ''}"><i style="height:${l.tone === '상승' ? 70 : 30}%"></i><small>${l.from}세</small></div>`).join('')}</div>
       <p class="note">막대가 높으면 올라가는 10년, 낮으면 버티는 10년이에요. 테두리가 지금이에요.</p>
-      ${r.decades.map((d, i) => `<div class="period${i === 0 ? ' now' : ''}"><h3>${d.label} ${tag(d.tone)}</h3><p class="keys">${d.keys.map(k => '#' + k).join(' ')} · 기세 ${d.stage[1]}</p><p><i>${d.scene}</i></p>${d.text}<br><small>👉 ${d.tip}</small>${whyBox([d.why])}</div>`).join('')}
-      ${r.topics.map(([t, b]) => `<h2>${t}</h2><div>${b}</div>`).join('')}
+      ${r.decades.map((d, i) => `<div class="period${i === 0 ? ' now' : ''}"><h3>${d.label} ${tag(d.tone)}</h3><p class="keys">${d.keys.map(k => '#' + k).join(' ')} · 기세 ${d.stage[1]}</p><p><i>${d.scene}</i></p>${d.text}<br><small>👉 ${d.tip}</small>${ev(d.say)}</div>`).join('')}
+      ${r.topics.map(([t, b, w]) => `<h2>${t}</h2><div>${b}</div>${ev(w)}`).join('')}
       <h2>운 올리는 법</h2><div class="card">${r.boost}</div>
       <div class="card" style="margin-top:36px">🧠 <b>성격검사로 사주와 비교하기</b> <small>(3분)</small><br><small>타고난 사주와 지금의 나는 얼마나 같을까요?</small>
         <button type="button" class="ghost" id="goBf">성격검사 하러 가기</button></div>
@@ -575,19 +580,20 @@
   function renderNewYear() {
     const y = r.year;
     $('newyear').innerHTML = `
+      <img class="nyimg" src="img/year/${y.year}.jpg" alt="${y.year}년 ${y.gz}년을 그린 동양화" onerror="this.remove()">
       <h2>${y.year}년 ${y.gz}년, 나의 신년운세 ${tag(y.tone)}</h2>
       <div class="card lead"><p class="keys" style="font-size:20px;margin:0">${y.keys.map(k => '#' + k).join(' ')}</p></div>
       <div class="card scene">${y.scene}</div>
       <div>${y.text}</div>
-      ${whyBox([r.base, y.why, '들어오는 글자가 나를 살리는 기운(용신·희신)이면 상승, 부담 주는 기운(기신)이면 조심으로 봅니다.'])}
+      ${ev(r.baseSay)}${ev(r.yearSay)}
       <p><b>기세: ${y.stage[0]}(${y.stage[1]})</b> — ${y.stage[2]}</p><p>${y.half}</p>
       ${y.best.length ? `<p>🟢 <b>잡아야 할 달</b>: ${y.best.join(', ')}</p>` : ''}
       ${y.worst.length ? `<p>🔴 <b>조심할 달</b>: ${y.worst.join(', ')}</p>` : ''}
       <div class="card"><b>${y.doLabel}</b><br>${y.do}</div>
       <h2>${y.year}년 열두 달</h2>
       <div class="months">${y.months.map(x => `<div><b>${x.m}월</b> ${tag(x.tone)}<br><small>${x.text}</small></div>`).join('')}</div>
-      ${whyBox(y.months.map(x => `${x.m}월 ${x.why}`))}
-      ${r.topics.slice(0, 3).map(([t, b]) => `<h2>${y.year}년 ${t}</h2><div>${b}</div>`).join('')}
+      <details class="why"><summary>📜 달마다 근거 보기</summary><ul>${y.months.map(x => `<li style="font-family:inherit;font-size:13.5px">${x.say}</li>`).join('')}</ul></details>
+      ${r.topics.slice(0, 3).map(([t, b, w]) => `<h2>${y.year}년 ${t}</h2><div>${b}</div>${ev(w)}`).join('')}
       <h2>${y.year}년 운 올리는 법</h2><div class="card">${r.boost}</div>
       <button type="button" class="primary" id="nyShare">📤 ${y.year} 신년운세 카드 저장·공유</button>`;
     $('nyShare').onclick = () => drawCard({ title: `${y.year}년 ${y.gz}년 나의 운세`, big: y.tone, bigSize: 180, bigColor: y.tone === '상승' ? '#5fb39a' : '#e0645a', sub: y.keys.map(k => '#' + k).join(' '), file: `${y.year}-신년운세.png`,
@@ -622,7 +628,7 @@
   $('workBtn').onclick = async () => {
     $('wErr').textContent = '';
     if (!$('wDate').value) return ($('wErr').textContent = '그 사람 생년월일을 입력해 주세요.');
-    const role = document.querySelector('[name=wr]:checked').value, raw = $('wName').value.trim() || '그 사람', name = esc(raw);
+    const role = document.querySelector('[name=wr]:checked').value, name = `그 ${role}`;
     const [y, m, d] = $('wDate').value.split('-').map(Number);
     // 일주 중심이라 시간·출생지·성별은 영향이 적음: 서울·시간 모름으로 세움
     const p = Saju.chart({ year: y, month: m, day: d, place: { lon: 126.98, tz: 'Asia/Seoul' }, gender: 'M' }), x = Reading.work(me, p, role);
@@ -631,13 +637,13 @@
     await ritual($('workOut'), [`두 사람의 일주 세우는 중… ${me.pillars.day} × ${p.pillars.day}`, `${name}의 일간 ${p.pillars.day[0]}이 나에게 어떤 기운인지 보는 중… ${x.tenGod}`,
       `${role} 관계에 대입하는 중…`, '일하는 리듬(일지 합·충) 맞춰 보는 중…', '서로에게 필요한 오행 비교 중…'], 'saju', 6000);
     $('workBtn').disabled = false;
-    $('workOut').innerHTML = `<div class="card lead" style="text-align:center"><div class="score">${x.score}점</div><b>${x.verdict}</b><br><small>${name} · 나의 ${role}</small></div>
+    $('workOut').innerHTML = `<div class="card lead" style="text-align:center"><div class="score">${x.score}점</div><b>${x.verdict}</b><br><small>나와 ${name}</small></div>
       <p>${x.main}</p>${x.lines.map(l => `<p>${l}</p>`).join('')}
-      <h3>${name}은(는) 이렇게 일해요</h3><p>${x.style}</p>
+      <h3>${name}는 이렇게 일해요</h3><p>${x.style}</p>
       <div class="card"><b>👉 ${name} 이렇게 대하세요</b><br>${x.how}</div>
       <h3>나는 이렇게 일해요</h3><p>${x.myStyle}</p>${whyBox(x.why)}
       <button type="button" class="primary" id="wShare">📤 업무 궁합 카드 저장·공유</button>`;
-    $('wShare').onclick = () => drawCard({ title: `${raw} · 나의 업무 궁합 (${role})`, big: `${x.score}점`, sub: x.verdict, file: `업무궁합-${x.score}.png`,
+    $('wShare').onclick = () => drawCard({ title: `나와 ${name}의 업무 궁합`, big: `${x.score}점`, sub: x.verdict, file: `업무궁합-${x.score}.png`,
       body: [[cut(strip(x.how), 70), '#ece5d6', 42, 22], [cut(x.style, 60), '#a39a89', 38, 26]], foot: '우리 팀 궁합은? saju-eqf.pages.dev' });
   };
 

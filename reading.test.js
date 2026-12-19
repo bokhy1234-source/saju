@@ -113,9 +113,15 @@ test('근거: 판정과 같은 결론을 말하고, 풀이·궁합마다 붙음'
   assert.ok(x.why.length === 4 && x.codes.includes('same'));
 });
 
-test('영어판: 궁합 코드마다 영어 문장, 일간 10개 모두', () => {
-  const EN = require('./en');
-  for (const k of ['ganhe', 'liuhe', 'clash', 'fillMe', 'fillYou', 'same', 'none']) assert.ok(EN.LINE[k], k);
-  for (const g of '甲乙丙丁戊己庚辛壬癸') assert.ok(EN.DM[g][0] && EN.DM[g][1] && EN.LOVE[g]);
-  assert.ok(EN.verdict(90) && EN.verdict(40));
+test('다국어: 5개 언어 모두 같은 칸을 다 채움', () => {
+  const W = require('./world');
+  const keys = Object.keys(W.L.en.ui);
+  for (const [lang, T] of Object.entries(W.L)) {
+    for (const k of keys) assert.ok(T.ui[k], `${lang}.ui.${k}`);
+    for (const c of W.CODES) assert.ok(T.LINE[c], `${lang}.LINE.${c}`);
+    for (const g of '甲乙丙丁戊己庚辛壬癸') assert.ok(T.DM[g][0] && T.DM[g][1] && T.LOVE[g] && T.POS[g][0] && T.POS[g][1], `${lang} ${g}`);
+    assert.ok(T.V.length === 4 && T.KV.length === 4 && Object.keys(T.EL).length === 5, lang);
+  }
+  assert.deepStrictEqual([90, 75, 60, 40].map(W.band), [0, 1, 2, 3]);
+  assert.strictEqual(W.pickLang(null, 'ja-JP'), 'ja'); assert.strictEqual(W.pickLang('xx', 'fr'), 'en'); assert.strictEqual(W.pickLang('hi'), 'hi');
 });
