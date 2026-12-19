@@ -545,8 +545,14 @@
     const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
     const g = cv.getContext('2d'), F = 'system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
     const bgr = g.createRadialGradient(540, 0, 50, 540, 300, 1100); bgr.addColorStop(0, '#2a2216'); bgr.addColorStop(1, '#0d0c0b'); g.fillStyle = bgr; g.fillRect(0, 0, 1080, 1350);
+    if (o.bg) { // 위쪽에 그림을 깔고 아래로 어둡게 녹임
+      g.drawImage(o.bg, -200, 0, 1480, 832);
+      const fade = g.createLinearGradient(0, 0, 0, 832); fade.addColorStop(0, 'rgba(13,12,11,.55)'); fade.addColorStop(.55, 'rgba(13,12,11,.35)'); fade.addColorStop(1, '#0d0c0b');
+      g.fillStyle = fade; g.fillRect(0, 0, 1080, 832);
+    }
     g.strokeStyle = '#c9a45c'; g.lineWidth = 3; g.strokeRect(40, 40, 1000, 1270);
     g.fillStyle = '#ece5d6'; g.textAlign = 'center';
+    if (o.bg) { g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 18; }
     g.font = `600 44px ${F}`; g.fillText(o.title, 540, 160);
     g.fillStyle = o.bigColor || '#e8cf96'; g.font = `800 ${o.bigSize || 220}px ${F}`; g.fillText(o.big, 540, 430);
     g.font = `700 60px ${F}`; g.fillText(o.sub, 540, 530);
@@ -596,7 +602,8 @@
       ${r.topics.slice(0, 3).map(([t, b, w]) => `<h2>${y.year}년 ${t}</h2><div>${b}</div>${ev(w)}`).join('')}
       <h2>${y.year}년 운 올리는 법</h2><div class="card">${r.boost}</div>
       <button type="button" class="primary" id="nyShare">📤 ${y.year} 신년운세 카드 저장·공유</button>`;
-    $('nyShare').onclick = () => drawCard({ title: `${y.year}년 ${y.gz}년 나의 운세`, big: y.tone, bigSize: 180, bigColor: y.tone === '상승' ? '#5fb39a' : '#e0645a', sub: y.keys.map(k => '#' + k).join(' '), file: `${y.year}-신년운세.png`,
+    $('nyShare').onclick = () => { const im = new Image(); im.onload = () => go(im); im.onerror = () => go(null); im.src = `img/year/${y.year}.jpg`; };
+    const go = bg => drawCard({ bg, title: `${y.year}년 ${y.gz}년 나의 운세`, big: y.tone, bigSize: 180, bigColor: y.tone === '상승' ? '#5fb39a' : '#e0645a', sub: y.keys.map(k => '#' + k).join(' '), file: `${y.year}-신년운세.png`,
       body: [[y.best.length ? `잡아야 할 달 ${y.best.map(b => b.split('(')[0]).join(', ')}` : '', '#5fb39a', 42, 24], [y.worst.length ? `조심할 달 ${y.worst.map(b => b.split('(')[0]).join(', ')}` : '', '#e0645a', 42, 24], [cut(strip(y.do), 80), '#ece5d6', 40, 22]] });
   }
 
