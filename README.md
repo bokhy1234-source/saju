@@ -5,7 +5,9 @@
 생년월일시와 출생지로 사주팔자를 계산하고(입춘·절입 기준, 진태양시·한국 서머타임 보정), 과거 검증 문장과 시주 역추적을 제공합니다.
 
 - 화면: `index.html` (정적 페이지, 계산은 브라우저에서 실행)
-- `daily.js` 오늘의 운세(총운 점수·분야 5개·시간대·행운·미션·7일 흐름) · `vary.js` 문장 다양화(문장 칸마다 30가지 이상 조합, 같은 사람은 같은 문장) · `engine.js` 만세력 계산 · `reading.js` 사주풀이·오늘의 운세·궁합 · `face.js` 관상 · `bigfive.js` 성격검사(IPIP 150문항 중 매번 40문항 · 1~5점 · 5요인·세부성향 30·16유형) · `places.js` 출생지 검색("서울특별시 강남구"·"강남"·"분당" 모두) · `tarot.js` 타로 (78장) · `hook.js` 밀당 문장(결과마다 144가지)·분석 중 용어 카드
+- 영어판 궁합: `en.html` + `en.js` (나 × 최애·연인, 링크 `?with=YYYYMMDDF`)
+- 궁합 링크: `/?k=love|work&with=YYYYMMDDF` — 받은 사람이 자기 생일만 넣으면 결과. 링크에 보낸 사람 생일·성별이 들어감
+- `daily.js` 오늘의 운세(총운 점수·분야 5개·시간대·행운·미션·7일 흐름) · `vary.js` 문장 다양화(문장 칸마다 30가지 이상 조합, 같은 사람은 같은 문장) · `engine.js` 만세력 계산 · `reading.js` 사주풀이·신년운세·오늘의 운세·궁합·업무궁합(상사·동료·후배)·근거(why) · `face.js` 관상 · `bigfive.js` 성격검사(IPIP 150문항 중 매번 40문항 · 1~5점 · 5요인·세부성향 30·16유형) · `places.js` 출생지 검색("서울특별시 강남구"·"강남"·"분당" 모두) · `tarot.js` 타로 (78장) · `hook.js` 밀당 문장(결과마다 144가지)·분석 중 용어 카드
 - 테스트: `npm install && npm test`
 - `vendor/lunar.js`: [lunar-javascript](https://github.com/6tail/lunar-javascript) (MIT)
 - `data/kr.json`: 국내 시·군·구 중심 경도 ([korea-sigungu-geocoding](https://github.com/sh5080/korea-sigungu-geocoding), MIT)

@@ -328,15 +328,15 @@
     for (let k = 0; k < 12; k++) {
       const m = (monthNow - 1 + k) % 12 + 1, y = now + Math.floor((monthNow - 1 + k) / 12), gz = monthGZ(y, m), t = tone(a, gz), tg = tenGod(me, gz[0]);
       const ev = clash(gz[1], Pl.day[1]) ? ' · 이동·변동 수' : LIUHE[gz[1]] === Pl.day[1] ? ' · 반가운 인연' : '';
-      months.push({ y, m, tone: t, tg, stage: stage(me, gz[1])[1], text: pk(t === '상승' ? [FUT[tg].mUp, ...MV[tg][0]] : [FUT[tg].mDown, ...MV[tg][1]], `m${y}.${m}`) + ev + '. ' + mtail(t, `mt${y}.${m}`) });
+      months.push({ y, m, why: why(a, gz), tone: t, tg, stage: stage(me, gz[1])[1], text: pk(t === '상승' ? [FUT[tg].mUp, ...MV[tg][0]] : [FUT[tg].mDown, ...MV[tg][1]], `m${y}.${m}`) + ev + '. ' + mtail(t, `mt${y}.${m}`) });
     }
     const inY = [];
-    for (let m = 1; m <= 12; m++) { const gz = monthGZ(Y, m); inY.push({ m, tone: tone(a, gz), tg: tenGod(me, gz[0]) }); }
+    for (let m = 1; m <= 12; m++) { const gz = monthGZ(Y, m), t = tone(a, gz), tg = tenGod(me, gz[0]); inY.push({ m, gz, tone: t, tg, why: why(a, gz), text: pk(t === '상승' ? [FUT[tg].mUp, ...MV[tg][0]] : [FUT[tg].mDown, ...MV[tg][1]], `m${Y}.${m}`) + (clash(gz[1], Pl.day[1]) ? ' · 이동·변동 수' : LIUHE[gz[1]] === Pl.day[1] ? ' · 반가운 인연' : '') }); }
     const h1 = inY.slice(0, 6).filter(x => x.tone === '상승').length, h2 = inY.slice(6).filter(x => x.tone === '상승').length;
     const hk = HALF[h1 > h2 ? 'first' : h2 > h1 ? 'second' : 'even'], half = `${pk(hk[0], 'h0')} ${pk(hk[1], 'h1')} ${tl(yt, 'half')}`;
     const good = inY.filter(x => x.tone === '상승'), bad = inY.filter(x => x.tone === '조심');
     const year = {
-      year: Y, gz: ygz, tone: yt, keys: yf.key,
+      year: Y, gz: ygz, tone: yt, keys: yf.key, why: why(a, ygz), months: inY,
       scene: scene(me, ygz[0], '해', yt), stage: stage(me, ygz[1]),
       text: j(pk(LEAD, 'yl'), (yt === '상승' ? yf.up : yf.down) + event(ygz[1], Pl.day[1]), pk(CLOSE[yt], 'yc')),
       half, best: good.slice(0, 3).map(x => `${x.m}월(${FUT[x.tg].mUp})`), worst: bad.slice(0, 2).map(x => `${x.m}월(${FUT[x.tg].mDown})`),
@@ -346,8 +346,8 @@
     // 10년 흐름
     const dy = c.daYun.filter(d => d.startYear <= now).pop(), next = c.daYun.find(d => d.startYear > now);
     const decades = [];
-    if (dy) { const t = tone(a, dy.ganZhi), f = FUT[tenGod(me, dy.ganZhi[0])]; decades.push({ label: `지금의 10년 · ${ages(dy)} (${dy.startYear}~${dy.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, dy.ganZhi[0], '10년', t), stage: stage(me, dy.ganZhi[1]), text: j(pk(LEAD, 'd0l'), F(dy.ganZhi, t), pk(CLOSE[t], 'd0c')), tip: t === '상승' ? f.do : f.avoid }); }
-    if (next) { const t = tone(a, next.ganZhi), f = FUT[tenGod(me, next.ganZhi[0])]; decades.push({ label: `다음 10년 · ${ages(next)} (${next.startYear}~${next.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, next.ganZhi[0], '10년', t), stage: stage(me, next.ganZhi[1]), text: j(pk(LEAD, 'd1l'), F(next.ganZhi, t), pk(CLOSE[t], 'd1c')), tip: t === '상승' ? f.do : f.avoid }); }
+    if (dy) { const t = tone(a, dy.ganZhi), f = FUT[tenGod(me, dy.ganZhi[0])]; decades.push({ why: why(a, dy.ganZhi), label: `지금의 10년 · ${ages(dy)} (${dy.startYear}~${dy.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, dy.ganZhi[0], '10년', t), stage: stage(me, dy.ganZhi[1]), text: j(pk(LEAD, 'd0l'), F(dy.ganZhi, t), pk(CLOSE[t], 'd0c')), tip: t === '상승' ? f.do : f.avoid }); }
+    if (next) { const t = tone(a, next.ganZhi), f = FUT[tenGod(me, next.ganZhi[0])]; decades.push({ why: why(a, next.ganZhi), label: `다음 10년 · ${ages(next)} (${next.startYear}~${next.startYear + 9}년)`, tone: t, keys: f.key, scene: scene(me, next.ganZhi[0], '10년', t), stage: stage(me, next.ganZhi[1]), text: j(pk(LEAD, 'd1l'), F(next.ganZhi, t), pk(CLOSE[t], 'd1c')), tip: t === '상승' ? f.do : f.avoid }); }
 
     const bestM = gods => months.find(x => x.tone === '상승' && gods.includes(x.tg));
     const g = MANY[GROUP[top]];
@@ -385,7 +385,7 @@
     // 인생 그래프: 대운별 흐름 한눈에
     const life = c.daYun.map(d => ({ from: d.startYear - birth, to: d.startYear - birth + 9, start: d.startYear, tone: tone(a, d.ganZhi), stage: stage(me, d.ganZhi[1])[1], now: d === dy, past: d.startYear + 9 < now }));
     const summaryH = H.wrap(summary, yt, seed, 'sum');
-    return { analysis: a, summary: summaryH, persona, pastBrief, year, months, decades, life, topics, boost, traits: traits(a, me), yearTone: yt, year_: Y };
+    return { analysis: a, base: base(a), summary: summaryH, persona, pastBrief, year, months, decades, life, topics, boost, traits: traits(a, me), yearTone: yt, year_: Y };
   }
 
   // 오늘의 운세: 오늘 일진(day 간지)이 내 일간에 무엇인지(십신) + 용신 여부 + 내 일지와 충·합
@@ -409,21 +409,93 @@
   // 궁합: 일간 합, 일지 합·충, 서로의 용신을 채워 주는지
   function match(c1, c2) {
     const a1 = analyze(c1), a2 = analyze(c2), d1 = c1.pillars.day, d2 = c2.pillars.day;
-    const dom = c => Object.keys(c.elements).reduce((x, y) => (c.elements[y] > c.elements[x] ? y : x));
     let score = 60;
-    const lines = [];
-    if (GANHE[d1[0]] === d2[0]) { score += 15; lines.push('두 사람의 일간이 합을 이룹니다. 처음 봤을 때부터 끌리는, 설명이 안 되는 인연입니다.'); }
-    if (LIUHE[d1[1]] === d2[1]) { score += 12; lines.push('배우자 자리끼리 합이 듭니다. 같이 살면 살수록 편해지는 사이입니다.'); }
-    if (clash(d1[1], d2[1])) { score -= 15; lines.push('배우자 자리끼리 부딪힙니다. 끌림은 강한데 생활 습관에서 자주 싸웁니다.'); }
-    if (dom(c2) === a1.yong) { score += 10; lines.push('상대가 당신에게 부족한 기운을 채워 줍니다. 곁에 있으면 일이 풀리는 사람입니다.'); }
-    if (dom(c1) === a2.yong) { score += 10; lines.push('당신이 상대에게 필요한 기운을 갖고 있습니다. 상대는 당신에게 기대게 됩니다.'); }
-    if (elOfGan(d1[0]) === elOfGan(d2[0])) { score += 3; lines.push('같은 기운을 타고나 친구처럼 말이 잘 통합니다. 다만 둘 다 고집을 꺾지 않습니다.'); }
+    const lines = [], codes = [];
+    if (GANHE[d1[0]] === d2[0]) { score += 15; codes.push('ganhe'); lines.push('두 사람의 일간이 합을 이룹니다. 처음 봤을 때부터 끌리는, 설명이 안 되는 인연입니다.'); }
+    if (LIUHE[d1[1]] === d2[1]) { score += 12; codes.push('liuhe'); lines.push('배우자 자리끼리 합이 듭니다. 같이 살면 살수록 편해지는 사이입니다.'); }
+    if (clash(d1[1], d2[1])) { score -= 15; codes.push('clash'); lines.push('배우자 자리끼리 부딪힙니다. 끌림은 강한데 생활 습관에서 자주 싸웁니다.'); }
+    if (dom(c2) === a1.yong) { score += 10; codes.push('fillMe'); lines.push('상대가 당신에게 부족한 기운을 채워 줍니다. 곁에 있으면 일이 풀리는 사람입니다.'); }
+    if (dom(c1) === a2.yong) { score += 10; codes.push('fillYou'); lines.push('당신이 상대에게 필요한 기운을 갖고 있습니다. 상대는 당신에게 기대게 됩니다.'); }
+    if (elOfGan(d1[0]) === elOfGan(d2[0])) { score += 3; codes.push('same'); lines.push('같은 기운을 타고나 친구처럼 말이 잘 통합니다. 다만 둘 다 고집을 꺾지 않습니다.'); }
     if (!lines.length) lines.push('서로 다른 세계의 두 사람입니다. 끌림보다 노력으로 만들어 가는 인연입니다.');
     score = Math.max(35, Math.min(98, score));
     const verdict = score >= 85 ? '놓치면 후회할 인연' : score >= 70 ? '잘 맞는 인연' : score >= 55 ? '노력하면 오래 가는 인연' : '불꽃은 튀지만 쉽지 않은 인연';
     lines[0] = H.wrap(lines[0], score >= 60 ? '상승' : '조심', d1 + d2 + c2.input.year + c2.input.month + c2.input.day, 'm');
-    return { score, verdict, lines, style: LOVE_STYLE[d1[0]], partnerStyle: LOVE_STYLE[d2[0]] };
+    return { score, verdict, lines, codes, style: LOVE_STYLE[d1[0]], partnerStyle: LOVE_STYLE[d2[0]], why: pairWhy(c1, c2, a1, a2) };
   }
 
-  return { tenGod, analyze, read, today, match, tone, yearGZ, monthGZ, josa, scene, stage, slots, LOVE_STYLE };
+  // ── 근거: 결론이 어디서 나왔는지 명식 글자로 보여 줌 ──
+  const EL_KO = { 木: '나무', 火: '불', 土: '흙', 金: '쇠', 水: '물' };
+  const dom = c => Object.keys(c.elements).reduce((x, y) => (c.elements[y] > c.elements[x] ? y : x));
+  const base = a => `일간 ${a.me}(${EL_KO[elOfGan(a.me)]}) · ${a.strong ? '신강' : '신약'} ${a.supportPct}% → 용신 ${a.yong}(${EL_KO[a.yong]}), 기신 ${a.gi}(${EL_KO[a.gi]})`;
+  // why(a, '丁未') → '丁未: 丁(불)=정관·용신, 未(흙)=편인·기신 → 상승'
+  function why(a, gz) {
+    const heui = ELS[(ELS.indexOf(a.yong) + 4) % 5];
+    const role = e => (e === a.yong ? '용신' : e === heui ? '희신' : e === a.gi ? '기신' : '보통');
+    const parts = [gz[0], gz[1]].map(ch => `${ch}(${EL_KO[el(ch)]})=${tenGod(a.me, ch)}·${role(el(ch))}`);
+    const s = [gz[0], gz[1]].map(el).reduce((n, e) => n + (e === a.yong || e === heui ? 1 : 0) - (e === a.gi ? 1 : 0), 0);
+    return `${gz}: ${parts.join(', ')}${s === 0 ? ' (비겨서 천간 십신으로 판정)' : ''} → ${tone(a, gz)}`;
+  }
+  function pairWhy(c1, c2, a1, a2) {
+    const d1 = c1.pillars.day, d2 = c2.pillars.day;
+    return [`나 ${d1} · 상대 ${d2} (일주끼리 비교)`,
+      `천간 ${d1[0]}·${d2[0]}: ${GANHE[d1[0]] === d2[0] ? '천간합' : '합 없음'} · 상대 일간은 나에게 ${tenGod(d1[0], d2[0])}`,
+      `일지 ${d1[1]}·${d2[1]}: ${LIUHE[d1[1]] === d2[1] ? '육합' : clash(d1[1], d2[1]) ? '충' : '합·충 없음'}`,
+      `내 용신 ${a1.yong} · 상대에게 가장 많은 오행 ${dom(c2)} / 상대 용신 ${a2.yong} · 나에게 가장 많은 오행 ${dom(c1)}`];
+  }
+
+  // ── 업무 궁합: 상대 일간이 나에게 어떤 십신인지 × 관계(상사·동료·후배) ──
+  const ROLES = ['상사', '동료', '후배'];
+  // [점수 가감, 풀이] — GROUP 순서(비겁·식상·재성·관성·인성) × ROLES 순서
+  const WORK = [
+    [[-3, '같은 기운의 상사라 손발은 맞는데, 상사는 당신이 자기 자리를 넘본다고 느끼기 쉽습니다. 성과의 공은 상사 이름으로 올리세요. 그게 당신 승진의 지름길입니다.'],
+     [5, '비슷한 결의 동료입니다. 최고의 파트너이자 가장 무서운 경쟁자입니다. 처음부터 역할과 몫을 문서로 나눠 두면 둘이서 팀 하나 몫을 합니다.'],
+     [0, '당신을 닮은 후배입니다. 가르치면 금방 따라오지만, 그만큼 빨리 치고 올라옵니다. 경쟁시키지 말고 당신 사람으로 만드세요.']],
+    [[-10, '이 상사 앞에서 당신은 말이 많아지고, 그 말이 대드는 것으로 들립니다. 보고는 세 줄로, 반대 의견은 말 대신 글로 남기세요.'],
+     [6, '당신이 아이디어를 던지면 이 동료가 받아 줍니다. 회의에서 옆자리에 앉고, 기획은 같이 하세요.'],
+     [12, '당신이 가르치기 딱 좋은 후배입니다. 지금 공들여 키워 두면 몇 년 뒤 당신의 오른팔이 됩니다.']],
+    [[2, '이 상사는 당신에게 실적과 보상을 가져다주는 사람입니다. 다만 당신이 은근히 상사를 관리하려 드는 구도라, 체면을 세워 주는 순간 보상이 확실해집니다.'],
+     [4, '함께하면 숫자가 나오는 동료입니다. 다만 공을 두고 계산이 생깁니다. 누가 무엇을 했는지 기록해 두세요.'],
+     [14, '일을 맡기면 결과로 돌려주는 후배입니다. 작은 일보다 큰 일을 통째로 맡길수록 둘 다 빛납니다.']],
+    [[12, '당신을 다잡는 상사입니다. 깐깐해서 숨이 막히지만, 이 사람 밑에서 실력이 가장 빨리 늡니다. 1년만 버티면 이력서가 달라집니다.'],
+     [-5, '같은 급인데 자꾸 당신을 평가하고 통제하려 듭니다. 상사처럼 구는 동료입니다. 일의 경계를 분명히 그으세요.'],
+     [-12, '후배인데 오히려 당신이 눈치를 봅니다. 말로 하는 지시가 잘 안 먹히니, 기한과 기준을 문서로 주고 결과로 관리하세요.']],
+    [[15, '당신을 키워 주는 상사, 직장 귀인입니다. 이 사람이 다른 팀이나 회사로 옮기면 따라가는 것도 방법입니다.'],
+     [8, '당신을 챙겨 주는 동료입니다. 막힐 때 이 사람에게 물으면 답이 나옵니다. 고마움은 꼭 표현하세요.'],
+     [3, '후배지만 배울 점이 많은 사람입니다. 자존심을 내려놓고 의견을 물으면 일이 술술 풀립니다.']],
+  ];
+  // 상대 일간별: [일하는 스타일, 이렇게 대하세요]
+  const WSTYLE = {
+    甲: ['큰 그림을 그리고 앞장서는 추진형입니다. 명분이 서면 몸을 아끼지 않습니다.', '큰 방향과 명분으로 설득하세요. 사람들 앞에서 반박하면 끝까지 갑니다.'],
+    乙: ['사람과 사람을 엮어 일을 되게 만드는 조율형입니다. 겉은 부드러워도 끝까지 해냅니다.', '부탁은 부드럽게, 칭찬은 구체적으로. 직설은 상처로 남습니다.'],
+    丙: ['분위기를 띄우고 판을 벌이는 발표형입니다. 시작은 최고, 마무리는 약합니다.', '공개적으로 인정해 주면 두 배로 뜁니다. 마감 확인은 당신이 챙기세요.'],
+    丁: ['한 가지를 깊게 파고드는 전문가형입니다. 꼼꼼하지만 서운함을 쌓아 둡니다.', '일 얘기 전에 안부 한마디. 서운한 기색이 보이면 그날 바로 푸세요.'],
+    戊: ['흔들리지 않고 버티는 안정형입니다. 믿음직하지만 한번 정하면 안 바꿉니다.', '바꾸자고 할 땐 근거와 시간을 주세요. 재촉하면 더 버팁니다.'],
+    己: ['살림을 챙기는 실속형입니다. 사람도 일도 키우지만 걱정이 많습니다.', '일정과 위험을 미리 공유해 주세요. 안심하면 누구보다 성실합니다.'],
+    庚: ['결단이 빠르고 밀어붙이는 돌파형입니다. 의리는 있지만 말이 칼입니다.', '돌려 말하지 말고 결론부터. 약속을 어기면 다시는 믿지 않습니다.'],
+    辛: ['디테일과 완성도를 따지는 완벽주의형입니다. 평가에 예민합니다.', '결과물의 품질을 먼저 알아봐 주세요. 지적은 1:1로, 짧게.'],
+    壬: ['판을 크게 보고 머리가 빠른 전략형입니다. 속을 다 보이지 않습니다.', '선택지를 주고 고르게 하세요. 세세하게 붙잡으면 빠져나갑니다.'],
+    癸: ['남의 마음을 먼저 읽는 직관형입니다. 생각이 많아 결정이 늦습니다.', '결정할 시간을 주되 기한은 정해 주세요. 분위기에 무척 민감합니다.'],
+  };
+  function work(c1, c2, role) {
+    const ri = Math.max(0, ROLES.indexOf(role)), a1 = analyze(c1), a2 = analyze(c2), d1 = c1.pillars.day, d2 = c2.pillars.day;
+    const gi = relIdx(d1[0], d2[0]), tg = tenGod(d1[0], d2[0]);
+    let [score, main] = [60 + WORK[gi][ri][0], WORK[gi][ri][1]];
+    const lines = [];
+    if (tg === '편관' && ri === 0) { score -= 4; main += ' 다만 이 상사는 압박이 셉니다. 몸이 먼저 지치지 않게 퇴근 후 시간은 꼭 지키세요.'; }
+    if (tg === '상관' && ri === 0) { score -= 5; main += ' 특히 홧김에 하는 말 한마디가 평가를 뒤집습니다.'; }
+    if (tg === '겁재' && ri === 1) { score -= 8; main += ' 겁재 관계라 경쟁심이 특히 강합니다. 성과 배분을 미리 정하지 않으면 반드시 틀어집니다.'; }
+    if (LIUHE[d1[1]] === d2[1]) { score += 8; lines.push('일하는 리듬이 맞습니다. 말 안 해도 손발이 척척 맞는 사이입니다.'); }
+    if (clash(d1[1], d2[1])) { score -= 10; lines.push('일하는 리듬이 정반대입니다. 한 명은 빨리, 한 명은 꼼꼼히. 마감과 방식을 처음에 합의하세요.'); }
+    if (dom(c2) === a1.yong) { score += 8; lines.push('이 사람 곁에 있으면 당신 일이 풀립니다. 같은 프로젝트에 이름을 올리세요.'); }
+    if (dom(c1) === a2.yong) { score += 5; lines.push('이 사람은 당신에게 기대게 됩니다. 도와준 만큼 당신 평판이 올라갑니다.'); }
+    score = Math.max(30, Math.min(97, score));
+    const verdict = score >= 80 ? '같이 하면 같이 올라가는 조합' : score >= 65 ? '손발이 맞는 조합' : score >= 50 ? '선만 지키면 괜찮은 조합' : '거리를 두어야 편한 조합';
+    main = H.wrap(main, score >= 60 ? '상승' : '조심', d1 + d2 + role + c2.input.year + c2.input.month + c2.input.day, 'w');
+    const w = pairWhy(c1, c2, a1, a2);
+    w.splice(1, 0, `상대 일간 ${d2[0]}은 나(${d1[0]})에게 ${tg} = ${GROUP[gi]} → ${['같은 편이자 경쟁자', '내가 표현하고 가르치는 대상', '내가 부리고 거두는 대상', '나를 다스리는 사람', '나를 돕고 키우는 사람'][gi]}, 관계는 ${ROLES[ri]}`);
+    return { score, verdict, main, lines, tenGod: tg, style: WSTYLE[d2[0]][0], how: WSTYLE[d2[0]][1], myStyle: WSTYLE[d1[0]][0], why: w };
+  }
+
+  return { tenGod, analyze, read, today, match, work, why, base, ROLES, tone, yearGZ, monthGZ, josa, scene, stage, slots, LOVE_STYLE };
 });

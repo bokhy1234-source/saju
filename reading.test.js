@@ -83,3 +83,39 @@ test('표현: 사주·오늘의 운세 문장 칸이 모두 30가지 이상', ()
   const V = require('./vary');
   for (const [k, parts] of Object.entries(R.slots())) assert.ok(new Set(V.all(parts)).size >= 100, `${k}: ${new Set(V.all(parts)).size}`);
 });
+
+test('업무 궁합: 상사가 정인이면 귀인, 후배가 관성이면 감점, 근거에 십신이 나옴', () => {
+  const fake = (day, els) => ({ pillars: { year: '甲子', month: '甲子', day, hour: null }, elements: els, input: { gender: 'F', year: 1990, month: 1, day: 1 } });
+  const els = { 木: 2, 火: 1, 土: 1, 金: 1, 水: 1 };
+  const boss = R.work(fake('甲寅', els), fake('癸巳', els), '상사'); // 癸 → 甲에게 정인
+  const junior = R.work(fake('甲寅', els), fake('辛巳', els), '후배'); // 辛 → 甲에게 정관
+  assert.strictEqual(boss.tenGod, '정인'); assert.strictEqual(junior.tenGod, '정관');
+  assert.ok(boss.score > junior.score, `${boss.score} > ${junior.score}`);
+  assert.ok(boss.main.includes('귀인') && boss.how && boss.style);
+  assert.ok(boss.why.some(w => w.includes('정인') && w.includes('상사')));
+  for (const role of R.ROLES) for (const g of '甲乙丙丁戊己庚辛壬癸') {
+    const x = R.work(fake('甲寅', els), fake(g + '子', els), role);
+    assert.ok(x.score >= 30 && x.score <= 97 && x.verdict && x.main);
+  }
+});
+
+test('근거: 판정과 같은 결론을 말하고, 풀이·궁합마다 붙음', () => {
+  const c = S.chart({ year: 1990, month: 5, day: 15, hour: 10, minute: 0, place: { lon: 126.98, tz: 'Asia/Seoul' }, gender: 'F' });
+  const r = R.read(c, { now: 2026, month: 12 }), a = R.analyze(c);
+  assert.strictEqual(r.year.year, 2027);
+  assert.ok(r.year.why.startsWith('丁未:') && r.year.why.endsWith(r.year.tone));
+  assert.strictEqual(r.year.months.length, 12);
+  r.year.months.forEach(m => assert.ok(m.why.endsWith(m.tone) && m.text));
+  r.months.forEach(m => assert.ok(m.why.endsWith(m.tone)));
+  assert.match(r.base, /^일간 庚.*용신/);
+  assert.strictEqual(R.why(a, '丁未'), r.year.why);
+  const x = R.match(c, c);
+  assert.ok(x.why.length === 4 && x.codes.includes('same'));
+});
+
+test('영어판: 궁합 코드마다 영어 문장, 일간 10개 모두', () => {
+  const EN = require('./en');
+  for (const k of ['ganhe', 'liuhe', 'clash', 'fillMe', 'fillYou', 'same', 'none']) assert.ok(EN.LINE[k], k);
+  for (const g of '甲乙丙丁戊己庚辛壬癸') assert.ok(EN.DM[g][0] && EN.DM[g][1] && EN.LOVE[g]);
+  assert.ok(EN.verdict(90) && EN.verdict(40));
+});
