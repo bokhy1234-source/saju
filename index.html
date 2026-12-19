@@ -124,6 +124,7 @@
   .stars { color:var(--gold); font-size:26px; letter-spacing:2px; }
   .langbar { margin:10px 0 0; font-size:13px; color:var(--sub); position:relative; } .langbar a { color:var(--gold2); text-decoration:none; }
   .nyimg { display:block; width:100%; margin:18px 0 0; border-radius:16px; border:1px solid var(--line); }
+  .tbox { text-align:center; margin:14px 0; } .tcard { width:100%; max-width:380px; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.6); } .tmean { color:#e8cf96; }
   .ev { font-size:14px; line-height:1.7; color:var(--sub); border-left:2px solid var(--gold); padding:6px 0 6px 12px; margin:10px 0 14px; } .ev > span { color:var(--gold); font-weight:700; margin-right:6px; } .ev b { color:var(--ink); font-weight:600; }
   details.why { margin:8px 0 0; font-size:13.5px; } details.why summary { color:var(--gold); } details.why ul { margin:8px 0 0; padding-left:18px; color:var(--sub); } details.why li { margin:3px 0; font-family:ui-monospace,monospace; font-size:12.5px; }
   .invite { border:1px solid var(--gold); } .row2 { display:flex; gap:8px; } .row2 > * { flex:1; }
@@ -560,11 +561,54 @@
     let y = 650;
     for (const [txt, color, size, max] of o.body) { if (!txt || y > 1180) continue; g.fillStyle = color; g.font = `500 ${size}px ${F}`; y = wrap(txt, y, max, Math.round(size * 1.42)) + 18; }
     g.fillStyle = '#c9a45c'; g.font = `700 38px ${F}`; g.fillText(o.foot || '명(命) 사주 · saju-eqf.pages.dev', 540, 1250);
+    shareCanvas(cv, o.file, o.title);
+  }
+  function shareCanvas(cv, name, title) {
     cv.toBlob(async b => {
-      const file = new File([b], o.file, { type: 'image/png' });
-      try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: o.title }); } catch (x) { return; }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click();
-    }, 'image/png');
+      const file = new File([b], name, { type: b.type });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title }); } catch (x) { return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; document.body.append(a); a.click(); a.remove();
+    }, name.endsWith('.jpg') ? 'image/jpeg' : 'image/png', .9);
+  }
+  // 궁합 타로 카드(1080×1920, 인스타 스토리): 그림 + 번호·이름 덧칠 + 점수
+  // c: Reading.card() 결과, o: { kind, score, verdict }
+  const ROMAN = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'][n];
+  function tarotCard(c, o) {
+    return new Promise(res => {
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
+        const g = cv.getContext('2d'), F = 'system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif', S = 'Georgia, "Nanum Myeongjo", serif';
+        g.fillStyle = '#0d0c0b'; g.fillRect(0, 0, 1080, 1920);
+        const X = 135, Y = 120, W = 810, H = 1440;
+        g.drawImage(img, X, Y, W, H);
+        // 그림 속 빈 번호 칸·이름 띠 위에 진짜 타로처럼 글자를 얹음
+        g.fillStyle = '#f6f0e1'; g.strokeStyle = '#1a1612'; g.lineWidth = 4;
+        g.fillRect(X + W * .37, Y + H * .018, W * .26, H * .045); g.strokeRect(X + W * .37, Y + H * .018, W * .26, H * .045);
+        g.fillRect(X + W * .045, Y + H * .905, W * .91, H * .07); g.strokeRect(X + W * .045, Y + H * .905, W * .91, H * .07);
+        g.fillStyle = '#1a1612'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = `700 46px ${S}`; g.fillText(ROMAN(c.no), 540, Y + H * .041);
+        g.font = `800 56px ${F}`; g.fillText(c.name, 540, Y + H * .941);
+        g.strokeStyle = '#c9a45c'; g.lineWidth = 3; g.strokeRect(X - 22, Y - 22, W + 44, H + 44); g.lineWidth = 1.5; g.strokeRect(X - 34, Y - 34, W + 68, H + 68);
+        g.fillStyle = '#c9a45c'; g.font = `600 34px ${F}`; g.fillText(o.kind === 'work' ? '✦ 업무 궁합 타로 ✦' : '✦ 연애 궁합 타로 ✦', 540, 50);
+        g.fillStyle = '#e8cf96'; g.font = `800 96px ${F}`; g.fillText(`${o.score}점 · ${o.verdict.length > 9 ? '' : o.verdict}`.replace(/ · $/, ''), 540, 1660);
+        g.fillStyle = '#ece5d6'; g.font = `600 42px ${F}`; g.fillText(o.verdict.length > 9 ? o.verdict : c.mean, 540, 1755);
+        if (o.verdict.length > 9) { g.fillStyle = '#a39a89'; g.font = `500 36px ${F}`; g.fillText(c.mean, 540, 1815); }
+        g.fillStyle = '#c9a45c'; g.font = `700 32px ${F}`; g.fillText(o.kind === 'work' ? '우리 팀 궁합은? saju-eqf.pages.dev' : '너랑 나 궁합은? saju-eqf.pages.dev', 540, 1880);
+        res(cv);
+      };
+      img.onerror = () => res(null);
+      img.src = `img/cards/${c.id}.jpg`;
+    });
+  }
+  // 결과 안에 카드를 보여 주고, 버튼으로 저장·공유
+  async function showTarot(box, c, o, file) {
+    const cv = await tarotCard(c, o);
+    if (!cv) return;
+    box.innerHTML = `<img class="tcard" src="${cv.toDataURL('image/jpeg', .85)}" alt="${esc(c.name)} 카드: ${esc(c.mean)}">
+      <p class="tmean"><b>${ROMAN(c.no)}. ${esc(c.name)}</b> — ${esc(c.mean)}</p>
+      <button type="button" class="primary">📸 타로 카드 저장·인스타 공유</button>`;
+    box.querySelector('button').onclick = () => shareCanvas(cv, file, c.name);
   }
   function shareCard(t, now) {
     drawCard({ title: `${now.getMonth() + 1}월 ${now.getDate()}일 오늘의 운세`, big: t.total, bigColor: t.total >= 55 ? '#5fb39a' : '#e0645a', sub: `${t.grade} · ${t.gradeText}`, file: `오늘의운세-${t.date}.png`,
@@ -625,10 +669,12 @@
       '서로에게 필요한 오행 비교 중…', '두 사람의 연애 스타일 맞춰 보는 중…', '인연의 무게 다는 중…']);
     $('matchBtn').disabled = false;
     $('matchOut').innerHTML = `<div class="card lead" style="text-align:center"><div class="score">${x.score}점</div><b>${x.verdict}</b></div>
+      <div id="mTarot" class="tbox"></div>
       ${x.lines.map(l => `<p>${l}</p>`).join('')}<h3>그 사람의 연애 스타일</h3>${x.partnerStyle}${whyBox(x.why)}
       <button type="button" class="primary" id="mShare">📤 궁합 카드 저장·공유</button>`;
     $('mShare').onclick = () => drawCard({ title: `${me.pillars.day} × ${p.pillars.day} 우리 궁합`, big: `${x.score}점`, sub: x.verdict, file: `궁합-${x.score}.png`,
       body: [[cut(strip(x.lines[0]), 90), '#ece5d6', 42, 22], [x.lines[1] ? cut(strip(x.lines[1]), 60) : '', '#a39a89', 38, 26]], foot: '너랑 나 궁합은? saju-eqf.pages.dev' });
+    showTarot($('mTarot'), Reading.card('love', x), { kind: 'love', score: x.score, verdict: x.verdict }, `궁합타로-${x.score}.jpg`);
   };
 
   // ── 업무 궁합 ──
@@ -645,6 +691,7 @@
       `${role} 관계에 대입하는 중…`, '일하는 리듬(일지 합·충) 맞춰 보는 중…', '서로에게 필요한 오행 비교 중…'], 'saju', 6000);
     $('workBtn').disabled = false;
     $('workOut').innerHTML = `<div class="card lead" style="text-align:center"><div class="score">${x.score}점</div><b>${x.verdict}</b><br><small>나와 ${name}</small></div>
+      <div id="wTarot" class="tbox"></div>
       <p>${x.main}</p>${x.lines.map(l => `<p>${l}</p>`).join('')}
       <h3>${name}는 이렇게 일해요</h3><p>${x.style}</p>
       <div class="card"><b>👉 ${name} 이렇게 대하세요</b><br>${x.how}</div>
@@ -652,6 +699,7 @@
       <button type="button" class="primary" id="wShare">📤 업무 궁합 카드 저장·공유</button>`;
     $('wShare').onclick = () => drawCard({ title: `나와 ${name}의 업무 궁합`, big: `${x.score}점`, sub: x.verdict, file: `업무궁합-${x.score}.png`,
       body: [[cut(strip(x.how), 70), '#ece5d6', 42, 22], [cut(x.style, 60), '#a39a89', 38, 26]], foot: '우리 팀 궁합은? saju-eqf.pages.dev' });
+    showTarot($('wTarot'), Reading.card('work', x), { kind: 'work', score: x.score, verdict: x.verdict }, `업무타로-${x.score}.jpg`);
   };
 
   // ── 타로 ──

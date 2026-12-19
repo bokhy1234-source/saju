@@ -519,8 +519,36 @@
     main = H.wrap(main, score >= 60 ? '상승' : '조심', d1 + d2 + role + c2.input.year + c2.input.month + c2.input.day, 'w');
     const w = pairWhy(c1, c2, a1, a2);
     w.splice(1, 0, `상대 일간 ${d2[0]}은 나(${d1[0]})에게 ${tg} = ${GROUP[gi]} → ${['같은 편이자 경쟁자', '내가 표현하고 가르치는 대상', '내가 부리고 거두는 대상', '나를 다스리는 사람', '나를 돕고 키우는 사람'][gi]}, 관계는 ${ROLES[ri]}`);
-    return { score, verdict, main, lines, tenGod: tg, style: WSTYLE[d2[0]][0], how: WSTYLE[d2[0]][1], myStyle: WSTYLE[d1[0]][0], why: w };
+    return { score, verdict, main, lines, tenGod: tg, style: WSTYLE[d2[0]][0], how: WSTYLE[d2[0]][1], myStyle: WSTYLE[d1[0]][0], why: w, group: gi, ri };
   }
 
-  return { tenGod, analyze, read, today, match, work, why, base, say, baseSay, ROLES, tone, yearGZ, monthGZ, josa, scene, stage, slots, LOVE_STYLE };
+  // ── 궁합 타로 카드: 결과에 따라 30장 중 한 장 (img/cards/L01~L15, W01~W15) ──
+  // [이름, 한 줄 뜻] — 연애: 코드(합·충·채움…) × 70점 이상/미만, 90점 이상은 L15
+  const LOVE_CARDS = [
+    ['해와 달', '처음 본 순간부터 서로를 비추는 인연'], ['기다리는 약속', '실은 이미 묶여 있다, 다리만 놓으면 된다'],
+    ['쌍등불', '같이 걸을수록 밤길이 환해지는 사이'], ['느린 배', '서두르지 않으면 끝까지 가는 배'],
+    ['용과 호랑이', '부딪칠수록 불꽃이 커지는 사랑'], ['검과 매화', '등을 돌려도 실은 끊어지지 않았다'],
+    ['여의주', '이 사람이 당신의 빈자리를 채운다'], ['닿지 않는 배', '원하는 건 저 위에, 손을 더 뻗어야 한다'],
+    ['정원사', '당신이 물을 줄수록 그 사람이 피어난다'], ['무거운 지게', '혼자 지고 있는 짐을 말해야 할 때'],
+    ['거울 연못', '말하지 않아도 통하는 닮은꼴'], ['외나무다리', '한 발만 물러서면 둘 다 건넌다'],
+    ['오작교', '다른 하늘의 두 사람이 만나는 다리'], ['안개', '가까이 있는데 서로가 안 보인다, 등불을 들어라'],
+    ['백년가약', '놓치면 평생 후회할 인연']];
+  // 업무: 상대 십신 그룹(비겁·식상·재성·관성·인성) × 관계(상사·동료·후배)
+  const WORK_CARDS = [
+    ['왕좌와 후계자', '공은 위로 올려라, 자리는 그때 온다'], ['쌍노', '박자만 맞추면 배 한 척이 두 배로 빠르다'], ['그림자', '당신을 닮은 후배, 내 사람으로 만들어라'],
+    ['말의 화살', '한마디가 평가를 뒤집는다, 화살을 아껴라'], ['연', '당신이 띄우고 이 사람이 잡아 준다'], ['묘목', '지금 물 주면 당신 편으로 자란다'],
+    ['보물 상자', '이 상사가 실적과 보상을 연다'], ['저울', '공을 나누는 순간 저울이 기운다'], ['수확', '맡기면 결과로 돌려주는 사람'],
+    ['엄한 스승', '숨 막히지만 당신을 키우는 매'], ['망루', '위에서 지켜보는 눈, 기록을 남겨라'], ['뒤바뀐 자리', '후배 앞에서 눈치 보는 관계, 선을 그어라'],
+    ['등불을 건네는 스승', '당신의 직장 귀인'], ['등불 동료', '막힐 때 길을 비춰 주는 사람'], ['두루마리', '후배에게서 배울 것이 있다']];
+  const LOVE_CODES = ['ganhe', 'liuhe', 'clash', 'fillMe', 'fillYou', 'same'];
+  const pad2 = n => String(n).padStart(2, '0');
+  function card(kind, x) {
+    if (kind === 'work') { const i = x.group * 3 + x.ri; return { id: 'W' + pad2(i + 1), no: i + 1, name: WORK_CARDS[i][0], mean: WORK_CARDS[i][1] }; }
+    // 충이 있으면 충이 관계를 정의함 → 우선
+    const code = x.codes.includes('clash') ? 'clash' : LOVE_CODES.find(c => x.codes.includes(c));
+    const ci = code ? LOVE_CODES.indexOf(code) : 6, i = x.score >= 90 ? 14 : ci * 2 + (x.score >= 70 ? 0 : 1);
+    return { id: 'L' + pad2(i + 1), no: i + 1, name: LOVE_CARDS[i][0], mean: LOVE_CARDS[i][1] };
+  }
+
+  return { tenGod, analyze, read, today, match, work, card, why, base, say, baseSay, ROLES, tone, yearGZ, monthGZ, josa, scene, stage, slots, LOVE_STYLE };
 });

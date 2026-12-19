@@ -125,3 +125,19 @@ test('다국어: 5개 언어 모두 같은 칸을 다 채움', () => {
   assert.deepStrictEqual([90, 75, 60, 40].map(W.band), [0, 1, 2, 3]);
   assert.strictEqual(W.pickLang(null, 'ja-JP'), 'ja'); assert.strictEqual(W.pickLang('xx', 'fr'), 'en'); assert.strictEqual(W.pickLang('hi'), 'hi');
 });
+
+test('궁합 타로 카드: 결과마다 30장 중 실제 있는 한 장', () => {
+  const fs = require('fs'), seen = new Set();
+  const mk = (y, m, d) => S.chart({ year: y, month: m, day: d, place: { lon: 126.98, tz: 'Asia/Seoul' }, gender: 'F' });
+  const me = mk(1990, 5, 15);
+  for (let i = 0; i < 400; i++) {
+    const p = mk(1960 + (i % 45), 1 + (i % 12), 1 + (i % 28));
+    const l = R.card('love', R.match(me, p)), w = R.card('work', R.work(me, p, R.ROLES[i % 3]));
+    for (const c of [l, w]) { assert.ok(fs.existsSync(`${__dirname}/img/cards/${c.id}.jpg`), c.id); assert.ok(c.name && c.mean && c.no >= 1 && c.no <= 15); seen.add(c.id); }
+  }
+  assert.ok(seen.size >= 20, `다양성 ${seen.size}`);
+  assert.equal(R.card('love', { score: 92, codes: ['ganhe'] }).id, 'L15');
+  assert.equal(R.card('love', { score: 80, codes: ['ganhe', 'clash'] }).id, 'L05');
+  assert.equal(R.card('love', { score: 50, codes: [] }).id, 'L14');
+  assert.equal(R.card('work', { group: 4, ri: 0 }).name, '등불을 건네는 스승');
+});
