@@ -126,6 +126,7 @@
   .nyimg { display:block; width:100%; margin:18px 0 0; border-radius:16px; border:1px solid var(--line); }
   .months .locked small { filter:blur(5px); user-select:none; }
   .paywall { text-align:center; border-color:var(--gold); } .paywall button { width:100%; margin-top:10px; } .paywall p { margin:6px 0; }
+  .linkbtn { background:none; border:0; padding:0; color:var(--gold2); text-decoration:underline; font:inherit; cursor:pointer; }
   #nyBuy { padding:14px; border-radius:inherit; background:transparent; color:var(--gold2); border:1px solid var(--gold); font-size:16px; font-weight:700; }
   .tbox { text-align:center; margin:14px 0; } .tcard { width:100%; max-width:380px; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.6); } .tmean { color:#e8cf96; }
   .ev { font-size:14px; line-height:1.7; color:var(--sub); border-left:2px solid var(--gold); padding:6px 0 6px 12px; margin:10px 0 14px; } .ev > span { color:var(--gold); font-weight:700; margin-right:6px; } .ev b { color:var(--ink); font-weight:600; }
@@ -290,6 +291,7 @@
 <script src="bigfive.js"></script>
 <script src="tarot.js"></script>
 <script src="face.js"></script>
+<script src="invite.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tag = t => `<span class="tag t-${t}">${t}</span>`;
@@ -310,6 +312,18 @@
     if (!m || +m[1] < 1900 || +m[1] > 2100 || +m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31) return null;
     return { k, date: `${m[1]}-${m[2]}-${m[3]}`, g: m[4], done: false };
   })();
+  // 초대: 이 기기의 무작위 ID, 그리고 누가 보낸 링크(?r=)로 들어왔는지
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (x) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (x) { /* 저장 불가 */ } } };
+  const UID = (() => { let u = store.get('myeong.uid'); if (!Invite.valid(u)) { u = Invite.newId(); store.set('myeong.uid', u); } return u; })();
+  const REF = (() => { const x = new URLSearchParams(location.search).get('r'); return Invite.valid(x) && x !== UID ? x : null; })();
+  if (REF && !store.get('myeong.gift')) store.set('myeong.gift', REF); // 초대받은 사람은 신년운세 전체가 선물로 열림
+  if (!inv && new URLSearchParams(location.search).get('t') === 'newyear') tab = 'newyear';
+  // 초대받은 사람이 처음 결과를 보면 한 번만 서버에 알림(서버가 꺼져 있으면 조용히 넘어감)
+  const sendInvite = () => {
+    if (!REF || store.get('myeong.sent')) return;
+    store.set('myeong.sent', '1');
+    fetch('api/invite', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ r: REF }) }).catch(() => {});
+  };
   if (inv) {
     tab = inv.k;
     $('invBanner').innerHTML = `💌 <b>${inv.k === 'work' ? '같이 일하는 사람이 업무 궁합' : '누군가 당신과의 궁합'} 링크를 보냈어요.</b><br><small>아래에 내 생일을 넣으면 둘의 ${inv.k === 'work' ? '업무 ' : ''}궁합이 바로 나와요. 보낸 사람 생일은 링크에만 있고 저장하지 않아요.</small>`;
@@ -416,6 +430,7 @@
       await ritual($(name), steps(name));
       if (tab !== name) return;
     }
+    if (NEEDS_BIRTH.includes(name)) sendInvite();
     if (name === 'saju') renderSaju();
     if (name === 'today') renderToday();
     if (name === 'love') renderLove();
@@ -620,7 +635,7 @@
   // 내 생일을 담은 궁합 링크 만들기 → 공유창 또는 복사
   async function makeLink(k, note) {
     const i = me.input, pad = n => String(n).padStart(2, '0');
-    const url = `${location.origin}${location.pathname}?k=${k}&with=${i.year}${pad(i.month)}${pad(i.day)}${i.gender}`;
+    const url = `${location.origin}${location.pathname}?k=${k}&with=${i.year}${pad(i.month)}${pad(i.day)}${i.gender}&r=${UID}`;
     const text = k === 'work' ? '우리 업무 궁합 몇 점일까? 생일만 넣으면 바로 나와요' : '너랑 나 궁합 몇 점일까? 생일만 넣으면 바로 나와요';
     $(note).textContent = '링크에는 내 생년월일과 성별이 들어가요. 믿는 사람에게만 보내세요.';
     try { if (navigator.share) return await navigator.share({ title: '궁합 보기', text, url }); } catch (x) { return; }
@@ -635,7 +650,7 @@
   const FREE_MONTHS = 2, PRICE = { ny: 4900, match: 2900, bundle: 9900 }, unlockKey = yr => `myeong.unlock.${yr}`;
   function renderNewYear() {
     const y = r.year;
-    let open = false; try { open = !!localStorage.getItem(unlockKey(y.year)); } catch (x) { /* 저장 불가: 잠금 유지 */ }
+    const gift = !!store.get('myeong.gift'), open = gift || !!store.get(unlockKey(y.year));
     $('newyear').innerHTML = `
       <img class="nyimg" src="img/year/${y.year}.jpg" alt="${y.year}년 ${y.gz}년을 그린 동양화" onerror="this.remove()">
       <h2>${y.year}년 ${y.gz}년, 나의 신년운세 ${tag(y.tone)}</h2>
@@ -648,23 +663,38 @@
       ${y.worst.length ? `<p>🔴 <b>조심할 달</b>: ${y.worst.join(', ')}</p>` : ''}
       <div class="card"><b>${y.doLabel}</b><br>${y.do}</div>
       <h2>${y.year}년 열두 달</h2>
+      ${gift && !store.get(unlockKey(y.year)) ? '<p class="ev"><span>🎁 선물</span>친구 초대로 오셔서 열두 달 풀이가 모두 열려 있어요. 당신도 친구를 초대하면 그 친구에게 똑같이 열려요.</p>' : ''}
       <div class="months">${y.months.map((x, i) => `<div class="${open || i < FREE_MONTHS ? '' : 'locked'}"><b>${x.m}월</b> ${tag(x.tone)}<br><small>${x.text}</small></div>`).join('')}</div>
       ${open ? '' : `<div class="card paywall">
         <b>🔒 ${FREE_MONTHS + 1}월~12월, ${12 - FREE_MONTHS}달 풀이가 잠겨 있어요</b>
         <p>언제 움직이고 언제 쉬어야 하는지, 달마다 근거까지 다 보여 드려요.</p>
-        <button type="button" class="primary" id="nyFree">📤 친구에게 공유하고 무료로 열기</button>
+        <button type="button" class="primary" id="nyFree">📤 친구 ${Invite.NEED}명 초대하고 무료로 열기</button>
         <button type="button" id="nyBuy">💳 ${PRICE.ny.toLocaleString()}원 결제하고 바로 열기</button>
-        <p class="note" id="nyNote">공유 한 번이면 지금은 무료예요. <a href="legal.html#price">가격·환불 안내</a></p></div>`}
+        <p class="note" id="nyNote">친구가 내 링크로 들어와 결과를 보면 <b>둘 다</b> 무료로 열려요. <a href="legal.html#price">가격·환불 안내</a></p></div>`}
       <details class="why"><summary>📜 달마다 근거 보기</summary><ul>${y.months.slice(0, open ? 12 : FREE_MONTHS).map(x => `<li style="font-family:inherit;font-size:13.5px">${x.say}</li>`).join('')}</ul></details>
       ${r.topics.slice(0, 3).map(([t, b, w]) => `<h2>${y.year}년 ${t}</h2><div>${b}</div>${ev(w)}`).join('')}
       <h2>${y.year}년 운 올리는 법</h2><div class="card">${r.boost}</div>
       <button type="button" class="primary" id="nyShare">📤 ${y.year} 신년운세 카드 저장·공유</button>`;
     if (!open) {
-      const unlock = how => { try { localStorage.setItem(unlockKey(y.year), how); } catch (x) { /* 무시 */ } renderNewYear(); };
+      const unlock = how => { store.set(unlockKey(y.year), how); renderNewYear(); };
+      // 서버 집계가 켜져 있으면 '친구가 실제로 들어와야' 열림, 꺼져 있으면(설정 전·오류) 공유만으로 열림
+      let counting = null;
+      const check = async () => {
+        try {
+          const res = await fetch(`api/invite?r=${UID}`, { cache: 'no-store' });
+          if (!res.ok) return (counting = false);
+          const d = await res.json(); counting = true;
+          if (d.count >= Invite.NEED) return unlock('invite');
+          if ($('nyNote')) $('nyNote').innerHTML = `내 링크로 들어온 친구 <b>${d.count}/${Invite.NEED}명</b>. 친구가 결과를 보면 바로 열려요. <button type="button" class="linkbtn" id="nyCheck">다시 확인</button>`;
+          if ($('nyCheck')) $('nyCheck').onclick = check;
+        } catch (x) { counting = false; }
+      };
+      check();
       $('nyFree').onclick = async () => {
-        const url = `${location.origin}${location.pathname}`, text = `${y.year} 신년운세 나왔어. 생일만 넣으면 열두 달이 다 나와`;
-        try { if (navigator.share) { await navigator.share({ title: `${y.year} 신년운세`, text, url }); return unlock('share'); } } catch (x) { return; } // 공유창을 닫으면 그대로
-        try { await navigator.clipboard.writeText(`${text}\n${url}`); $('nyNote').textContent = '링크를 복사했어요. 카톡에 붙여 넣어 보내세요.'; unlock('copy'); } catch (x) { $('nyNote').textContent = url; }
+        const url = `${location.origin}${location.pathname}?t=newyear&r=${UID}`, text = `${y.year} 신년운세 나왔어. 생일만 넣으면 열두 달이 다 나와. 이 링크로 들어가면 너도 전부 무료야`;
+        const sent = async () => { if (counting === null) await check(); if (counting === false) unlock('share'); else check(); };
+        try { if (navigator.share) { await navigator.share({ title: `${y.year} 신년운세`, text, url }); return sent(); } } catch (x) { return; } // 공유창을 닫으면 그대로
+        try { await navigator.clipboard.writeText(`${text}\n${url}`); $('nyNote').textContent = '링크를 복사했어요. 카톡에 붙여 넣어 보내세요.'; sent(); } catch (x) { $('nyNote').textContent = url; }
       };
       $('nyBuy').onclick = () => { $('nyNote').innerHTML = '결제는 1월 중순에 열려요. 지금은 공유 한 번으로 무료로 열 수 있어요. <a href="legal.html#price">가격·환불 안내</a>'; };
     }
