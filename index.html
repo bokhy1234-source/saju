@@ -119,7 +119,8 @@
   .bfopts { display:grid; gap:8px; } .bfopts button { padding:15px; font-size:16px; border-radius:12px; color:var(--ink); background:rgba(201,164,92,calc(.04 + var(--k)*.05)); border:1px solid rgba(201,164,92,calc(.12 + var(--k)*.08)); }
   .bfopts button[aria-checked="true"] { background:linear-gradient(180deg,#f1dca6,#c9a45c); color:#1a140a; border-color:transparent; }
   .frow { display:flex; gap:8px; align-items:center; margin:8px 0; } .frow select { flex:0 0 auto; width:auto; } .frow input { flex:1; margin:0; }
-  .bfback { margin-top:14px; } .bftype { font-family:var(--serif); font-size:44px; letter-spacing:.12em; color:var(--gold2); margin:4px 0; }
+.toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:20; max-width:min(92vw,460px); padding:12px 18px; border-radius:12px; background:#2a2216; border:1px solid var(--gold); color:var(--ink); font-size:14.5px; box-shadow:0 10px 30px rgba(0,0,0,.5); animation:rise .3s ease-out; }
+    .bfback { margin-top:14px; } .bftype { font-family:var(--serif); font-size:44px; letter-spacing:.12em; color:var(--gold2); margin:4px 0; }
   .bfprog { position:sticky; top:58px; z-index:4; display:flex; align-items:center; gap:10px; background:rgba(13,12,11,.9); padding:8px 0; } .bfprog span { flex:1; height:3px; background:rgba(236,229,214,.1); border-radius:2px; } .bfprog i { display:block; height:100%; width:0; background:var(--gold); transition:width .3s; border-radius:2px; }
   /* 궁합·기타 */
   .stars { color:var(--gold); font-size:26px; letter-spacing:2px; }
@@ -609,14 +610,21 @@
     let y = 650;
     for (const [txt, color, size, max] of o.body) { if (!txt || y > 1180) continue; g.fillStyle = color; g.font = `500 ${size}px ${F}`; y = wrap(txt, y, max, Math.round(size * 1.42)) + 18; }
     g.fillStyle = '#c9a45c'; g.font = `700 38px ${F}`; g.fillText(o.foot || '명(命) 사주 · saju-eqf.pages.dev', 540, 1250);
-    shareCanvas(cv, o.file, o.title);
+    shareCanvas(cv, o.file);
   }
-  function shareCanvas(cv, name, title) {
+  const toast = t => {
+    const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t;
+    document.body.append(d); setTimeout(() => d.remove(), 4500);
+  };
+  function shareCanvas(cv, name) {
     track('share_' + tab);
     cv.toBlob(async b => {
       const file = new File([b], name, { type: b.type });
-      try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title }); } catch (x) { return; }
+      // 폰에서만 공유창: 인스타는 폰 앱에만 있음(PC 공유창엔 없음). 글을 같이 넣으면 인스타가 목록에서 빠지는 일이 있어 사진만 보냄
+      const phone = matchMedia('(pointer:coarse)').matches;
+      try { if (phone && navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file] }); } catch (x) { return; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; document.body.append(a); a.click(); a.remove();
+      toast(phone ? '사진으로 저장했어요. 인스타 앱에서 스토리로 올려 주세요.' : '사진으로 저장했어요. 인스타는 폰에서 이 버튼을 누르면 바로 올릴 수 있어요.');
     }, name.endsWith('.jpg') ? 'image/jpeg' : 'image/png', .9);
   }
   // 궁합 타로 카드(1080×1920, 인스타 스토리): 그림 + 번호·이름 덧칠 + 점수
@@ -657,7 +665,7 @@
     box.innerHTML = `<img class="tcard" src="${cv.toDataURL('image/jpeg', .85)}" alt="${esc(c.name)} 카드: ${esc(c.mean)}">
       <p class="tmean"><b>${ROMAN(c.no)}. ${esc(c.name)}</b> — ${esc(c.mean)}</p>
       <button type="button" class="primary">📸 타로 카드 저장·인스타 공유</button>`;
-    box.querySelector('button').onclick = () => shareCanvas(cv, file, c.name);
+    box.querySelector('button').onclick = () => shareCanvas(cv, file);
   }
   function shareCard(t, now) {
     drawCard({ title: `${now.getMonth() + 1}월 ${now.getDate()}일 오늘의 운세`, big: t.total, bigColor: t.total >= 55 ? '#5fb39a' : '#e0645a', sub: `${t.grade} · ${t.gradeText}`, file: `오늘의운세-${t.date}.png`,
