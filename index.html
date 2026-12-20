@@ -303,6 +303,7 @@
 <script src="tarot.js"></script>
 <script src="face.js"></script>
 <script src="invite.js"></script>
+<script src="stat.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tag = t => `<span class="tag t-${t}">${t}</span>`;
@@ -342,7 +343,20 @@
   }
 
   // ── 탭 ──
+  // 측정: 이 방문에서 한 행동을 모아 두었다가 화면을 떠날 때(앱 전환·닫기) 한 번에 보냄
+  const EV = new Set(), SRC = Stat.source(location.search, document.referrer, location.hostname);
+  let evSent = 0;
+  const track = e => EV.add(e);
+  const flush = () => {
+    const ev = [...EV].slice(evSent);
+    if (evSent && !ev.length) return;
+    navigator.sendBeacon && navigator.sendBeacon('api/stat', new Blob([JSON.stringify({ src: SRC, ev: ev.slice(0, 40), first: !evSent })], { type: 'application/json' }));
+    evSent = EV.size;
+  };
+  addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
+  addEventListener('pagehide', flush);
   function show(name) {
+    track('tab_' + name);
     tab = name;
     document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
     document.querySelectorAll('.tab').forEach(s => (s.hidden = true));
@@ -400,6 +414,7 @@
   const wait = ms => new Promise(ok => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? ms / 4 : ms));
   // 뜸 들이기: 실제 계산 단계를 하나씩, 기다리는 동안 용어 카드를 넘김(약 7초)
   async function ritual(box, steps, kind = 'saju', ms = 7000) {
+    track('result_' + tab);
     const terms = Hook.TERMS[kind], start = Math.floor(Math.random() * terms.length);
     box.innerHTML = `<div class="ritual" role="status" aria-live="polite"><div class="enso"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46"/></svg><b>${kind === 'face' ? '相' : kind === 'tarot' ? '秘' : kind === 'mind' ? '心' : '命'}</b></div><div class="pbar"><i></i></div><ol></ol>
       <div class="term"><small>알고 계셨나요?</small><b></b><p></p></div></div>`;
@@ -593,6 +608,7 @@
     shareCanvas(cv, o.file, o.title);
   }
   function shareCanvas(cv, name, title) {
+    track('share_' + tab);
     cv.toBlob(async b => {
       const file = new File([b], name, { type: b.type });
       try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title }); } catch (x) { return; }
@@ -645,6 +661,7 @@
   }
   // 내 생일을 담은 궁합 링크 만들기 → 공유창 또는 복사
   async function makeLink(k, note) {
+    track('link_' + k);
     const i = me.input, pad = n => String(n).padStart(2, '0');
     const url = `${location.origin}${location.pathname}?k=${k}&with=${i.year}${pad(i.month)}${pad(i.day)}${i.gender}&r=${UID}`;
     const text = k === 'work' ? '우리 업무 궁합 몇 점일까? 생일만 넣으면 바로 나와요' : '너랑 나 궁합 몇 점일까? 생일만 넣으면 바로 나와요';
@@ -702,12 +719,13 @@
       };
       check();
       $('nyFree').onclick = async () => {
+        track('pay_free');
         const url = `${location.origin}${location.pathname}?t=newyear&r=${UID}`, text = `${y.year} 신년운세 나왔어. 생일만 넣으면 열두 달이 다 나와. 이 링크로 들어가면 너도 전부 무료야`;
         const sent = async () => { if (counting === null) await check(); if (counting === false) unlock('share'); else check(); };
         try { if (navigator.share) { await navigator.share({ title: `${y.year} 신년운세`, text, url }); return sent(); } } catch (x) { return; } // 공유창을 닫으면 그대로
         try { await navigator.clipboard.writeText(`${text}\n${url}`); $('nyNote').textContent = '링크를 복사했어요. 카톡에 붙여 넣어 보내세요.'; sent(); } catch (x) { $('nyNote').textContent = url; }
       };
-      $('nyBuy').onclick = () => { $('nyNote').innerHTML = '결제는 1월 중순에 열려요. 지금은 공유 한 번으로 무료로 열 수 있어요. <a href="legal.html#price">가격·환불 안내</a>'; };
+      $('nyBuy').onclick = () => { track('pay_buy'); $('nyNote').innerHTML = '결제는 1월 중순에 열려요. 지금은 공유 한 번으로 무료로 열 수 있어요. <a href="legal.html#price">가격·환불 안내</a>'; };
     }
     $('nyShare').onclick = () => { const im = new Image(); im.onload = () => go(im); im.onerror = () => go(null); im.src = `img/year/${y.year}.jpg`; };
     const go = bg => drawCard({ bg, title: `${y.year}년 ${y.gz}년 나의 운세`, big: y.tone, bigSize: 180, bigColor: y.tone === '상승' ? '#5fb39a' : '#e0645a', sub: y.keys.map(k => '#' + k).join(' '), file: `${y.year}-신년운세.png`,

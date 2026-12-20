@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>명(命) 통계</title>
+<style>
+  body { margin:0; padding:20px; background:#0d0c0b; color:#ece5d6; font:15px/1.5 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  h1 { font-size:20px; color:#e8cf96; } h2 { font-size:16px; color:#c9a45c; margin:26px 0 6px; }
+  input, button { font:inherit; padding:8px 12px; border-radius:8px; border:1px solid #c9a45c; background:#1a1714; color:inherit; }
+  .wrap { overflow-x:auto; } table { border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { padding:5px 10px; border-bottom:1px solid rgba(201,164,92,.2); text-align:right; white-space:nowrap; } th:first-child, td:first-child { text-align:left; position:sticky; left:0; background:#0d0c0b; }
+  .sum { color:#e8cf96; font-weight:700; } small { color:#a39a89; } .err { color:#e0645a; }
+</style>
+</head>
+<body>
+<h1>명(命) 통계</h1>
+<p><input id="key" type="password" placeholder="STAT_KEY" aria-label="통계 암호"> <select id="days" aria-label="기간"><option>7</option><option selected>14</option><option>30</option><option>60</option></select> <button id="go">보기</button></p>
+<p class="err" id="err" role="alert"></p>
+<div id="out"></div>
+<script>
+  const $ = id => document.getElementById(id);
+  const NAMES = { visit: '방문', pay_buy: '💳 결제 버튼', pay_free: '📤 초대로 열기', link_love: '연애 링크 보냄', link_work: '업무 링크 보냄' };
+  const GROUPS = [['한눈에', k => ['visit', 'pay_buy', 'pay_free'].includes(k)], ['어디서 왔나', k => k.startsWith('src_')], ['어느 탭을 열었나', k => k.startsWith('tab_')],
+    ['결과까지 본 수', k => k.startsWith('result_')], ['카드 저장·공유', k => k.startsWith('share_') || k.startsWith('link_')]];
+  $('key').value = localStorage.getItem('myeong.statkey') || '';
+  $('go').onclick = async () => {
+    $('err').textContent = ''; localStorage.setItem('myeong.statkey', $('key').value);
+    const r = await fetch('api/stat?days=' + $('days').value, { headers: { 'x-stat-key': $('key').value } }).catch(() => null);
+    if (!r || !r.ok) return ($('err').textContent = r && r.status === 401 ? '암호가 틀렸어요.' : '통계가 꺼져 있어요. Cloudflare에 INVITES(KV)와 STAT_KEY를 넣었는지 확인하세요.');
+    const days = (await r.json()).days.reverse(), keys = [...new Set(days.flatMap(d => Object.keys(d.c)))];
+    const total = k => days.reduce((s, d) => s + (d.c[k] || 0), 0), v = total('visit');
+    const row = k => `<tr><td>${NAMES[k] || k.replace(/^(src|tab|result|share|link)_/, '')}</td><td class="sum">${total(k)}</td><td><small>${v ? (total(k) / v * 100).toFixed(1) + '%' : ''}</small></td>${days.map(d => `<td>${d.c[k] || ''}</td>`).join('')}</tr>`;
+    $('out').innerHTML = GROUPS.map(([t, f]) => { const ks = keys.filter(f).sort((a, b) => total(b) - total(a)); return ks.length ? `<h2>${t}</h2><div class="wrap"><table><tr><th></th><th>합계</th><th>방문 대비</th>${days.map(d => `<th>${d.date.slice(5)}</th>`).join('')}</tr>${ks.map(row).join('')}</table></div>` : ''; }).join('')
+      + '<p><small>방문 = 사이트를 연 횟수(같은 사람이 두 번 열면 2). 결제 버튼 = 결제가 아직 없어도 누른 사람 수(살 의향).</small></p>';
+  };
+  if ($('key').value) $('go').click();
+</script>
+</body>
+</html>
