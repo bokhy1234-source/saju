@@ -130,7 +130,7 @@
   }
   async function shareLink() {
     const i = last.c1.input, p = n => String(n).padStart(2, '0');
-    const url = `${location.origin}${location.pathname}?lang=${lang}&mode=${mode}&with=${i.year}${p(i.month)}${p(i.day)}`;
+    const url = `${location.origin}${location.pathname}?lang=${lang}&mode=love&with=${i.year}${p(i.month)}${p(i.day)}`;
     $('linkNote').textContent = U.linkNote;
     try { if (navigator.share) return await navigator.share({ title: U.title, text: U.share, url }); } catch (e) { return; }
     try { await navigator.clipboard.writeText(`${U.share} ${url}`); $('linkNote').textContent = U.copied; } catch (e) { $('linkNote').textContent = url; }

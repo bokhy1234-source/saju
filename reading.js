@@ -375,7 +375,7 @@
     const tw = {
       재물운: `돈을 뜻하는 재성이 ${a.groupCount[2]}개, 몸집은 ${a.strong ? '신강' : '신약'}(${a.supportPct}%)이에요. 재성이 있어도 몸이 약하면 돈을 담기 어렵고, 몸이 강하면 큰돈도 감당합니다.${moneyM ? ` ${moneyM.m}월은 돈의 기운(${moneyM.tg})이 당신을 돕는 달이라 골랐어요.` : ''}`,
       '일과 적성': `여덟 글자 중 가장 많은 기운이 <b>${GROUP[top]}</b>(${a.groupCount[top]}개)예요. 이 기운이 일하는 방식을 정합니다. 직장의 틀을 뜻하는 ${cnt(3)}, 재능을 뜻하는 ${cnt(1)}.`,
-      '연애와 결혼': `배우자 자리인 ${hj(Pl.day[1], '은는')} 당신에게 '${spouseGod}'이에요. ${female ? '여성에게 남편을 뜻하는 관성' : '남성에게 아내를 뜻하는 재성'}은 ${spouseN}개입니다.${loveYear ? ` ${loveYear}년(${yearGZ(loveYear)})에 그 기운(${EL_KO[spouseEl]})이 들어와요.` : ''}`,
+      '연애와 결혼': `배우자 자리인 ${hj(Pl.day[1], '은는')} 당신에게 '${spouseGod}'${josa(spouseGod, '이X').endsWith('이') ? '이에요' : '예요'}. ${female ? '여성에게 남편을 뜻하는 관성' : '남성에게 아내를 뜻하는 재성'}은 ${spouseN}개입니다.${loveYear ? ` ${loveYear}년(${yearGZ(loveYear)})에 그 기운(${EL_KO[spouseEl]})이 들어와요.` : ''}`,
       건강: `오행 개수가 ${elCnt}예요. 가장 적은 기운이 맡은 몸이 먼저 지칩니다.`,
     };
     topics.forEach(tp => tp.push(tw[tp[0]]));
@@ -518,7 +518,7 @@
     const verdict = score >= 80 ? '같이 하면 같이 올라가는 조합' : score >= 65 ? '손발이 맞는 조합' : score >= 50 ? '선만 지키면 괜찮은 조합' : '거리를 두어야 편한 조합';
     main = H.wrap(main, score >= 60 ? '상승' : '조심', d1 + d2 + role + c2.input.year + c2.input.month + c2.input.day, 'w');
     const w = pairWhy(c1, c2, a1, a2);
-    w.splice(1, 0, `상대 일간 ${d2[0]}은 나(${d1[0]})에게 ${tg} = ${GROUP[gi]} → ${['같은 편이자 경쟁자', '내가 표현하고 가르치는 대상', '내가 부리고 거두는 대상', '나를 다스리는 사람', '나를 돕고 키우는 사람'][gi]}, 관계는 ${ROLES[ri]}`);
+    w.splice(1, 0, `상대 일간(${d2[0]})은 나(${d1[0]})에게 ${tg} = ${GROUP[gi]} → ${['같은 편이자 경쟁자', '내가 표현하고 가르치는 대상', '내가 부리고 거두는 대상', '나를 다스리는 사람', '나를 돕고 키우는 사람'][gi]}, 관계는 ${ROLES[ri]}`);
     return { score, verdict, main, lines, tenGod: tg, style: WSTYLE[d2[0]][0], how: WSTYLE[d2[0]][1], myStyle: WSTYLE[d1[0]][0], why: w, group: gi, ri };
   }
 
