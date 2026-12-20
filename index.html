@@ -124,6 +124,9 @@
   .stars { color:var(--gold); font-size:26px; letter-spacing:2px; }
   .langbar { margin:10px 0 0; font-size:13px; color:var(--sub); position:relative; } .langbar a { color:var(--gold2); text-decoration:none; }
   .nyimg { display:block; width:100%; margin:18px 0 0; border-radius:16px; border:1px solid var(--line); }
+  .months .locked small { filter:blur(5px); user-select:none; }
+  .paywall { text-align:center; border-color:var(--gold); } .paywall button { width:100%; margin-top:10px; } .paywall p { margin:6px 0; }
+  #nyBuy { padding:14px; border-radius:inherit; background:transparent; color:var(--gold2); border:1px solid var(--gold); font-size:16px; font-weight:700; }
   .tbox { text-align:center; margin:14px 0; } .tcard { width:100%; max-width:380px; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.6); } .tmean { color:#e8cf96; }
   .ev { font-size:14px; line-height:1.7; color:var(--sub); border-left:2px solid var(--gold); padding:6px 0 6px 12px; margin:10px 0 14px; } .ev > span { color:var(--gold); font-weight:700; margin-right:6px; } .ev b { color:var(--ink); font-weight:600; }
   details.why { margin:8px 0 0; font-size:13.5px; } details.why summary { color:var(--gold); } details.why ul { margin:8px 0 0; padding-left:18px; color:var(--sub); } details.why li { margin:3px 0; font-family:ui-monospace,monospace; font-size:12.5px; }
@@ -274,7 +277,7 @@
     <div id="tOut"></div>
   </section>
 
-  <footer><span class="stamp">命</span><br>재미로 보는 운세이며, 중요한 결정은 스스로 판단하세요. 입력한 정보와 사진은 이 기기 밖으로 보내지 않아요.<br>도시 데이터: GeoNames (CC BY 4.0) · 얼굴 분석: MediaPipe (Apache-2.0) · 타로 그림: Rider-Waite-Smith (1909, 퍼블릭 도메인)</footer>
+  <footer><span class="stamp">命</span><br>재미로 보는 운세이며, 중요한 결정은 스스로 판단하세요. 입력한 정보와 사진은 이 기기 밖으로 보내지 않아요.<br><a href="legal.html">이용약관 · 환불정책 · 사업자 정보</a><br>도시 데이터: GeoNames (CC BY 4.0) · 얼굴 분석: MediaPipe (Apache-2.0) · 타로 그림: Rider-Waite-Smith (1909, 퍼블릭 도메인)</footer>
 </main>
 
 <script src="vendor/lunar.js"></script>
@@ -627,8 +630,12 @@
   $('wLink').onclick = () => makeLink('work', 'wLinkNote');
 
   // ── 신년운세 ──
+  // 잠금: 앞 두 달은 무료, 나머지는 공유(무료) 또는 결제로 열림. 기록은 이 기기에만.
+  // shortcut: 브라우저에서 푸는 잠금이라 우회 가능, 매출이 생기면 유료 문장을 서버에서 내려주기
+  const FREE_MONTHS = 2, PRICE = { ny: 4900, match: 2900, bundle: 9900 }, unlockKey = yr => `myeong.unlock.${yr}`;
   function renderNewYear() {
     const y = r.year;
+    let open = false; try { open = !!localStorage.getItem(unlockKey(y.year)); } catch (x) { /* 저장 불가: 잠금 유지 */ }
     $('newyear').innerHTML = `
       <img class="nyimg" src="img/year/${y.year}.jpg" alt="${y.year}년 ${y.gz}년을 그린 동양화" onerror="this.remove()">
       <h2>${y.year}년 ${y.gz}년, 나의 신년운세 ${tag(y.tone)}</h2>
@@ -641,11 +648,26 @@
       ${y.worst.length ? `<p>🔴 <b>조심할 달</b>: ${y.worst.join(', ')}</p>` : ''}
       <div class="card"><b>${y.doLabel}</b><br>${y.do}</div>
       <h2>${y.year}년 열두 달</h2>
-      <div class="months">${y.months.map(x => `<div><b>${x.m}월</b> ${tag(x.tone)}<br><small>${x.text}</small></div>`).join('')}</div>
-      <details class="why"><summary>📜 달마다 근거 보기</summary><ul>${y.months.map(x => `<li style="font-family:inherit;font-size:13.5px">${x.say}</li>`).join('')}</ul></details>
+      <div class="months">${y.months.map((x, i) => `<div class="${open || i < FREE_MONTHS ? '' : 'locked'}"><b>${x.m}월</b> ${tag(x.tone)}<br><small>${x.text}</small></div>`).join('')}</div>
+      ${open ? '' : `<div class="card paywall">
+        <b>🔒 ${FREE_MONTHS + 1}월~12월, ${12 - FREE_MONTHS}달 풀이가 잠겨 있어요</b>
+        <p>언제 움직이고 언제 쉬어야 하는지, 달마다 근거까지 다 보여 드려요.</p>
+        <button type="button" class="primary" id="nyFree">📤 친구에게 공유하고 무료로 열기</button>
+        <button type="button" id="nyBuy">💳 ${PRICE.ny.toLocaleString()}원 결제하고 바로 열기</button>
+        <p class="note" id="nyNote">공유 한 번이면 지금은 무료예요. <a href="legal.html#price">가격·환불 안내</a></p></div>`}
+      <details class="why"><summary>📜 달마다 근거 보기</summary><ul>${y.months.slice(0, open ? 12 : FREE_MONTHS).map(x => `<li style="font-family:inherit;font-size:13.5px">${x.say}</li>`).join('')}</ul></details>
       ${r.topics.slice(0, 3).map(([t, b, w]) => `<h2>${y.year}년 ${t}</h2><div>${b}</div>${ev(w)}`).join('')}
       <h2>${y.year}년 운 올리는 법</h2><div class="card">${r.boost}</div>
       <button type="button" class="primary" id="nyShare">📤 ${y.year} 신년운세 카드 저장·공유</button>`;
+    if (!open) {
+      const unlock = how => { try { localStorage.setItem(unlockKey(y.year), how); } catch (x) { /* 무시 */ } renderNewYear(); };
+      $('nyFree').onclick = async () => {
+        const url = `${location.origin}${location.pathname}`, text = `${y.year} 신년운세 나왔어. 생일만 넣으면 열두 달이 다 나와`;
+        try { if (navigator.share) { await navigator.share({ title: `${y.year} 신년운세`, text, url }); return unlock('share'); } } catch (x) { return; } // 공유창을 닫으면 그대로
+        try { await navigator.clipboard.writeText(`${text}\n${url}`); $('nyNote').textContent = '링크를 복사했어요. 카톡에 붙여 넣어 보내세요.'; unlock('copy'); } catch (x) { $('nyNote').textContent = url; }
+      };
+      $('nyBuy').onclick = () => { $('nyNote').innerHTML = '결제는 1월 중순에 열려요. 지금은 공유 한 번으로 무료로 열 수 있어요. <a href="legal.html#price">가격·환불 안내</a>'; };
+    }
     $('nyShare').onclick = () => { const im = new Image(); im.onload = () => go(im); im.onerror = () => go(null); im.src = `img/year/${y.year}.jpg`; };
     const go = bg => drawCard({ bg, title: `${y.year}년 ${y.gz}년 나의 운세`, big: y.tone, bigSize: 180, bigColor: y.tone === '상승' ? '#5fb39a' : '#e0645a', sub: y.keys.map(k => '#' + k).join(' '), file: `${y.year}-신년운세.png`,
       body: [[y.best.length ? `잡아야 할 달 ${y.best.map(b => b.split('(')[0]).join(', ')}` : '', '#5fb39a', 42, 24], [y.worst.length ? `조심할 달 ${y.worst.map(b => b.split('(')[0]).join(', ')}` : '', '#e0645a', 42, 24], [cut(strip(y.do), 80), '#ece5d6', 40, 22]] });
