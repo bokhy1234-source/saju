@@ -289,7 +289,7 @@
     <div id="tOut"></div>
   </section>
 
-  <footer><span class="stamp">命</span><br>재미로 보는 운세이며, 중요한 결정은 스스로 판단하세요. 입력한 정보와 사진은 이 기기 밖으로 보내지 않아요.<br><a href="legal.html">이용약관 · 환불정책 · 사업자 정보</a><br>도시 데이터: GeoNames (CC BY 4.0) · 얼굴 분석: MediaPipe (Apache-2.0) · 타로 그림: Rider-Waite-Smith (1909, 퍼블릭 도메인)</footer>
+  <footer><span class="stamp">命</span><br>재미로 보는 운세이며, 중요한 결정은 스스로 판단하세요. 입력한 정보와 사진은 이 기기 밖으로 보내지 않아요.<br><a href="legal.html">이용약관 · 환불정책 · 사업자 정보</a> · <a href="stats.html" rel="nofollow">관리자</a><br>도시 데이터: GeoNames (CC BY 4.0) · 얼굴 분석: MediaPipe (Apache-2.0) · 타로 그림: Rider-Waite-Smith (1909, 퍼블릭 도메인)</footer>
 </main>
 
 <script src="vendor/lunar.js"></script>
@@ -344,7 +344,7 @@
 
   // ── 탭 ──
   // 측정: 이 방문에서 한 행동을 모아 두었다가 화면을 떠날 때(앱 전환·닫기) 한 번에 보냄
-  const EV = new Set(), SRC = Stat.source(location.search, document.referrer, location.hostname);
+  const EV = new Set(), SRC = Stat.source(location.search, document.referrer, location.hostname, navigator.userAgent);
   let evSent = 0;
   const track = e => EV.add(e);
   const flush = () => {

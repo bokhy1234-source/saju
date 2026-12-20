@@ -26,10 +26,12 @@
     return out;
   }
   // 브라우저: 어디서 왔나. ?utm_source=ig 가 있으면 그것, 없으면 이전 페이지 주소로 짐작
-  function source(search, referrer, self) {
+  function source(search, referrer, self, ua = '') {
     const u = (new URLSearchParams(search).get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 24);
     if (u) return u;
     if (new URLSearchParams(search).get('r') || new URLSearchParams(search).get('with')) return 'friend';
+    // 인스타·카톡 등 앱 안 브라우저는 출처를 안 넘기는 일이 많아 앱 이름표(UA)로 먼저 봄 → 꼬리표 없이 주소 하나로 충분
+    for (const [k, re] of [['ig', /Instagram/], ['kakao', /KAKAOTALK/i], ['naver', /NAVER\(inapp/], ['fb', /FBAN|FBAV/], ['tt', /musical_ly|BytedanceWebview|TikTok/i]]) if (re.test(ua)) return k;
     let h = '';
     try { h = new URL(referrer).hostname; } catch (x) { return 'direct'; }
     for (const [k, re] of [['ig', /instagram/], ['kakao', /kakao/], ['naver', /naver/], ['google', /google/], ['yt', /youtube|youtu\.be/], ['tt', /tiktok/], ['fb', /facebook/], ['x', /(^|\.)(t\.co|x\.com|twitter\.com)$/]]) if (re.test(h)) return k;

@@ -27,4 +27,7 @@ test('측정: 유입 경로', () => {
   assert.equal(S('', `https://${me}/legal.html`, me), 'direct');
   assert.equal(S('', 'https://t.co/x', me), 'x');
   assert.equal(S('', 'https://example.com/', me), 'other');
+  assert.equal(S('', '', me, 'Mozilla/5.0 (iPhone) Instagram 300.0'), 'ig');
+  assert.equal(S('', '', me, 'Mozilla/5.0 KAKAOTALK 10.4'), 'kakao');
+  assert.equal(S('?r=abcdefghijkl', '', me, 'KAKAOTALK'), 'friend');
 });
