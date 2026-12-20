@@ -140,6 +140,8 @@ test('궁합 타로 카드: 결과마다 30장 중 실제 있는 한 장', () =>
   assert.equal(R.card('love', { score: 80, codes: ['ganhe', 'clash'] }).id, 'L05');
   assert.equal(R.card('love', { score: 50, codes: [] }).id, 'L14');
   assert.equal(R.card('work', { group: 4, ri: 0 }).name, '등불을 건네는 스승');
+  assert.deepEqual([95, 80, 79, 68, 67, 56, 55, 35].map(score => R.card('family', { score }).id), ['F01', 'F01', 'F02', 'F02', 'F03', 'F03', 'F04', 'F04']);
+  for (let i = 1; i <= 4; i++) assert.ok(fs.existsSync(`${__dirname}/img/cards/F0${i}.jpg`));
 });
 
 test('설날 가족 궁합: 점수·쌍·조언, 조사 괄호 없음', () => {

@@ -619,11 +619,11 @@
         g.font = `700 46px ${S}`; g.fillText(ROMAN(c.no), 540, Y + H * .041);
         g.font = `800 56px ${F}`; g.fillText(c.name, 540, Y + H * .941);
         g.strokeStyle = '#c9a45c'; g.lineWidth = 3; g.strokeRect(X - 22, Y - 22, W + 44, H + 44); g.lineWidth = 1.5; g.strokeRect(X - 34, Y - 34, W + 68, H + 68);
-        g.fillStyle = '#c9a45c'; g.font = `600 34px ${F}`; g.fillText(o.kind === 'work' ? '✦ 업무 궁합 타로 ✦' : '✦ 연애 궁합 타로 ✦', 540, 50);
+        g.fillStyle = '#c9a45c'; g.font = `600 34px ${F}`; g.fillText({ work: '✦ 업무 궁합 타로 ✦', family: '✦ 설날 가족 궁합 타로 ✦' }[o.kind] || '✦ 연애 궁합 타로 ✦', 540, 50);
         g.fillStyle = '#e8cf96'; g.font = `800 96px ${F}`; g.fillText(`${o.score}점 · ${o.verdict.length > 9 ? '' : o.verdict}`.replace(/ · $/, ''), 540, 1660);
         g.fillStyle = '#ece5d6'; g.font = `600 42px ${F}`; g.fillText(o.verdict.length > 9 ? o.verdict : c.mean, 540, 1755);
         if (o.verdict.length > 9) { g.fillStyle = '#a39a89'; g.font = `500 36px ${F}`; g.fillText(c.mean, 540, 1815); }
-        g.fillStyle = '#c9a45c'; g.font = `700 32px ${F}`; g.fillText(o.kind === 'work' ? '우리 팀 궁합은? saju-eqf.pages.dev' : '너랑 나 궁합은? saju-eqf.pages.dev', 540, 1880);
+        g.fillStyle = '#c9a45c'; g.font = `700 32px ${F}`; g.fillText({ work: '우리 팀 궁합은? saju-eqf.pages.dev', family: '우리 집 궁합은? saju-eqf.pages.dev' }[o.kind] || '너랑 나 궁합은? saju-eqf.pages.dev', 540, 1880);
         res(cv);
       };
       img.onerror = () => res(null);
@@ -794,6 +794,7 @@
     $('famBtn').disabled = false;
     const best = f.pairs.reduce((a, b) => (b.score > a.score ? b : a));
     $('famOut').innerHTML = `<div class="card lead" style="text-align:center"><div class="score">${f.score}점</div><b>${f.verdict}</b><br><small>${people.map(p => p.who).join(' · ')}</small></div>
+      <div id="fTarot" class="tbox"></div>
       <h3>설날, 우리 집 역할</h3>${f.members.map(m => `<div class="card"><b>${esc(m.who)} · ${m.title}</b> <small>(${m.elKo} 기운)</small><br>${m.desc}</div>`).join('')}
       <h3>🧧 이번 설 이렇게 하세요</h3>${f.tips.map(t => `<p>${t}</p>`).join('')}
       <div class="card"><b>🎁 선물 추천</b><br>${f.gift.text}</div>
@@ -802,6 +803,7 @@
       <button type="button" class="primary" id="fShare">📤 가족 궁합 카드 저장·공유</button>`;
     $('fShare').onclick = () => drawCard({ title: '우리 집 설날 궁합', big: `${f.score}점`, sub: f.verdict, file: `가족궁합-${f.score}.png`,
       body: [[cut(strip(f.tips[0]), 70), '#ece5d6', 42, 22], [`찰떡 콤비: ${best.a} × ${best.b}`, '#e8cf96', 40, 26], [cut(strip(f.gift.text), 60), '#a39a89', 36, 28]], foot: '우리 집 궁합은? saju-eqf.pages.dev' });
+    showTarot($('fTarot'), Reading.card('family', f), { kind: 'family', score: f.score, verdict: f.verdict }, `가족타로-${f.score}.jpg`);
   };
 
   // ── 타로 ──

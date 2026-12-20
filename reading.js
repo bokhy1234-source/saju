@@ -597,8 +597,11 @@
     ['엄한 스승', '숨 막히지만 당신을 키우는 매'], ['망루', '위에서 지켜보는 눈, 기록을 남겨라'], ['뒤바뀐 자리', '후배 앞에서 눈치 보는 관계, 선을 그어라'],
     ['등불을 건네는 스승', '당신의 직장 귀인'], ['등불 동료', '막힐 때 길을 비춰 주는 사람'], ['두루마리', '후배에게서 배울 것이 있다']];
   const LOVE_CODES = ['ganhe', 'liuhe', 'clash', 'fillMe', 'fillYou', 'same'];
+  // 가족 카드: family()의 판정 구간(80·68·56)과 같은 순서
+  const FAM_CARDS = [['한 상의 웃음', '올 설은 웃음이 끊이지 않는다'], ['떡국의 김', '말없이도 따뜻한 집'], ['다리 놓는 손', '한 사람이 가운데 앉으면 풀린다'], ['달빛 세배', '선을 지키면 평화가 온다']];
   const pad2 = n => String(n).padStart(2, '0');
   function card(kind, x) {
+    if (kind === 'family') { const i = x.score >= 80 ? 0 : x.score >= 68 ? 1 : x.score >= 56 ? 2 : 3; return { id: 'F' + pad2(i + 1), no: i + 1, name: FAM_CARDS[i][0], mean: FAM_CARDS[i][1] }; }
     if (kind === 'work') { const i = x.group * 3 + x.ri; return { id: 'W' + pad2(i + 1), no: i + 1, name: WORK_CARDS[i][0], mean: WORK_CARDS[i][1] }; }
     // 충이 있으면 충이 관계를 정의함 → 우선
     const code = x.codes.includes('clash') ? 'clash' : LOVE_CODES.find(c => x.codes.includes(c));
