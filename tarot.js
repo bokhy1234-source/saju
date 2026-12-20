@@ -1,9 +1,10 @@
 // 타로: 라이더-웨이트-스미스 78장(1909, 퍼블릭 도메인 그림) · 과거·현재·미래 3장 + 사주 올해 흐름과 교차 해석
 // 카드 뜻은 RWS 전통 해석(A.E. Waite, 'The Pictorial Key to the Tarot', 1910)을 바탕으로 직접 쓴 문장
 (function (root, factory) {
-  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./vary'), require('./hook'));
-  else root.Tarot = factory(root.Vary, root.Hook);
-})(this, function (V, H) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./vary'), require('./hook'), require('./tarot-text'));
+  else root.Tarot = factory(root.Vary, root.Hook, root.TarotText);
+})(this, function (V, H, TX) {
+  TX = TX || {};
   // [이름, 영문, 이미지, 정방향 키워드, 역방향 키워드, 정방향 뜻, 역방향 뜻, [연애 정, 연애 역], [일·돈 정, 일·돈 역], 정방향 기운, 역방향 기운]
   // 기운: 1 밝음, 0 중립, -1 조심
   const M = [
@@ -111,6 +112,12 @@
     CARDS.push([`${ko} ${RANK_KO[i]}`, `${RANK_EN[i]} of ${en}`, id, ...x]);
   });
   const POS = ['과거', '현재', '미래'];
+  // 자리별 여는 말: 과거는 짧게, 미래에 힘을 줌
+  const POSF = {
+    과거: ['이 일이 시작된 자리입니다.', '지나온 길이 이 카드에 남아 있습니다.', '지금 고민의 뿌리가 여기 있습니다.', '이미 지나간 일이지만, 아직 영향을 주고 있습니다.', '당신을 여기까지 데려온 카드입니다.', '어디서부터 꼬였는지, 이 카드가 알려 줍니다.'],
+    현재: ['지금 당신 마음 한가운데 있는 카드입니다.', '바로 지금, 판이 이렇게 놓여 있습니다.', '오늘의 당신을 가장 잘 보여 주는 카드입니다.', '지금 손에 쥔 패가 이것입니다.', '가장 뜨거운 자리에 이 카드가 앉았습니다.', '지금 무엇을 해야 하는지가 여기 있습니다.'],
+    미래: ['이대로 가면 닿게 될 자리입니다.', '다가오는 흐름이 이 카드에 먼저 와 있습니다.', '곧 문을 두드릴 일이 보입니다.', '앞으로 몇 주, 이 카드의 기운이 짙어집니다.', '결말이 아니라 방향입니다. 바꿀 수도 있습니다.', '당신이 다음 걸음을 내디디면 만나게 될 장면입니다.'],
+  };
 
   // rand: 0~1 난수 함수. 서로 다른 카드 n장 + 정/역방향
   function draw(n = 3, rand = Math.random) {
@@ -145,8 +152,14 @@
   function read(picks, topic, yearTone, year) {
     const lines = picks.map((p, k) => {
       const [name, en, img, kU, kR, up, rev, love, work, upT, revT] = CARDS[p.i];
-      const r = p.reversed ? 1 : 0, extra = topic === '연애' ? love[r] : topic === '일과 돈' ? work[r] : '';
-      return { pos: POS[k], name, en, img, reversed: p.reversed, tone: r ? revT : upT, key: r ? kR : kU, text: (r ? rev : up) + (extra ? ` <b>${extra}</b>` : '') };
+      const r = p.reversed ? 1 : 0, x = TX[img], sd = img + r + topic + k;
+      const tk = topic === '연애' ? 'love' : topic === '일과 돈' ? 'work' : 'all';
+      // 주제 문장: 기존 1개 + 새 3개 중 하나 (전반은 새 3개)
+      const pool = [...(tk === 'love' ? [love[r]] : tk === 'work' ? [work[r]] : []), ...(x ? x[tk][r] : [])];
+      const deep = x ? '<br>' + (r ? x.rev : x.up) : '';
+      const extra = pool.length ? V.pick(pool, sd, 'tp') : '';
+      return { pos: POS[k], name, en, img, reversed: p.reversed, tone: r ? revT : upT, key: r ? kR : kU,
+        text: `<i class="tpos">${V.pick(POSF[POS[k]], sd, 'pf')}</i> ` + (r ? rev : up) + deep + (extra ? `<br><b>${extra}</b>` : '') };
     });
     // 스프레드 전체 읽기: 메이저 수, 많은 수트, 흐름 방향
     const majors = picks.filter(p => p.i < 22).length;

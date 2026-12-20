@@ -32,3 +32,15 @@ test('결혼: 숫자 맞춘 날 경고, 둘 다의 띠 확인, 정렬', () => {
   if (s) assert.ok(s.warn.some(w => w.includes('이혼율')));
   assert.ok(T.SOURCES.length >= 5);
 });
+
+test('타로: 78장 모두 심층 풀이 + 주제 문장(전반 포함)이 붙음', () => {
+  const Tarot = require('./tarot.js'), X = require('./tarot-text.js');
+  assert.equal(Object.keys(X).length, 78);
+  for (const topic of ['전반적인 운', '연애', '일과 돈']) for (let i = 0; i < 78; i++) {
+    const t = Tarot.read([{ i, reversed: i % 2 === 1 }, { i: (i + 1) % 78, reversed: false }, { i: (i + 2) % 78, reversed: true }], topic, '상승', 2027);
+    const id = Tarot.CARDS[i][2], deep = i % 2 ? X[id].rev : X[id].up;
+    assert.ok(t.lines[0].text.includes(deep), id);
+    assert.ok(/<br><b>.+<\/b>$/.test(t.lines[0].text), id + topic);
+    assert.ok(!/undefined|null/.test(t.lines.map(l => l.text).join() + t.overall), id);
+  }
+});
