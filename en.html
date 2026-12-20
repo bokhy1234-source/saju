@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>K-Saju Compatibility · You × Your Bias · Korean Four Pillars</title>
+<title>fatetok · K-Saju Compatibility · You × Your Bias · Korean Four Pillars</title>
 <meta name="description" content="Korean Saju (Four Pillars of Destiny) compatibility in English, 日本語, 中文, हिन्दी and 한국어. You × your crush, partner or K-pop bias. Free, instant, nothing stored.">
 <meta name="theme-color" content="#0d0c0b">
 <style>
@@ -36,7 +36,7 @@
 </head>
 <body>
 <main>
-  <a href="./" class="back" id="back">← 명(命) 사주</a>
+  <a href="./" class="back" id="back">← fatetok 사주</a>
   <nav class="langs" id="langs"></nav>
   <h1><b>命</b><span id="t_title"></span></h1>
   <p class="tag" id="t_tagline"></p>
@@ -63,7 +63,7 @@
   const lang = World.pickLang(q.get('lang'), navigator.language), T = World.L[lang], U = T.ui, f = World.fill;
   let mode = q.get('mode') === 'kpop' ? 'kpop' : 'love', last = null;
   document.documentElement.lang = lang;
-  if (lang !== 'ko') $('back').textContent = '← Home';
+  if (lang !== 'ko') $('back').textContent = '← fatetok';
   // 언어 버튼: 같은 주소에 lang만 바꿈
   $('langs').innerHTML = Object.entries(World.L).map(([k, v]) => { const u = new URLSearchParams(location.search); u.set('lang', k); return `<a href="?${u}"${k === lang ? ' aria-current="true"' : ''}>${v.name}</a>`; }).join('');
   ['title', 'tagline', 'you', 'biasName', 'note', 'full'].forEach(k => ($('t_' + k).textContent = U[k]));
