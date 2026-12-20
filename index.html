@@ -30,11 +30,16 @@
   .trust { display:flex; justify-content:center; gap:6px; margin:16px 0 0; flex-wrap:wrap; }
   .trust span { font-size:11.5px; color:var(--gold2); border:1px solid var(--line); border-radius:20px; padding:3px 10px; background:rgba(201,164,92,.06); }
   /* 탭 */
-  nav { position:sticky; top:0; z-index:5; margin:0 -20px; padding:10px 20px; display:flex; flex-wrap:wrap; justify-content:center; gap:4px 2px;
-    background:rgba(13,12,11,.82); backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
-  @media (max-width:600px) { nav { position:static; } } /* 폰에선 3줄이라 따라다니면 화면을 가림 */
-  nav button { flex:0 0 auto; padding:7px 11px; background:none; border-radius:999px; font:600 14px var(--sans); white-space:nowrap; color:var(--sub); transition:color .2s,background .2s; }
-  nav button[aria-selected="true"] { color:#1a140a; background:linear-gradient(180deg,#f1dca6,#c9a45c); box-shadow:0 4px 16px -6px rgba(201,164,92,.6); }
+  nav { position:sticky; top:0; z-index:5; margin:0 -20px; padding:12px 20px; display:grid; grid-template-columns:repeat(5,1fr); gap:7px;
+    background:rgba(13,12,11,.86); backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+  @media (max-width:600px) { nav { position:static; gap:6px; } } /* 폰에선 2줄이라 따라다니면 화면을 가림 */
+  nav button { display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; padding:9px 2px 8px; border-radius:14px; font:600 13px var(--sans); white-space:nowrap; color:var(--ink); cursor:pointer;
+    background:linear-gradient(180deg,#24201a,#15130f); border:1px solid rgba(201,164,92,.28); box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 3px 0 #070606, 0 4px 10px -4px rgba(0,0,0,.7); transition:transform .1s, box-shadow .1s, background .2s; }
+  nav button i { font-style:normal; font-size:20px; line-height:1; }
+  nav button:hover { border-color:var(--gold); }
+  nav button:active { transform:translateY(2px); box-shadow:inset 0 2px 4px rgba(0,0,0,.6), 0 1px 0 #070606; }
+  nav button[aria-selected="true"] { color:#1a140a; background:linear-gradient(180deg,#f1dca6,#c9a45c); border-color:#f1dca6; box-shadow:inset 0 2px 5px rgba(90,60,10,.45), 0 1px 0 #070606; transform:translateY(2px); }
+  @media (max-width:380px) { nav button { font-size:12px; } nav button i { font-size:18px; } }
   /* 글 */
   h2 { font:700 22px/1.35 var(--serif); margin:44px 0 14px; display:flex; align-items:center; gap:12px; letter-spacing:-.01em; }
   h2::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--line),transparent); }
@@ -183,16 +188,16 @@
     <p class="langbar">🌐 <a href="en.html?lang=en">English</a> · <a href="en.html?lang=ja">日本語</a> · <a href="en.html?lang=zh">中文</a> · <a href="en.html?lang=hi">हिन्दी</a></p>
   </header>
   <nav role="tablist">
-    <button role="tab" data-tab="today">오늘의 운세</button>
-    <button role="tab" data-tab="newyear" id="nyTab">신년운세</button>
-    <button role="tab" data-tab="family">🧧 가족궁합</button>
-    <button role="tab" data-tab="saju">사주풀이</button>
-    <button role="tab" data-tab="face">관상</button>
-    <button role="tab" data-tab="love">연애·궁합</button>
-    <button role="tab" data-tab="work">업무궁합</button>
-    <button role="tab" data-href="en.html?lang=ko&amp;mode=kpop">최애궁합 🎤</button>
-    <button role="tab" data-tab="tarot">타로</button>
-    <button role="tab" data-tab="bigfive">성격검사</button>
+    <button role="tab" data-tab="today"><i>☀️</i>오늘운세</button>
+    <button role="tab" data-tab="newyear" id="nyTab"><i>🐑</i><span>신년운세</span></button>
+    <button role="tab" data-tab="family"><i>🧧</i>가족궁합</button>
+    <button role="tab" data-tab="saju"><i>📜</i>사주풀이</button>
+    <button role="tab" data-tab="face"><i>👁️</i>관상</button>
+    <button role="tab" data-tab="love"><i>💞</i>연애궁합</button>
+    <button role="tab" data-tab="work"><i>💼</i>업무궁합</button>
+    <button role="tab" data-href="en.html?lang=ko&amp;mode=kpop"><i>🎤</i>최애궁합</button>
+    <button role="tab" data-tab="tarot"><i>🃏</i>타로</button>
+    <button role="tab" data-tab="bigfive"><i>🧠</i>성격검사</button>
   </nav>
 
   <!-- 생년월일 입력: 사주·오늘·연애 탭에서 함께 씀 -->
@@ -318,7 +323,7 @@
   const ev = t => (t ? `<p class="ev"><span>📜 근거</span>${t}</p>` : '');
   const whyBox = arr => `<details class="why"><summary>🔎 왜 이렇게 나왔나요? (근거 보기)</summary><ul>${arr.map(x => `<li>${x}</li>`).join('')}</ul></details>`;
   const NOW0 = new Date(), NY = NOW0.getMonth() >= 10 ? NOW0.getFullYear() + 1 : NOW0.getFullYear();
-  $('nyTab').textContent = `${NY} 신년운세`;
+  $('nyTab').querySelector('span').textContent = `${NY} 운세`;
   // 궁합 링크: ?k=love|work&with=YYYYMMDDF — 보낸 사람 생일·성별(받는 사람이 자기 생일만 넣으면 결과)
   const inv = (() => {
     const q = new URLSearchParams(location.search), w = q.get('with') || '', k = q.get('k') === 'work' ? 'work' : 'love';
