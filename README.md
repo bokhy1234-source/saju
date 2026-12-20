@@ -1,6 +1,6 @@
 # 사주 엔진
 
-사이트: https://saju-eqf.pages.dev
+사이트: https://fatetok.com (옛 주소 saju-eqf.pages.dev는 functions/_middleware.js가 새 주소로 넘김)
 
 생년월일시와 출생지로 사주팔자를 계산하고(입춘·절입 기준, 진태양시·한국 서머타임 보정), 과거 검증 문장과 시주 역추적을 제공합니다.
 

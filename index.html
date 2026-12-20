@@ -609,7 +609,7 @@
     const wrap = (txt, y, max, lh) => { const words = strip(txt).split(' '); let line = ''; for (const w of words) { if ((line + w).length > max && line) { g.fillText(line.trim(), 540, y); y += lh; line = ''; } line += w + ' '; } g.fillText(line.trim(), 540, y); return y + lh; };
     let y = 650;
     for (const [txt, color, size, max] of o.body) { if (!txt || y > 1180) continue; g.fillStyle = color; g.font = `500 ${size}px ${F}`; y = wrap(txt, y, max, Math.round(size * 1.42)) + 18; }
-    g.fillStyle = '#c9a45c'; g.font = `700 38px ${F}`; g.fillText(o.foot || '명(命) 사주 · saju-eqf.pages.dev', 540, 1250);
+    g.fillStyle = '#c9a45c'; g.font = `700 38px ${F}`; g.fillText(o.foot || '명(命) 사주 · fatetok.com', 540, 1250);
     shareCanvas(cv, o.file);
   }
   const toast = t => {
@@ -651,7 +651,7 @@
         g.fillStyle = '#e8cf96'; g.font = `800 96px ${F}`; g.fillText(`${o.score}점 · ${o.verdict.length > 9 ? '' : o.verdict}`.replace(/ · $/, ''), 540, 1660);
         g.fillStyle = '#ece5d6'; g.font = `600 42px ${F}`; g.fillText(o.verdict.length > 9 ? o.verdict : c.mean, 540, 1755);
         if (o.verdict.length > 9) { g.fillStyle = '#a39a89'; g.font = `500 36px ${F}`; g.fillText(c.mean, 540, 1815); }
-        g.fillStyle = '#c9a45c'; g.font = `700 32px ${F}`; g.fillText({ work: '우리 팀 궁합은? saju-eqf.pages.dev', family: '우리 집 궁합은? saju-eqf.pages.dev' }[o.kind] || '너랑 나 궁합은? saju-eqf.pages.dev', 540, 1880);
+        g.fillStyle = '#c9a45c'; g.font = `700 32px ${F}`; g.fillText({ work: '우리 팀 궁합은? fatetok.com', family: '우리 집 궁합은? fatetok.com' }[o.kind] || '너랑 나 궁합은? fatetok.com', 540, 1880);
         res(cv);
       };
       img.onerror = () => res(null);
@@ -766,7 +766,7 @@
       ${x.lines.map(l => `<p>${l}</p>`).join('')}<h3>그 사람의 연애 스타일</h3>${x.partnerStyle}${whyBox(x.why)}
       <button type="button" class="primary" id="mShare">📤 궁합 카드 저장·공유</button>`;
     $('mShare').onclick = () => drawCard({ title: `${me.pillars.day} × ${p.pillars.day} 우리 궁합`, big: `${x.score}점`, sub: x.verdict, file: `궁합-${x.score}.png`,
-      body: [[cut(strip(x.lines[0]), 90), '#ece5d6', 42, 22], [x.lines[1] ? cut(strip(x.lines[1]), 60) : '', '#a39a89', 38, 26]], foot: '너랑 나 궁합은? saju-eqf.pages.dev' });
+      body: [[cut(strip(x.lines[0]), 90), '#ece5d6', 42, 22], [x.lines[1] ? cut(strip(x.lines[1]), 60) : '', '#a39a89', 38, 26]], foot: '너랑 나 궁합은? fatetok.com' });
     showTarot($('mTarot'), Reading.card('love', x), { kind: 'love', score: x.score, verdict: x.verdict }, `궁합타로-${x.score}.jpg`);
   };
 
@@ -791,7 +791,7 @@
       <h3>나는 이렇게 일해요</h3><p>${x.myStyle}</p>${whyBox(x.why)}
       <button type="button" class="primary" id="wShare">📤 업무 궁합 카드 저장·공유</button>`;
     $('wShare').onclick = () => drawCard({ title: `나와 ${name}의 업무 궁합`, big: `${x.score}점`, sub: x.verdict, file: `업무궁합-${x.score}.png`,
-      body: [[cut(strip(x.how), 70), '#ece5d6', 42, 22], [cut(x.style, 60), '#a39a89', 38, 26]], foot: '우리 팀 궁합은? saju-eqf.pages.dev' });
+      body: [[cut(strip(x.how), 70), '#ece5d6', 42, 22], [cut(x.style, 60), '#a39a89', 38, 26]], foot: '우리 팀 궁합은? fatetok.com' });
     showTarot($('wTarot'), Reading.card('work', x), { kind: 'work', score: x.score, verdict: x.verdict }, `업무타로-${x.score}.jpg`);
   };
 
@@ -832,7 +832,7 @@
       ${whyBox(f.why)}
       <button type="button" class="primary" id="fShare">📤 가족 궁합 카드 저장·공유</button>`;
     $('fShare').onclick = () => drawCard({ title: '우리 집 설날 궁합', big: `${f.score}점`, sub: f.verdict, file: `가족궁합-${f.score}.png`,
-      body: [[cut(strip(f.tips[0]), 70), '#ece5d6', 42, 22], [`찰떡 콤비: ${best.a} × ${best.b}`, '#e8cf96', 40, 26], [cut(strip(f.gift.text), 60), '#a39a89', 36, 28]], foot: '우리 집 궁합은? saju-eqf.pages.dev' });
+      body: [[cut(strip(f.tips[0]), 70), '#ece5d6', 42, 22], [`찰떡 콤비: ${best.a} × ${best.b}`, '#e8cf96', 40, 26], [cut(strip(f.gift.text), 60), '#a39a89', 36, 28]], foot: '우리 집 궁합은? fatetok.com' });
     showTarot($('fTarot'), Reading.card('family', f), { kind: 'family', score: f.score, verdict: f.verdict }, `가족타로-${f.score}.jpg`);
   };
 
