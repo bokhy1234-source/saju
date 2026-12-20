@@ -311,6 +311,7 @@
 <script src="face.js"></script>
 <script src="invite.js"></script>
 <script src="stat.js"></script>
+<script src="pay.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tag = t => `<span class="tag t-${t}">${t}</span>`;
@@ -396,6 +397,7 @@
     $('sug').querySelectorAll('button').forEach(b => b.onclick = () => { place = hits[+b.dataset.i]; $('place').value = place.name; $('sug').hidden = true; });
   };
 
+  const formState = () => ({ date: $('date').value, hour: $('hour').value, place, g: (document.querySelector('[name=g]:checked') || {}).value, love: $('loveSt').value, job: $('job').value });
   // ── 생년월일 제출 ──
   $('f').onsubmit = e => {
     e.preventDefault();
@@ -412,7 +414,7 @@
     $('meText').textContent = `${y}.${m}.${d} · ${$('hour').selectedOptions[0].text} · ${place.name} · ${g.value === 'F' ? '여성' : '남성'}`;
     // 기억하기: 이 기기(localStorage)에만 저장, 서버로 보내지 않음
     try {
-      if ($('remember').checked) localStorage.setItem(SAVE, JSON.stringify({ date: $('date').value, hour: $('hour').value, place, g: g.value, love: $('loveSt').value, job: $('job').value }));
+      if ($('remember').checked) localStorage.setItem(SAVE, JSON.stringify(formState()));
       else localStorage.removeItem(SAVE);
     } catch (x) { /* 사생활 보호 모드 등: 저장 못 해도 진행 */ }
     show(NEEDS_BIRTH.includes(tab) ? tab : 'today');
@@ -692,6 +694,7 @@
   // ── 신년운세 ──
   // 잠금: 앞 두 달은 무료, 나머지는 공유(무료) 또는 결제로 열림. 기록은 이 기기에만.
   // shortcut: 브라우저에서 푸는 잠금이라 우회 가능, 매출이 생기면 유료 문장을 서버에서 내려주기
+  const PAYME = 'myeong.payme', loadToss = () => (window.TossPayments ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://js.tosspayments.com/v2/standard'; sc.onload = ok; sc.onerror = no; document.head.append(sc); }));
   const FREE_MONTHS = 2, PRICE = { ny: 4900, match: 2900, bundle: 9900 }, unlockKey = yr => `myeong.unlock.${yr}`;
   function renderNewYear() {
     const y = r.year;
@@ -715,6 +718,7 @@
         <p>언제 움직이고 언제 쉬어야 하는지, 달마다 근거까지 다 보여 드려요.</p>
         <button type="button" class="primary" id="nyFree">📤 친구 ${Invite.NEED}명 초대하고 무료로 열기</button>
         <button type="button" id="nyBuy">💳 ${PRICE.ny.toLocaleString()}원 결제하고 바로 열기</button>
+        <p class="note">결제하면 바로 열리는 디지털 콘텐츠라, 연 뒤에는 환불이 제한돼요.</p>
         <p class="note" id="nyNote">친구가 내 링크로 들어와 결과를 보면 <b>둘 다</b> 무료로 열려요. <a href="legal.html#price">가격·환불 안내</a></p></div>`}
       <details class="why"><summary>📜 달마다 근거 보기</summary><ul>${y.months.slice(0, open ? 12 : FREE_MONTHS).map(x => `<li style="font-family:inherit;font-size:13.5px">${x.say}</li>`).join('')}</ul></details>
       ${r.topics.slice(0, 3).map(([t, b, w]) => `<h2>${y.year}년 ${t}</h2><div>${b}</div>${ev(w)}`).join('')}
@@ -742,7 +746,27 @@
         try { if (navigator.share) { await navigator.share({ title: `${y.year} 신년운세`, text, url }); return sent(); } } catch (x) { return; } // 공유창을 닫으면 그대로
         try { await navigator.clipboard.writeText(`${text}\n${url}`); $('nyNote').textContent = '링크를 복사했어요. 카톡에 붙여 넣어 보내세요.'; sent(); } catch (x) { $('nyNote').textContent = url; }
       };
-      $('nyBuy').onclick = () => { track('pay_buy'); $('nyNote').innerHTML = '결제는 1월 중순에 열려요. 지금은 공유 한 번으로 무료로 열 수 있어요. <a href="legal.html#price">가격·환불 안내</a>'; };
+      $('nyBuy').onclick = async () => {
+        track('pay_buy');
+        const note = h => ($('nyNote').innerHTML = h + ' <a href="legal.html#price">가격·환불 안내</a>');
+        note('결제창을 여는 중이에요…');
+        let o;
+        try {
+          const res = await fetch('api/pay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product: 'ny', year: y.year }) });
+          if (!res.ok) return note('결제는 곧 열려요. 지금은 공유 한 번으로 무료로 열 수 있어요.');
+          o = await res.json();
+          await loadToss();
+        } catch (x) { return note('결제창을 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+        // 결제창에서 돌아오면 페이지가 새로 열리므로, 기억하기를 안 켰어도 생일을 이 탭에만 잠깐 맡겨 둠
+        try { sessionStorage.setItem(PAYME, JSON.stringify(formState())); } catch (x) { /* 못 맡겨도 결제는 열림, 생일만 다시 입력 */ }
+        flush();
+        const back = `${location.origin}${location.pathname}?t=newyear&pay=`;
+        try {
+          await TossPayments(o.clientKey).payment({ customerKey: TossPayments.ANONYMOUS }).requestPayment({
+            method: 'CARD', amount: { currency: 'KRW', value: o.amount }, orderId: o.orderId, orderName: o.orderName, successUrl: back + 'ok', failUrl: back + 'fail',
+          });
+        } catch (x) { note(x && ['USER_CANCEL', 'PAY_PROCESS_CANCELED'].includes(x.code) ? '결제를 취소했어요.' : '결제창을 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+      };
     }
     $('nyShare').onclick = () => { const im = new Image(); im.onload = () => go(im); im.onerror = () => go(null); im.src = `img/year/${y.year}.jpg`; };
     const go = bg => drawCard({ bg, title: `${y.year}년 ${y.gz}년 나의 운세`, big: y.tone, bigSize: 180, bigColor: y.tone === '상승' ? '#5fb39a' : '#e0645a', sub: y.keys.map(k => '#' + k).join(' '), file: `${y.year}-신년운세.png`,
@@ -929,10 +953,33 @@
     }
   });
 
-  // 기억해 둔 정보가 있으면 바로 오늘의 운세
+  // ── 결제창에서 돌아옴: ?pay=ok&paymentKey&orderId&amount 또는 ?pay=fail&code&message ──
+  const PQ = new URLSearchParams(location.search), PAY = PQ.get('pay');
+  if (PAY) {
+    tab = 'newyear';
+    history.replaceState(null, '', location.pathname + '?t=newyear'); // 새로고침해도 다시 승인 요청하지 않게
+    if (PAY === 'ok') {
+      toast('결제를 확인하는 중이에요…');
+      fetch('api/pay/confirm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ paymentKey: PQ.get('paymentKey'), orderId: PQ.get('orderId'), amount: PQ.get('amount') }) })
+        .then(res => res.json().then(d => ({ ok: res.ok, d })))
+        .then(({ ok, d }) => {
+          if (!ok || !d.ok) throw d;
+          store.set(unlockKey(d.year), 'pay');
+          track('pay_done');
+          toast('결제 완료! 열두 달 풀이가 모두 열렸어요.');
+          if (me) show('newyear');
+        })
+        .catch(d => toast(`결제가 승인되지 않았어요${d && d.error ? ` (${d.error})` : ''}. 돈이 빠져나갔다면 주문번호 ${PQ.get('orderId')}로 문의해 주세요.`));
+    } else if (PQ.get('code') !== 'PAY_PROCESS_CANCELED') toast(`결제가 되지 않았어요. ${PQ.get('message') || ''}`);
+  }
+  // 기억해 둔 정보(또는 결제 중 잠깐 맡겨 둔 정보)가 있으면 바로 결과
   (() => {
     let s = null;
-    try { s = JSON.parse(localStorage.getItem(SAVE)); } catch (x) { s = null; }
+    try {
+      s = JSON.parse(localStorage.getItem(SAVE));
+      if (!s && (s = JSON.parse(sessionStorage.getItem(PAYME)))) $('remember').checked = false; // 기억하기를 안 켰던 사람은 계속 저장 안 함
+      sessionStorage.removeItem(PAYME);
+    } catch (x) { s = null; }
     if (s && s.date && s.place && s.g) {
       $('date').value = s.date; $('hour').value = s.hour || ''; place = s.place; $('place').value = s.place.name;
       document.querySelector(`[name=g][value=${s.g}]`).checked = true; $('loveSt').value = s.love || '솔로'; $('job').value = s.job || '';
