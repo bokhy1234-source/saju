@@ -12,6 +12,7 @@
   html { background:var(--bg); }
   body { margin:0; min-height:100vh; color:var(--ink); font:16.5px/1.7 var(--sans); background:radial-gradient(ellipse 120% 600px at top,#241d12,var(--bg)) no-repeat var(--bg); }
   main { max-width:560px; margin:0 auto; padding:18px 20px 80px; }
+  .back { display:inline-block; margin:0 0 10px; padding:6px 14px; border-radius:999px; border:1px solid var(--gold); color:var(--gold2); text-decoration:none; font-size:14px; }
   .langs { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
   .langs a { padding:4px 11px; border-radius:999px; border:1px solid rgba(236,229,214,.15); color:var(--sub); text-decoration:none; font-size:13.5px; }
   .langs a[aria-current] { color:#1a140a; background:linear-gradient(180deg,#f1dca6,#c9a45c); border-color:transparent; font-weight:700; }
@@ -35,6 +36,7 @@
 </head>
 <body>
 <main>
+  <a href="./" class="back" id="back">← 명(命) 사주</a>
   <nav class="langs" id="langs"></nav>
   <h1><b>命</b><span id="t_title"></span></h1>
   <p class="tag" id="t_tagline"></p>
@@ -61,6 +63,7 @@
   const lang = World.pickLang(q.get('lang'), navigator.language), T = World.L[lang], U = T.ui, f = World.fill;
   let mode = q.get('mode') === 'kpop' ? 'kpop' : 'love', last = null;
   document.documentElement.lang = lang;
+  if (lang !== 'ko') $('back').textContent = '← Home';
   // 언어 버튼: 같은 주소에 lang만 바꿈
   $('langs').innerHTML = Object.entries(World.L).map(([k, v]) => { const u = new URLSearchParams(location.search); u.set('lang', k); return `<a href="?${u}"${k === lang ? ' aria-current="true"' : ''}>${v.name}</a>`; }).join('');
   ['title', 'tagline', 'you', 'biasName', 'note', 'full'].forEach(k => ($('t_' + k).textContent = U[k]));

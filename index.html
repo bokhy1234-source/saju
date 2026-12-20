@@ -197,6 +197,7 @@
   <!-- 생년월일 입력: 사주·오늘·연애 탭에서 함께 씀 -->
   <div id="invBanner" class="card invite" hidden></div>
   <section id="birth" hidden>
+    <h2 id="birthFor"></h2>
     <p class="note" style="margin-top:16px">사주는 태어난 연·월·일·시(사주팔자)와 성별로 봅니다. 한 번만 입력하면 모든 메뉴에 쓰여요.</p>
     <form id="f" novalidate>
       <label for="date">생년월일 (양력)</label>
@@ -362,6 +363,9 @@
     document.querySelectorAll('.tab').forEach(s => (s.hidden = true));
     const need = NEEDS_BIRTH.includes(name);
     $('birth').hidden = !need || !!me;
+    // 생일 입력 전엔 어느 메뉴든 같은 입력 화면이라, 지금 무슨 메뉴인지 제목으로 알려 줌
+    const btn = document.querySelector(`nav [data-tab="${name}"]`);
+    if (need && !me && btn) $('birthFor').textContent = `${btn.textContent.replace(/[^\p{L}\p{N}·\s]/gu, '').trim()}, 내 생일부터 넣어 주세요`;
     $('meLine').hidden = !need || !me;
     if (!need || me) { $(name).hidden = false; render(name); }
   }
