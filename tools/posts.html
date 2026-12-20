@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- 인스타 게시물 이미지(1080×1350) 만드는 도구. tools/posts.js가 열어 promo/posts/에 저장 -->
+<html lang="ko"><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+KR:wght@700;900&display=block">
+<body style="margin:0"><script>
+const F = '"Noto Sans KR", sans-serif', S = '"Noto Serif KR", serif', W = 1080, H = 1350;
+const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+function base() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const bg = g.createRadialGradient(540, 0, 50, 540, 400, 1200); bg.addColorStop(0, '#2a2216'); bg.addColorStop(1, '#0d0c0b'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#c9a45c'; g.lineWidth = 3; g.strokeRect(40, 40, 1000, 1270); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  return [c, g];
+}
+const text = (g, t, y, size, color = '#ece5d6', w = 700, font = F) => { g.fillStyle = color; g.font = `${w} ${size}px ${font}`; g.fillText(t, 540, y); };
+const foot = (g, t = 'fatetok.com') => text(g, t, 1250, 50, '#c9a45c', 900);
+// 카드 뒷면
+function back(g, x, y, w, h, n) {
+  const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, '#1d2540'); gr.addColorStop(1, '#0b0e1c'); g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.strokeStyle = '#c9a45c'; g.lineWidth = 4; g.strokeRect(x + 12, y + 12, w - 24, h - 24); g.lineWidth = 1.5; g.strokeRect(x + 24, y + 24, w - 48, h - 48);
+  g.fillStyle = '#c9a45c'; [[.5, .18], [.5, .86]].forEach(([fx, fy]) => { g.beginPath(); g.arc(x + w * fx, y + h * fy, 6, 0, 7); g.fill(); });
+  g.fillStyle = '#e8cf96'; g.font = `900 ${w * .42}px ${S}`; g.fillText(n, x + w / 2, y + h * .64);
+}
+function pickCover(title, sub) {
+  const [c, g] = base();
+  text(g, title, 170, 62, '#ece5d6', 900); text(g, sub, 240, 38, '#c9a45c', 500);
+  [0, 1, 2].forEach(i => back(g, 90 + i * 310, 330, 280, 500, i + 1));
+  text(g, '마음이 가는 번호 하나만 고르고', 960, 44); text(g, '옆으로 넘겨 보세요 →', 1030, 44);
+  foot(g); return c;
+}
+async function reveal(n, id, name, mean, tag) {
+  const [c, g] = base(), im = await load(`../img/cards/${id}.jpg`);
+  text(g, `${n}번을 고른 당신`, 140, 52, '#c9a45c', 900);
+  if (im) { g.drawImage(im, 330, 180, 420, 747); g.strokeStyle = '#c9a45c'; g.lineWidth = 3; g.strokeRect(330, 180, 420, 747); }
+  text(g, name, 1030, 70, '#e8cf96', 900, S); text(g, mean, 1105, 38, '#ece5d6', 500);
+  text(g, tag, 1170, 30, '#9b9384', 500); foot(g); return c;
+}
+function listCover(title, sub, items, color) {
+  const [c, g] = base();
+  text(g, title, 220, 76, '#ece5d6', 900); text(g, sub, 300, 40, '#c9a45c', 500);
+  items.forEach(([a, b], i) => { const y = 470 + i * 220; text(g, `${i + 1}`, y, 90, color, 900, S); text(g, a, y + 75, 56, '#ece5d6', 900); text(g, b, y + 130, 34, '#9b9384', 500); });
+  text(g, '넘겨서 띠별 카드 보기 →', 1160, 40); foot(g); return c;
+}
+function famCover() {
+  const [c, g] = base();
+  text(g, '설날, 우리 집 궁합은', 260, 72, '#ece5d6', 900); text(g, '몇 번 카드?', 360, 96, '#e8cf96', 900, S);
+  text(g, '엄마·아빠·형제 생일만 넣으면', 560, 46); text(g, '우리 집 궁합 점수와 카드가 나와요', 630, 46);
+  text(g, '가족궁합 메뉴 · 무료', 800, 52, '#e0645a', 900);
+  text(g, '넘겨서 네 장의 카드 보기 →', 1100, 40); foot(g); return c;
+}
+async function famCard(i, name, mean, range) {
+  const [c, g] = base(), im = await load(`../img/cards/F0${i + 1}.jpg`);
+  text(g, range, 140, 46, '#c9a45c', 900);
+  if (im) { g.drawImage(im, 330, 180, 420, 747); g.strokeStyle = '#c9a45c'; g.lineWidth = 3; g.strokeRect(330, 180, 420, 747); }
+  text(g, name, 1040, 70, '#e8cf96', 900, S); text(g, mean, 1115, 40); foot(g, '우리 집은? fatetok.com'); return c;
+}
+const LOVE_TAG = '진짜 둘의 카드는 두 사람 생일로 · 연애궁합 무료', WORK_TAG = '진짜 그 사람 카드는 생일로 · 업무궁합 무료';
+const POSTS = {
+  love1: async () => [pickCover('연애 타로 한 장 고르세요', '지금 그 사람과 나, 어떤 인연일까?'),
+    await reveal(1, 'L01', '해와 달', '처음 본 순간부터 서로를 비추는 인연', LOVE_TAG),
+    await reveal(2, 'L13', '오작교', '다른 하늘의 두 사람이 만나는 다리', LOVE_TAG),
+    await reveal(3, 'L06', '검과 매화', '등을 돌려도 실은 끊어지지 않았다', LOVE_TAG)],
+  top: async () => [listCover('2027 상반기 대박 띠', 'TOP 3', [['말띠', '양의 해와 짝, 연애·돈 둘 다'], ['토끼띠', '처음 만나는 사람이 길을 연다'], ['돼지띠', '사람 복이 터지는 해']], '#5fb39a')],
+  work: async () => [pickCover('직장 타로 한 장 고르세요', '2027년, 회사에서 나를 도울 사람은?'),
+    await reveal(1, 'W13', '등불을 건네는 스승', '당신의 직장 귀인이 곧 나타난다', WORK_TAG),
+    await reveal(2, 'W07', '보물 상자', '이 상사가 실적과 보상을 연다', WORK_TAG),
+    await reveal(3, 'W04', '말의 화살', '한마디가 평가를 뒤집는다, 화살을 아껴라', WORK_TAG)],
+  love2: async () => [pickCover('크리스마스 연애 타로', '올겨울, 내 연애는 어디로?'),
+    await reveal(1, 'L07', '여의주', '이 사람이 당신의 빈자리를 채운다', LOVE_TAG),
+    await reveal(2, 'L14', '안개', '가까이 있는데 안 보인다, 등불을 들어라', LOVE_TAG),
+    await reveal(3, 'L15', '백년가약', '놓치면 평생 후회할 인연', LOVE_TAG)],
+  careful: async () => [listCover('2027 조심해야 할 띠', 'TOP 3', [['개띠', '문서·말실수 한 번이 크게 번진다'], ['쥐띠', '애매한 관계는 끊어야 산다'], ['소띠', '버티면 손해, 먼저 움직여라']], '#e0645a')],
+  family: async () => [famCover(),
+    await famCard(0, '한 상의 웃음', '올 설은 웃음이 끊이지 않는다', '80점 이상'),
+    await famCard(1, '떡국의 김', '말없이도 따뜻한 집', '68~79점'),
+    await famCard(2, '다리 놓는 손', '한 사람이 가운데 앉으면 풀린다', '56~67점'),
+    await famCard(3, '달빛 세배', '선을 지키면 평화가 온다', '55점 이하')],
+};
+window.make = async () => {
+  const all = JSON.stringify(Object.keys(POSTS)) + document.querySelector('script').textContent;
+  await Promise.all(['500', '700', '900'].map(w => document.fonts.load(`${w} 40px "Noto Sans KR"`, all)).concat(['700', '900'].map(w => document.fonts.load(`${w} 40px "Noto Serif KR"`, all))));
+  const out = {};
+  for (const [k, f] of Object.entries(POSTS)) out[k] = (await f()).map(c => c.toDataURL('image/jpeg', .9));
+  return out;
+};
+</script></body></html>
