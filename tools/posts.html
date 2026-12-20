@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- 인스타 게시물 이미지(1080×1350) 만드는 도구. tools/posts.js가 열어 promo/posts/에 저장 -->
 <html lang="ko"><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+KR:wght@700;900&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+KR:wght@700;900&family=Noto+Sans+JP:wght@500;900&family=Noto+Sans+SC:wght@500;900&display=block">
 <body style="margin:0"><script>
 const F = '"Noto Sans KR", sans-serif', S = '"Noto Serif KR", serif', W = 1080, H = 1350;
 const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
@@ -54,6 +54,12 @@ async function famCard(i, name, mean, range) {
   text(g, name, 1040, 70, '#e8cf96', 900, S); text(g, mean, 1115, 40); foot(g, '우리 집은? fatetok.com'); return c;
 }
 const LOVE_TAG = '진짜 둘의 카드는 두 사람 생일로 · 연애궁합 무료', WORK_TAG = '진짜 그 사람 카드는 생일로 · 업무궁합 무료';
+async function global(lang, font, l) {
+  const [c, g] = base(), im = await load('../img/cards/L01.jpg'), FF = `"${font}", ${F}`;
+  if (im) { g.globalAlpha = .9; g.drawImage(im, 360, 380, 360, 640); g.globalAlpha = 1; g.strokeStyle = '#c9a45c'; g.lineWidth = 3; g.strokeRect(360, 380, 360, 640); }
+  text(g, l[0], 150, 44, '#c9a45c', 900, FF); text(g, l[1], 235, l[1].length > 22 ? 52 : 64, '#ece5d6', 900, FF); text(g, l[2], 315, 40, '#ece5d6', 500, FF);
+  text(g, l[3], 1100, 44, '#e8cf96', 900, FF); text(g, l[4], 1170, 36, '#9b9384', 500, FF); foot(g, 'fatetok.com/en'); return c;
+}
 const POSTS = {
   love1: async () => [pickCover('연애 타로 한 장 고르세요', '지금 그 사람과 나, 어떤 인연일까?'),
     await reveal(1, 'L01', '해와 달', '처음 본 순간부터 서로를 비추는 인연', LOVE_TAG),
@@ -69,6 +75,10 @@ const POSTS = {
     await reveal(2, 'L14', '안개', '가까이 있는데 안 보인다, 등불을 들어라', LOVE_TAG),
     await reveal(3, 'L15', '백년가약', '놓치면 평생 후회할 인연', LOVE_TAG)],
   careful: async () => [listCover('2027 조심해야 할 띠', 'TOP 3', [['개띠', '문서·말실수 한 번이 크게 번진다'], ['쥐띠', '애매한 관계는 끊어야 산다'], ['소띠', '버티면 손해, 먼저 움직여라']], '#e0645a')],
+  global: async () => [
+    await global('en', 'Noto Sans KR', ['KOREAN SAJU FORTUNE', 'You & your K-pop bias', 'How compatible are you?', 'Two birthdays → score + tarot card', 'Free · English · 日本語 · 中文']),
+    await global('ja', 'Noto Sans JP', ['韓国の四柱推命', '推しとの相性は何点?', '韓国式の運命占い', '誕生日を2つ入れるだけ', '無料 · 日本語OK']),
+    await global('zh', 'Noto Sans SC', ['韩国四柱八字', '你和本命爱豆合不合?', '韩国传统命理占卜', '输入两人生日,马上出结果', '免费 · 支持中文'])],
   family: async () => [famCover(),
     await famCard(0, '한 상의 웃음', '올 설은 웃음이 끊이지 않는다', '80점 이상'),
     await famCard(1, '떡국의 김', '말없이도 따뜻한 집', '68~79점'),
@@ -77,6 +87,7 @@ const POSTS = {
 };
 window.make = async () => {
   const all = JSON.stringify(Object.keys(POSTS)) + document.querySelector('script').textContent;
+  await Promise.all(['500', '900'].flatMap(w => ['Noto Sans JP', 'Noto Sans SC'].map(f => document.fonts.load(`${w} 40px "${f}"`, all))));
   await Promise.all(['500', '700', '900'].map(w => document.fonts.load(`${w} 40px "Noto Sans KR"`, all)).concat(['700', '900'].map(w => document.fonts.load(`${w} 40px "Noto Serif KR"`, all))));
   const out = {};
   for (const [k, f] of Object.entries(POSTS)) out[k] = (await f()).map(c => c.toDataURL('image/jpeg', .9));
