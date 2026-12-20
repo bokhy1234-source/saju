@@ -51,11 +51,11 @@ function render(i, bg) {
   g.fillStyle = '#c9a45c'; g.font = `900 52px ${F}`; g.fillText('fatetok.com', 540, 1240);
   return cv.toDataURL('image/jpeg', .9);
 }
-// 배경 그림은 정미(양)년 그림이 생기면 넣기(지금 img/year/2027.jpg는 말 그림이라 안 씀)
 window.make = async () => {
   const all = T.flat().join('') + '년띠운세생잡아야할달조심큰흐름일뿐내생일로보면마다나와요fatetok.com0123456789·★☆' + ZHI;
   await Promise.all(['500', '700', '900'].map(w => document.fonts.load(`${w} 40px "Noto Sans KR"`, all)).concat(['700', '900'].map(w => document.fonts.load(`${w} 40px "Noto Serif KR"`, all))));
-  return T.map((t, i) => ({ name: t[0], url: render(i, null) }));
+  const bg = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = '../img/year/2027.jpg'; });
+  return T.map((t, i) => ({ name: t[0], url: render(i, bg) }));
 };
 window.T = T; window.months = months; window.years = years;
 </script>
