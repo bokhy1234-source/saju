@@ -695,7 +695,7 @@
   // 잠금: 앞 두 달은 무료, 나머지는 공유(무료) 또는 결제로 열림. 기록은 이 기기에만.
   // shortcut: 브라우저에서 푸는 잠금이라 우회 가능, 매출이 생기면 유료 문장을 서버에서 내려주기
   const PAYME = 'myeong.payme', loadToss = () => (window.TossPayments ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://js.tosspayments.com/v2/standard'; sc.onload = ok; sc.onerror = no; document.head.append(sc); }));
-  const FREE_MONTHS = 2, PRICE = { ny: 4900, match: 2900, bundle: 9900 }, unlockKey = yr => `myeong.unlock.${yr}`;
+  const FREE_MONTHS = 2, PRICE = { ny: Pay.price('ny', Date.now()) }, LAUNCH = PRICE.ny < Pay.PRODUCTS.ny.amount, unlockKey = yr => `myeong.unlock.${yr}`;
   function renderNewYear() {
     const y = r.year;
     const gift = !!store.get('myeong.gift'), open = gift || !!store.get(unlockKey(y.year));
@@ -718,6 +718,7 @@
         <p>언제 움직이고 언제 쉬어야 하는지, 달마다 근거까지 다 보여 드려요.</p>
         <button type="button" class="primary" id="nyFree">📤 친구 ${Invite.NEED}명 초대하고 무료로 열기</button>
         <button type="button" id="nyBuy">💳 ${PRICE.ny.toLocaleString()}원 결제하고 바로 열기</button>
+        ${LAUNCH ? `<p class="note"><b>설날(2월 6일)까지 출시 특가</b> · 2월 7일부터 ${Pay.PRODUCTS.ny.amount.toLocaleString()}원</p>` : ''}
         <p class="note">결제하면 바로 열리는 디지털 콘텐츠라, 연 뒤에는 환불이 제한돼요.</p>
         <p class="note" id="nyNote">친구가 내 링크로 들어와 결과를 보면 <b>둘 다</b> 무료로 열려요. <a href="legal.html#price">가격·환불 안내</a></p></div>`}
       <details class="why"><summary>📜 달마다 근거 보기</summary><ul>${y.months.slice(0, open ? 12 : FREE_MONTHS).map(x => `<li style="font-family:inherit;font-size:13.5px">${x.say}</li>`).join('')}</ul></details>
