@@ -7,7 +7,7 @@
 <meta name="description" content="만세력과 진태양시로 세운 사주팔자, 매일 바뀌는 오늘의 운세, 관상, 궁합, 타로, 성격검사.">
 <meta name="theme-color" content="#0d0c0b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Serif+KR:wght@400;600;700;900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root { --bg:#0d0c0b; --ink:#ece5d6; --sub:#a39a89; --line:rgba(201,164,92,.22); --seal:#d9534a; --gold:#c9a45c; --gold2:#e8cf96; --card:#171512; --card2:#1d1a16; --up:#5fb39a; --down:#e0645a;
@@ -23,9 +23,16 @@
   header { position:relative; margin:0 -20px; padding:40px 20px 52px; text-align:center; overflow:hidden; isolation:isolate; }
   header .ink { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
   h1 { margin:0; line-height:1; }
-  h1 .han { font:900 54px/1 var(--serif); background:linear-gradient(180deg,#f7e7bd,#c9a45c 55%,#8a6a2e); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 2px 12px rgba(201,164,92,.35)); vertical-align:middle; }
-  .stamp { display:inline-block; vertical-align:middle; margin-left:10px; width:34px; height:34px; line-height:31px; border:1.5px solid var(--seal); border-radius:5px; color:var(--seal); font:900 17px var(--serif); transform:rotate(-6deg); background:rgba(217,83,74,.08); }
-  .brand { font:600 15px/1.4 var(--serif); margin-top:14px; letter-spacing:.3em; color:var(--gold2); padding-left:.3em; }
+  .logo { position:relative; display:inline-block; padding:14px 8px 26px; }
+  .logo h1 { font:900 50px/1 Cinzel,var(--serif); letter-spacing:.06em; background:linear-gradient(180deg,#fbeec8,#d9b46a 55%,#8a6a2e); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 2px 14px rgba(201,164,92,.4)); white-space:nowrap; }
+  .logo .moon { display:inline-block; width:.74em; height:.74em; margin:0 .03em; border-radius:50%; vertical-align:-.02em; box-shadow:inset -.17em .03em 0 0 #ecd193, 0 0 18px rgba(236,209,147,.35); transform:rotate(-18deg); }
+  .logo svg { position:absolute; left:0; width:100%; pointer-events:none; overflow:visible; }
+  .logo .sky { top:0; height:30px; } .logo .thread { bottom:0; height:34px; }
+  .brand { font:600 14px/1.4 var(--serif); margin-top:4px; letter-spacing:.28em; color:var(--gold2); padding-left:.28em; }
+  .menu { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:18px 0 0; text-align:left; }
+  .menu div { padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:rgba(23,21,18,.72); }
+  .menu b { display:block; font:700 14px var(--serif); color:var(--gold2); margin-bottom:2px; }
+  .menu span { display:block; font-size:12.5px; line-height:1.45; color:var(--sub); }
   .tagline { margin:6px 0 0; color:var(--sub); font-size:14px; } .tagline b { color:var(--ink); font-weight:600; }
   .trust { display:flex; justify-content:center; gap:6px; margin:16px 0 0; flex-wrap:wrap; }
   .trust span { font-size:11.5px; color:var(--gold2); border:1px solid var(--line); border-radius:20px; padding:3px 10px; background:rgba(201,164,92,.06); }
@@ -158,7 +165,6 @@
   .photo { width:100%; max-height:360px; object-fit:contain; border-radius:16px; background:#000; margin-top:12px; }
   .pick { display:flex; gap:8px; } .pick .ghost { flex:1; margin-top:12px; cursor:pointer; }
   footer { margin-top:64px; padding-top:22px; border-top:1px solid var(--line); color:var(--sub); font-size:11.5px; text-align:center; line-height:1.7; }
-  footer .stamp { width:28px; height:28px; line-height:25px; font-size:14px; margin:0 0 10px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -182,8 +188,19 @@
       <path fill="url(#m2)" d="M0 190 L30 170 80 178 120 130 150 150 175 120 210 165 250 140 300 175 340 120 365 135 390 100 430 150 470 135 520 170 560 140 600 160 V260 H0Z"/>
       <path fill="url(#m1)" d="M-10 240 L20 215 60 196 95 208 130 182 150 198 190 210 235 240 V260 H-10Z M360 260 L410 214 450 188 470 202 500 170 530 198 570 188 610 218 V260Z"/></g>
     </svg>
-    <h1><span class="han">命</span><span class="stamp">運</span></h1><div class="brand">FATETOK · 사주명리</div>
-    <p class="tagline">만세력 · 진태양시로 세운 <b>당신만의 사주팔자</b></p>
+    <div class="logo" role="img" aria-label="fatetok">
+      <svg class="sky" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><g fill="#ecd193"><path d="M38 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".9"/><circle cx="112" cy="8" r="1.6"/><circle cx="196" cy="18" r="1.3" opacity=".7"/><path d="M262 6l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" opacity=".8"/></g><path d="M38 21 112 8 196 18 262 11" stroke="#ecd193" stroke-width=".6" fill="none" opacity=".45" stroke-dasharray="2 3"/></svg>
+      <h1 aria-hidden="true">FATET<span class="moon"></span>K</h1>
+      <svg class="thread" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path d="M6 10 C60 30 100 2 150 16 S240 30 294 8" stroke="#d9534a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="150" cy="16" r="3.4" fill="#d9534a"/><circle cx="6" cy="10" r="2.2" fill="#d9534a"/><circle cx="294" cy="8" r="2.2" fill="#d9534a"/></svg>
+    </div>
+    <div class="brand">운명을 읽어 드려요 · 페이트톡</div>
+    <p class="tagline">생일만 넣으면 <b>사주 · 운세 · 궁합</b>이 바로 나와요</p>
+    <div class="menu">
+      <div><b>사주풀이</b><span>태어난 날로 보는 타고난 성격과 인생 흐름</span></div>
+      <div><b>오늘 · 신년운세</b><span>오늘 조심할 것, 2027년 잡아야 할 달</span></div>
+      <div><b>궁합</b><span>연인 · 가족 · 직장 동료 · 최애와 맞는 점</span></div>
+      <div><b>관상 · 타로 · 성격</b><span>얼굴 사진, 카드 한 장, 간단한 질문으로</span></div>
+    </div>
     <div class="trust"><span>절기·경도 보정</span><span>얼굴 4,961명 비교</span><span>기록은 내 기기에만</span></div>
     <p class="langbar">🌐 <a href="en.html?lang=en">English</a> · <a href="en.html?lang=ja">日本語</a> · <a href="en.html?lang=zh">中文</a> · <a href="en.html?lang=hi">हिन्दी</a></p>
   </header>
@@ -297,7 +314,7 @@
     <div id="tOut"></div>
   </section>
 
-  <footer><span class="stamp">命</span><br>재미로 보는 운세이며, 중요한 결정은 스스로 판단하세요. 입력한 정보와 사진은 이 기기 밖으로 보내지 않아요.<br><a href="legal.html">이용약관 · 환불정책 · 사업자 정보</a> · <a href="stats.html" rel="nofollow">관리자</a><br>도시 데이터: GeoNames (CC BY 4.0) · 얼굴 분석: MediaPipe (Apache-2.0) · 타로 그림: Rider-Waite-Smith (1909, 퍼블릭 도메인)</footer>
+  <footer><b style="font:700 15px Cinzel,serif;letter-spacing:.12em;color:var(--gold2)">FATETOK</b><br>재미로 보는 운세이며, 중요한 결정은 스스로 판단하세요. 입력한 정보와 사진은 이 기기 밖으로 보내지 않아요.<br><a href="legal.html">이용약관 · 환불정책 · 사업자 정보</a> · <a href="stats.html" rel="nofollow">관리자</a><br>도시 데이터: GeoNames (CC BY 4.0) · 얼굴 분석: MediaPipe (Apache-2.0) · 타로 그림: Rider-Waite-Smith (1909, 퍼블릭 도메인)</footer>
 </main>
 
 <script src="vendor/lunar.js"></script>
