@@ -118,6 +118,7 @@
   .bfq small { color:var(--gold); font-family:var(--serif); letter-spacing:.1em; } .bfq p { font-size:21px; line-height:1.5; margin:10px 0 0; font-family:var(--serif); }
   .bfopts { display:grid; gap:8px; } .bfopts button { padding:15px; font-size:16px; border-radius:12px; color:var(--ink); background:rgba(201,164,92,calc(.04 + var(--k)*.05)); border:1px solid rgba(201,164,92,calc(.12 + var(--k)*.08)); }
   .bfopts button[aria-checked="true"] { background:linear-gradient(180deg,#f1dca6,#c9a45c); color:#1a140a; border-color:transparent; }
+  .frow { display:flex; gap:8px; align-items:center; margin:8px 0; } .frow select { flex:0 0 auto; width:auto; } .frow input { flex:1; margin:0; }
   .bfback { margin-top:14px; } .bftype { font-family:var(--serif); font-size:44px; letter-spacing:.12em; color:var(--gold2); margin:4px 0; }
   .bfprog { position:sticky; top:58px; z-index:4; display:flex; align-items:center; gap:10px; background:rgba(13,12,11,.9); padding:8px 0; } .bfprog span { flex:1; height:3px; background:rgba(236,229,214,.1); border-radius:2px; } .bfprog i { display:block; height:100%; width:0; background:var(--gold); transition:width .3s; border-radius:2px; }
   /* 궁합·기타 */
@@ -183,6 +184,7 @@
   <nav role="tablist">
     <button role="tab" data-tab="today">오늘의 운세</button>
     <button role="tab" data-tab="newyear" id="nyTab">신년운세</button>
+    <button role="tab" data-tab="family">🧧 가족궁합</button>
     <button role="tab" data-tab="saju">사주풀이</button>
     <button role="tab" data-tab="face">관상</button>
     <button role="tab" data-tab="love">연애·궁합</button>
@@ -236,6 +238,15 @@
     <p class="err" id="wErr" role="alert"></p>
     <div id="workOut"></div>
     <div class="card" style="margin-top:28px">🔗 <b>동료에게 링크 보내기</b><br><small>링크를 연 사람이 자기 생일만 넣으면 둘의 업무 궁합이 바로 나와요.</small><button type="button" class="ghost" id="wLink">내 업무궁합 링크 만들기</button><small class="note" id="wLinkNote"></small></div>
+  </section>
+  <section id="family" class="tab" hidden>
+    <h2>설날 가족 궁합 <small>(누가 옆에 앉으면 좋을까)</small></h2>
+    <p class="note">가족 생일만 있으면 돼요. 이름은 묻지 않고, 가족 정보는 저장하지 않아요.</p>
+    <div id="fList"></div>
+    <button type="button" class="ghost" id="fAdd">+ 가족 추가</button>
+    <button type="button" class="primary" id="famBtn">가족 궁합 보기</button>
+    <p class="err" id="fErr" role="alert"></p>
+    <div id="famOut"></div>
   </section>
   <section id="today" class="tab" hidden></section>
 
@@ -295,7 +306,7 @@
 <script>
   const $ = id => document.getElementById(id);
   const tag = t => `<span class="tag t-${t}">${t}</span>`;
-  const NEEDS_BIRTH = ['saju', 'today', 'love', 'newyear', 'work'], SAVE = 'myeong.me', VISITS = 'myeong.visits', DONE = 'myeong.mission';
+  const NEEDS_BIRTH = ['saju', 'today', 'love', 'newyear', 'work', 'family'], SAVE = 'myeong.me', VISITS = 'myeong.visits', DONE = 'myeong.mission';
   let me = null, r = null, tab = 'today';
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const strip = t => String(t).replace(/<[^>]+>/g, '');
@@ -752,6 +763,45 @@
     $('wShare').onclick = () => drawCard({ title: `나와 ${name}의 업무 궁합`, big: `${x.score}점`, sub: x.verdict, file: `업무궁합-${x.score}.png`,
       body: [[cut(strip(x.how), 70), '#ece5d6', 42, 22], [cut(x.style, 60), '#a39a89', 38, 26]], foot: '우리 팀 궁합은? saju-eqf.pages.dev' });
     showTarot($('wTarot'), Reading.card('work', x), { kind: 'work', score: x.score, verdict: x.verdict }, `업무타로-${x.score}.jpg`);
+  };
+
+  // ── 설날 가족 궁합 ──
+  const FAM_ROLES = ['엄마', '아빠', '형제·자매', '배우자', '자녀', '할머니', '할아버지', '시댁·처가 어른', '기타 가족'];
+  const famRow = (role = '엄마') => {
+    const d = document.createElement('div'); d.className = 'frow';
+    d.innerHTML = `<select aria-label="관계">${FAM_ROLES.map(x => `<option${x === role ? ' selected' : ''}>${x}</option>`).join('')}</select><input type="date" min="1900-01-01" max="2100-12-31" aria-label="생년월일(양력)"><button type="button" class="linkbtn" aria-label="빼기">✕</button>`;
+    d.querySelector('button').onclick = () => { if ($('fList').children.length > 1) d.remove(); };
+    $('fList').append(d);
+  };
+  famRow('엄마'); famRow('아빠');
+  $('fAdd').onclick = () => { if ($('fList').children.length >= 6) return ($('fErr').textContent = '나 포함 7명까지 볼 수 있어요.'); famRow('형제·자매'); };
+  $('famBtn').onclick = async () => {
+    $('fErr').textContent = '';
+    const rows = [...$('fList').children].map(d => ({ role: d.querySelector('select').value, date: d.querySelector('input').value }));
+    if (rows.some(x => !x.date)) return ($('fErr').textContent = '가족 생년월일을 모두 넣어 주세요. 필요 없는 줄은 ✕로 빼세요.');
+    const cnt = {};
+    const people = [{ who: '나', chart: me }].concat(rows.map(x => {
+      cnt[x.role] = (cnt[x.role] || 0) + 1;
+      const [y, m, d] = x.date.split('-').map(Number);
+      // 일주 중심이라 시간·출생지·성별은 영향이 적음: 서울·시간 모름으로 세움
+      return { who: cnt[x.role] > 1 ? `${['', '', '둘째', '셋째', '넷째', '다섯째', '여섯째'][cnt[x.role]]} ${x.role}` : x.role, chart: Saju.chart({ year: y, month: m, day: d, place: { lon: 126.98, tz: 'Asia/Seoul' }, gender: 'M' }) };
+    }));
+    const f = Reading.family(people);
+    $('famBtn').disabled = true;
+    $('famOut').scrollIntoView({ behavior: 'smooth' });
+    await ritual($('famOut'), [`${people.length}명의 일주 세우는 중… ${people.map(p => p.chart.pillars.day).join(' · ')}`, `가족 ${f.pairs.length}쌍의 오행 상생·상극 보는 중…`,
+      '일지 합·충으로 부딪히는 자리 찾는 중…', '상차림·자리 배치 정하는 중…', '우리 집에 빠진 기운 찾는 중…'], 'saju', 6000);
+    $('famBtn').disabled = false;
+    const best = f.pairs.reduce((a, b) => (b.score > a.score ? b : a));
+    $('famOut').innerHTML = `<div class="card lead" style="text-align:center"><div class="score">${f.score}점</div><b>${f.verdict}</b><br><small>${people.map(p => p.who).join(' · ')}</small></div>
+      <h3>설날, 우리 집 역할</h3>${f.members.map(m => `<div class="card"><b>${esc(m.who)} · ${m.title}</b> <small>(${m.elKo} 기운)</small><br>${m.desc}</div>`).join('')}
+      <h3>🧧 이번 설 이렇게 하세요</h3>${f.tips.map(t => `<p>${t}</p>`).join('')}
+      <div class="card"><b>🎁 선물 추천</b><br>${f.gift.text}</div>
+      <h3>둘씩 보면</h3>${f.pairs.map(p => `<p><b>${p.a} × ${p.b}</b> ${p.score}점 · ${p.text}</p>`).join('')}
+      ${whyBox(f.why)}
+      <button type="button" class="primary" id="fShare">📤 가족 궁합 카드 저장·공유</button>`;
+    $('fShare').onclick = () => drawCard({ title: '우리 집 설날 궁합', big: `${f.score}점`, sub: f.verdict, file: `가족궁합-${f.score}.png`,
+      body: [[cut(strip(f.tips[0]), 70), '#ece5d6', 42, 22], [`찰떡 콤비: ${best.a} × ${best.b}`, '#e8cf96', 40, 26], [cut(strip(f.gift.text), 60), '#a39a89', 36, 28]], foot: '우리 집 궁합은? saju-eqf.pages.dev' });
   };
 
   // ── 타로 ──

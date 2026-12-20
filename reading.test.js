@@ -141,3 +141,15 @@ test('궁합 타로 카드: 결과마다 30장 중 실제 있는 한 장', () =>
   assert.equal(R.card('love', { score: 50, codes: [] }).id, 'L14');
   assert.equal(R.card('work', { group: 4, ri: 0 }).name, '등불을 건네는 스승');
 });
+
+test('설날 가족 궁합: 점수·쌍·조언, 조사 괄호 없음', () => {
+  const c = (y, m, d) => S.chart({ year: y, month: m, day: d, place: { lon: 126.98, tz: 'Asia/Seoul' }, gender: 'M' });
+  for (let k = 0; k < 60; k++) {
+    const n = 2 + (k % 5), people = Array.from({ length: n }, (_, i) => ({ who: ['나', '엄마', '아빠', '형제·자매', '할머니', '둘째 형제·자매'][i], chart: c(1940 + ((k * 7 + i * 13) % 70), 1 + ((k + i * 5) % 12), 1 + ((k * 3 + i * 11) % 28)) }));
+    const f = R.family(people);
+    assert.ok(f.score >= 35 && f.score <= 95);
+    assert.equal(f.pairs.length, n * (n - 1) / 2);
+    assert.ok(f.tips.length && f.gift.text && f.why.length && f.verdict);
+    assert.ok(!/\((과|를|는|가)\)|쇠으로|물으로|불으로/.test(f.tips.join('') + f.gift.text));
+  }
+});

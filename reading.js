@@ -522,6 +522,62 @@
     return { score, verdict, main, lines, tenGod: tg, style: WSTYLE[d2[0]][0], how: WSTYLE[d2[0]][1], myStyle: WSTYLE[d1[0]][0], why: w, group: gi, ri };
   }
 
+  // ── 가족 궁합(설날·추석): 일간 오행끼리 상생·같음·상극 + 일지 합·충 ──
+  // people: [{ who: '나'|'엄마'…, chart }]
+  const FAM_ROLE = {
+    木: [['판 벌이는 기획자', '가족여행이든 모임이든 이 사람이 먼저 꺼냅니다. 일정은 이 사람에게 맡기세요.'], ['응원단장', '누가 힘들다고 하면 제일 먼저 편을 들어 줍니다. 이 사람 앞에서는 고민을 꺼내도 됩니다.'], ['앞장서는 맏이 기질', '나이와 상관없이 집안일에 먼저 나섭니다. 고맙다는 말을 꼭 해 주세요.']],
+    火: [['분위기 메이커', '이 사람이 웃으면 상이 밝아집니다. 대신 기분이 상하면 온 집안이 압니다.'], ['말문 여는 사회자', '어색한 침묵을 못 참습니다. 화제는 이 사람이 열고 다른 사람이 받아 주세요.'], ['잔칫상의 불씨', '명절을 명절답게 만드는 사람입니다. 사진은 이 사람이 찍게 하세요.']],
+    土: [['중재자', '싸움이 나면 가운데 앉는 사람입니다. 이 사람이 지치지 않게 일을 나눠 주세요.'], ['밥상 지킴이', '누가 밥을 덜 먹었는지까지 챙깁니다. 설거지만큼은 이 사람 몫에서 빼 주세요.'], ['모두의 대나무숲', '다들 이 사람에게 속얘기를 합니다. 정작 본인 얘기는 아무도 묻지 않습니다.']],
+    金: [['원칙 담당', '맞는 말을 합니다. 문제는 그 말을 명절에 한다는 겁니다. 잔소리는 한 번만.'], ['결단하는 집사', '용돈, 차례 순서, 귀가 시간을 정리하는 사람입니다. 정해 주면 다들 편해집니다.'], ['가계부 감사관', '돈 이야기에 날카롭습니다. 선물 가격 이야기는 이 사람 앞에서 꺼내지 마세요.']],
+    水: [['눈치 빠른 해결사', '분위기가 틀어지는 걸 제일 먼저 압니다. 조용히 화제를 돌리는 것도 이 사람입니다.'], ['속마음 통역사', '말하지 않은 서운함까지 읽습니다. 가족끼리 오해가 생기면 이 사람에게 물어보세요.'], ['조용한 전략가', '말수는 적지만 집안의 큰 결정에 결정적인 한마디를 합니다.']]
+  };
+  // 상극 관계에서 '누르는 쪽' 오행이 잘 꺼내는 잔소리 주제
+  const FAM_TOPIC = { 金: '진로·이직·결혼 이야기', 水: '지난 서운함을 꺼내는 이야기', 木: '돈·집 문제', 火: '정치·회사 이야기', 土: '생활습관·건강 잔소리' };
+  const FAM_GIFT = { 木: ['화분이나 차(茶) 세트', '나무 기운'], 火: ['빨간 봉투에 넣은 용돈, 향초', '불 기운'], 土: ['떡·한과 세트', '흙 기운'], 金: ['수저 세트나 금속 소품', '쇠 기운'], 水: ['식혜·전통 음료 세트', '물 기운'] };
+  function famPair(a, b) {
+    const ea = elOfGan(a.chart.pillars.day[0]), eb = elOfGan(b.chart.pillars.day[0]), ia = ELS.indexOf(ea), ib = ELS.indexOf(eb);
+    const za = a.chart.pillars.day[1], zb = b.chart.pillars.day[1];
+    let score = 60, kind;
+    if (ea === eb) { score += 6; kind = 'same'; }
+    else if ((ia + 1) % 5 === ib || (ib + 1) % 5 === ia) { score += 14; kind = 'gen'; }
+    else { score -= 10; kind = 'ctrl'; }
+    const he = LIUHE[za] === zb, ch = clash(za, zb);
+    if (he) score += 8;
+    if (ch) score -= 10;
+    // 상극이면 누가 누르는 쪽인지(누르는 쪽 = 상생 순서로 두 칸 앞)
+    const boss = kind === 'ctrl' ? ((ia + 2) % 5 === ib ? a : b) : null;
+    return { a, b, score: Math.max(35, Math.min(95, score)), kind, he, ch, boss };
+  }
+  function family(people) {
+    const seed = people.map(p => p.chart.pillars.day + p.who).join('');
+    const members = people.map((p, i) => {
+      const e = elOfGan(p.chart.pillars.day[0]), [title, desc] = V.pick(FAM_ROLE[e], seed + i, 'fr' + p.who);
+      return { who: p.who, el: e, elKo: EL_KO[e], title, desc };
+    });
+    const pairs = [];
+    for (let i = 0; i < people.length; i++) for (let j = i + 1; j < people.length; j++) pairs.push(famPair(people[i], people[j]));
+    pairs.sort((x, y) => y.score - x.score);
+    const score = Math.round(pairs.reduce((n, p) => n + p.score, 0) / pairs.length);
+    const verdict = score >= 80 ? '웃음이 끊이지 않는 명절' : score >= 68 ? '무난하게 따뜻한 명절' : score >= 56 ? '자리 배치가 중요한 명절' : '선만 지키면 평화로운 명절';
+    const best = pairs[0], tense = pairs[pairs.length - 1];
+    const KIND = { gen: '서로 기운을 살려 주는 사이', same: '말은 잘 통하지만 고집도 닮은 사이', ctrl: '부딪히기 쉬운 사이' };
+    const pairText = p => `${KIND[p.kind]}${p.he ? ', 같이 있으면 편해지는 합까지 있습니다' : ''}${p.ch ? ', 다만 생활 리듬이 엇갈립니다' : ''}.`;
+    const tips = [`<b>${V.josa(best.a.who, '과와')}</b> <b>${best.b.who}</b>에게 장보기나 전 부치기를 같이 맡기세요. ${pairText(best)}`];
+    if (tense !== best && tense.score < 66) {
+      const boss = tense.boss || tense.a, other = boss === tense.a ? tense.b : tense.a, be = elOfGan(boss.chart.pillars.day[0]);
+      const bridgeEl = ELS[(ELS.indexOf(be) + 1) % 5], bridge = members.find(m => m.el === bridgeEl && m.who !== boss.who && m.who !== other.who);
+      tips.push(`<b>${V.josa(boss.who, '과와')}</b> <b>${V.josa(other.who, '은는')}</b> 나란히 앉히지 마세요. ${pairText(tense)} 특히 ${boss.who} 쪽에서 <b>${FAM_TOPIC[be]}</b>가 나오기 쉬우니 미리 화제를 정해 두세요.`
+        + (bridge ? ` 둘 사이에는 <b>${bridge.who}</b>를 앉히면 풀립니다(${EL_KO[be]}→${EL_KO[bridgeEl]}→${EL_KO[elOfGan(other.chart.pillars.day[0])]}${elOfGan(other.chart.pillars.day[0]) === '土' ? '으로' : '로'} 기운이 이어짐).` : ' 둘 사이에 덕담이나 음식 이야기를 끼워 넣으세요.'));
+    }
+    const have = new Set(members.map(m => m.el)), miss = [...ELS].filter(e => !have.has(e));
+    const giftEl = miss.length ? miss[V.hash(seed) % miss.length] : ELS[ELS.indexOf(members[0].el)];
+    const gift = { el: giftEl, item: FAM_GIFT[giftEl][0],
+      text: miss.length ? `우리 집에는 <b>${FAM_GIFT[giftEl][1]}</b>이 없습니다. 이번 설 선물로 <b>${V.josa(FAM_GIFT[giftEl][0], '을를')}</b> 준비하면 빈자리를 채웁니다.`
+        : `다섯 기운이 다 있는 집입니다. 선물은 <b>${FAM_GIFT[giftEl][0]}</b>이면 무난합니다.` };
+    return { score, verdict, members, pairs: pairs.map(p => ({ a: p.a.who, b: p.b.who, score: p.score, kind: p.kind, text: pairText(p) })), tips, gift,
+      why: pairs.map(p => `${p.a.who} ${p.a.chart.pillars.day}(${EL_KO[elOfGan(p.a.chart.pillars.day[0])]}) · ${p.b.who} ${p.b.chart.pillars.day}(${EL_KO[elOfGan(p.b.chart.pillars.day[0])]}): ${{ gen: '상생', same: '같은 오행', ctrl: '상극' }[p.kind]}${p.he ? ' + 일지 육합' : ''}${p.ch ? ' + 일지 충' : ''} → ${p.score}점`) };
+  }
+
   // ── 궁합 타로 카드: 결과에 따라 30장 중 한 장 (img/cards/L01~L15, W01~W15) ──
   // [이름, 한 줄 뜻] — 연애: 코드(합·충·채움…) × 70점 이상/미만, 90점 이상은 L15
   const LOVE_CARDS = [
@@ -550,5 +606,5 @@
     return { id: 'L' + pad2(i + 1), no: i + 1, name: LOVE_CARDS[i][0], mean: LOVE_CARDS[i][1] };
   }
 
-  return { tenGod, analyze, read, today, match, work, card, why, base, say, baseSay, ROLES, tone, yearGZ, monthGZ, josa, scene, stage, slots, LOVE_STYLE };
+  return { tenGod, analyze, read, today, match, work, family, card, why, base, say, baseSay, ROLES, tone, yearGZ, monthGZ, josa, scene, stage, slots, LOVE_STYLE };
 });
