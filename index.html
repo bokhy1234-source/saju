@@ -213,6 +213,7 @@
     <button role="tab" data-tab="love"><i>💞</i>연애궁합</button>
     <button role="tab" data-tab="work"><i>💼</i>업무궁합</button>
     <button role="tab" data-href="en.html?lang=ko&amp;mode=kpop"><i>🎤</i>최애궁합</button>
+    <button role="tab" data-tab="taegil"><i>🗓️</i>택일</button>
     <button role="tab" data-tab="tarot"><i>🃏</i>타로</button>
     <button role="tab" data-tab="bigfive"><i>🧠</i>성격검사</button>
   </nav>
@@ -274,6 +275,17 @@
     <div id="famOut"></div>
   </section>
   <section id="today" class="tab" hidden></section>
+  <section id="taegil" class="tab" hidden>
+    <h2>택일 <small>(이사 · 결혼 날짜 고르기)</small></h2>
+    <p class="note">전통 책력으로 본 좋은 날과, 연구·통계로 확인된 현실 요인(비용·하객·날씨)을 나눠서 보여 드려요.</p>
+    <div class="choice"><label><input type="radio" name="tk" value="move" checked>이사</label><label><input type="radio" name="tk" value="wedding">결혼</label></div>
+    <div id="tPart" hidden><label for="tDate">배우자 생년월일 (양력 · 넣으면 두 사람 모두 봐요)</label><input id="tDate" type="date" min="1900-01-01" max="2100-12-31"></div>
+    <label for="tFrom">언제부터 찾을까요</label><input id="tFrom" type="date" min="2020-01-01" max="2100-12-31">
+    <label for="tSpan">얼마 동안</label><select id="tSpan"><option value="30">1개월</option><option value="90" selected>3개월</option><option value="180">6개월</option><option value="365">1년</option></select>
+    <button type="button" class="primary" id="tBtn">좋은 날 찾기</button>
+    <p class="err" id="tErr" role="alert"></p>
+    <div id="tOut"></div>
+  </section>
 
   <section id="face" class="tab" hidden>
     <h2>관상 보기</h2>
@@ -330,10 +342,11 @@
 <script src="invite.js"></script>
 <script src="stat.js"></script>
 <script src="pay.js"></script>
+<script src="taegil.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tag = t => `<span class="tag t-${t}">${t}</span>`;
-  const NEEDS_BIRTH = ['saju', 'today', 'love', 'newyear', 'work', 'family'], SAVE = 'myeong.me', VISITS = 'myeong.visits', DONE = 'myeong.mission';
+  const NEEDS_BIRTH = ['saju', 'today', 'love', 'newyear', 'work', 'family', 'taegil'], SAVE = 'myeong.me', VISITS = 'myeong.visits', DONE = 'myeong.mission';
   let me = null, r = null, tab = 'today';
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const strip = t => String(t).replace(/<[^>]+>/g, '');
@@ -493,6 +506,7 @@
     if (name === 'today') renderToday();
     if (name === 'love') renderLove();
     if (name === 'newyear') renderNewYear();
+    if (name === 'taegil') renderTaegil();
     if (inv && !inv.done && name === inv.k) {
       inv.done = true; $('invBanner').hidden = true;
       if (name === 'love') { $('pDate').value = inv.date; document.querySelector(`[name=pg][value=${inv.g}]`).checked = true; $('matchBtn').click(); }
@@ -585,6 +599,32 @@
     return { streak: n, total: v.length };
   }
   const WD = '일월화수목금토';
+  function renderTaegil() {
+    const kind = () => document.querySelector('[name=tk]:checked').value;
+    if (!$('tFrom').value) $('tFrom').value = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    document.querySelectorAll('[name=tk]').forEach(x => x.onchange = () => { $('tPart').hidden = kind() !== 'wedding'; $('tOut').innerHTML = ''; });
+    $('tBtn').onclick = () => {
+      $('tErr').textContent = '';
+      const people = [{ tti: me.pillars.year[1], day: me.pillars.day[1] }], k = kind();
+      if (k === 'wedding' && $('tDate').value) { const [y, m, d] = $('tDate').value.split('-').map(Number); people.push(Taegil.person(y, m, d)); }
+      if (!$('tFrom').value) return ($('tErr').textContent = '시작 날짜를 골라 주세요');
+      const list = Taegil.find(k, $('tFrom').value, +$('tSpan').value, people);
+      track('taegil_' + k);
+      const dot = (n, max) => '●'.repeat(Math.max(0, Math.min(max, n))) + '○'.repeat(max - Math.max(0, Math.min(max, n)));
+      const li = (a, c) => a.map(x => `<li style="color:${c}">${x}</li>`).join('');
+      const ttis = people.map(p => Taegil.TTI[Taegil.ZHI.indexOf(p.tti)] + '띠').join(' · ');
+      $('tOut').innerHTML = (list.length ? `<p class="note">${ttis} 기준 · 그날 기운이 ${people.length > 1 ? '두 사람' : '내'} 띠와 정면으로 부딪히는 날과 책력에 '하지 말라'고 적힌 날은 뺐어요.</p>` +
+        list.slice(0, 6).map((x, n) => `<div class="card"><b style="font:700 19px var(--serif);color:var(--gold2)">${n + 1}. ${x.date.replace(/-/g, '.')} (${x.wd})</b> <small class="note">음력 ${x.lunar}</small>
+          <div style="margin:8px 0 4px;font-size:13px">전통 <span style="color:var(--gold2)">${dot(x.t, 6)}</span> · 현실 <span style="color:var(--up)">${dot(x.r + 2, 4)}</span></div>
+          <ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.6">${li(x.trad, 'var(--ink)')}${li(x.real, 'var(--up)')}${li(x.warn, 'var(--sub)')}</ul></div>`).join('')
+        : '<div class="card">이 기간엔 조건에 맞는 날이 없어요. 기간을 늘려 보세요.</div>') +
+        `<details class="card"><summary><b>이 추천의 근거</b> (연구·통계)</summary>
+          <p style="font-size:14px;line-height:1.7">솔직하게 말하면, <b>길일에 결혼·이사하면 결과가 좋아진다는 연구는 없어요.</b> 그래서 전통 점수와 현실 점수를 나눴어요.<br>
+          · <b>전통 점수</b>: 옛 책력(通書)의 宜忌, 띠 충·합, 손 없는 날. 많은 사람이 믿고 따르는 기준이라 가족 설득엔 의미가 있어요.<br>
+          · <b>현실 점수</b>: 아래 연구·자료로 확인된 것만 넣었어요. 비용, 하객 수, 날씨.</p>
+          <ol style="font-size:13px;line-height:1.6;padding-left:18px">${Taegil.SOURCES.map(([t, d, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${t}</a><br><span class="note">${d}</span></li>`).join('')}</ol></details>`;
+    };
+  }
   function renderToday() {
     const now = new Date(), t = Daily.daily(me, now), wk = Daily.week(me, now, 7), v = visit(t.date);
     let done = false; try { done = localStorage.getItem(DONE) === t.date; } catch (x) { /* 무시 */ }
