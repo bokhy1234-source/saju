@@ -284,7 +284,7 @@
     <label for="tSpan">얼마 동안</label><select id="tSpan"><option value="30">1개월</option><option value="90" selected>3개월</option><option value="180">6개월</option><option value="365">1년</option></select>
     <button type="button" class="primary" id="tBtn">좋은 날 찾기</button>
     <p class="err" id="tErr" role="alert"></p>
-    <div id="tOut"></div>
+    <div id="tgOut"></div>
   </section>
 
   <section id="face" class="tab" hidden>
@@ -602,7 +602,7 @@
   function renderTaegil() {
     const kind = () => document.querySelector('[name=tk]:checked').value;
     if (!$('tFrom').value) $('tFrom').value = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-    document.querySelectorAll('[name=tk]').forEach(x => x.onchange = () => { $('tPart').hidden = kind() !== 'wedding'; $('tOut').innerHTML = ''; });
+    document.querySelectorAll('[name=tk]').forEach(x => x.onchange = () => { $('tPart').hidden = kind() !== 'wedding'; $('tgOut').innerHTML = ''; });
     $('tBtn').onclick = () => {
       $('tErr').textContent = '';
       const people = [{ tti: me.pillars.year[1], day: me.pillars.day[1] }], k = kind();
@@ -613,7 +613,7 @@
       const dot = (n, max) => '●'.repeat(Math.max(0, Math.min(max, n))) + '○'.repeat(max - Math.max(0, Math.min(max, n)));
       const li = (a, c) => a.map(x => `<li style="color:${c}">${x}</li>`).join('');
       const ttis = people.map(p => Taegil.TTI[Taegil.ZHI.indexOf(p.tti)] + '띠').join(' · ');
-      $('tOut').innerHTML = (list.length ? `<p class="note">${ttis} 기준 · 그날 기운이 ${people.length > 1 ? '두 사람' : '내'} 띠와 정면으로 부딪히는 날과 책력에 '하지 말라'고 적힌 날은 뺐어요.</p>` +
+      $('tgOut').innerHTML = (list.length ? `<p class="note">${ttis} 기준 · 그날 기운이 ${people.length > 1 ? '두 사람' : '내'} 띠와 정면으로 부딪히는 날과 책력에 '하지 말라'고 적힌 날은 뺐어요.</p>` +
         list.slice(0, 6).map((x, n) => `<div class="card"><b style="font:700 19px var(--serif);color:var(--gold2)">${n + 1}. ${x.date.replace(/-/g, '.')} (${x.wd})</b> <small class="note">음력 ${x.lunar}</small>
           <div style="margin:8px 0 4px;font-size:13px">전통 <span style="color:var(--gold2)">${dot(x.t, 6)}</span> · 현실 <span style="color:var(--up)">${dot(x.r + 2, 4)}</span></div>
           <ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.6">${li(x.trad, 'var(--ink)')}${li(x.real, 'var(--up)')}${li(x.warn, 'var(--sub)')}</ul></div>`).join('')
