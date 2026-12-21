@@ -60,7 +60,37 @@ async function global(lang, font, l) {
   text(g, l[0], 150, 44, '#c9a45c', 900, FF); text(g, l[1], 235, l[1].length > 22 ? 52 : 64, '#ece5d6', 900, FF); text(g, l[2], 315, 40, '#ece5d6', 500, FF);
   text(g, l[3], 1100, 44, '#e8cf96', 900, FF); text(g, l[4], 1170, 36, '#9b9384', 500, FF); foot(g, 'fatetok.com/en'); return c;
 }
+function fact(no, big, bigColor, title, lines, src) {
+  const [c, g] = base();
+  text(g, no, 150, 40, '#c9a45c', 900);
+  text(g, big, 400, 190, bigColor, 900, S);
+  text(g, title, 560, 62, '#ece5d6', 900);
+  lines.forEach((l, i) => text(g, l, 680 + i * 66, 42, '#ece5d6', 500));
+  text(g, src, 1150, 28, '#9b9384', 500); foot(g); return c;
+}
+function tgCover() {
+  const [c, g] = base();
+  text(g, '2027 이사·결혼 날짜', 250, 70, '#ece5d6', 900);
+  text(g, '아무 날이나 잡으면', 380, 84, '#e8cf96', 900, S); text(g, '손해 보는 이유 3가지', 480, 84, '#e8cf96', 900, S);
+  text(g, '길일? 미신? 논문과 통계로 봤어요', 680, 44, '#c9a45c', 700);
+  text(g, '① 손 없는 날의 진짜 비용', 820, 44); text(g, '② 숫자 맞춘 결혼 날짜', 890, 44); text(g, '③ 하객 수와 결혼 생활', 960, 44);
+  text(g, '넘겨 보세요 →', 1120, 40); foot(g); return c;
+}
+function tgCta() {
+  const [c, g] = base();
+  text(g, '그래서, 언제가 좋을까?', 240, 70, '#ece5d6', 900);
+  text(g, '전통 길일 점수', 420, 58, '#e8cf96', 900, S); text(g, '+', 500, 58, '#c9a45c', 900); text(g, '비용·하객·날씨 현실 점수', 580, 58, '#5fb39a', 900, S);
+  text(g, '내 띠와 부딪히는 날은 빼고', 740, 46); text(g, '좋은 날만 골라 순위로 보여 줘요', 810, 46);
+  text(g, '택일 메뉴 · 무료', 980, 60, '#e0645a', 900);
+  text(g, '배우자 생일까지 넣으면 두 사람 모두 봐요', 1060, 36, '#9b9384', 500); foot(g); return c;
+}
 const POSTS = {
+  taegil: async () => [tgCover(),
+    fact('① 이사', '+30%', '#e0645a', '손 없는 날 이사 견적', ['손 없는 날엔 예약이 몰려', '견적이 보통 10~30% 비싸요', '평일·월 중순이 가장 싸요'], '출처: 이사업계 견적 자료(공공 통계 아님)'),
+    fact('② 결혼', '+36%', '#e0645a', '기념일·숫자 맞춘 날 결혼', ['밸런타인데이, 1/2/03 같은 날 결혼한 부부', '이혼 위험이 최대 36% 높았어요', '날짜 탓이 아니라 이런 날을 고른 이유 탓'], '출처: Kabátek & Ribar (2018), 네덜란드 혼인·이혼 기록'),
+    fact('③ 하객', '100명+', '#5fb39a', '하객이 많을수록', ['하객 100명 이상인 결혼식은', '이혼 위험이 더 낮게 나왔어요', '반대로 식 비용이 클수록 짧았어요'], '출처: Francis-Tan & Mialon (2015), 미국 3천여 명 조사 · 상관관계'),
+    tgCta()],
+
   love1: async () => [pickCover('연애 타로 한 장 고르세요', '지금 그 사람과 나, 어떤 인연일까?'),
     await reveal(1, 'L01', '해와 달', '처음 본 순간부터 서로를 비추는 인연', LOVE_TAG),
     await reveal(2, 'L13', '오작교', '다른 하늘의 두 사람이 만나는 다리', LOVE_TAG),
@@ -85,12 +115,12 @@ const POSTS = {
     await famCard(2, '다리 놓는 손', '한 사람이 가운데 앉으면 풀린다', '56~67점'),
     await famCard(3, '달빛 세배', '선을 지키면 평화가 온다', '55점 이하')],
 };
-window.make = async () => {
+window.make = async only => {
   const all = JSON.stringify(Object.keys(POSTS)) + document.querySelector('script').textContent;
   await Promise.all(['500', '900'].flatMap(w => ['Noto Sans JP', 'Noto Sans SC'].map(f => document.fonts.load(`${w} 40px "${f}"`, all))));
   await Promise.all(['500', '700', '900'].map(w => document.fonts.load(`${w} 40px "Noto Sans KR"`, all)).concat(['700', '900'].map(w => document.fonts.load(`${w} 40px "Noto Serif KR"`, all))));
   const out = {};
-  for (const [k, f] of Object.entries(POSTS)) out[k] = (await f()).map(c => c.toDataURL('image/jpeg', .9));
+  for (const [k, f] of Object.entries(POSTS)) if (!only || only.includes(k)) out[k] = (await f()).map(c => c.toDataURL('image/jpeg', .9));
   return out;
 };
 </script></body></html>
