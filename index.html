@@ -375,7 +375,8 @@
   const UID = (() => { let u = store.get('myeong.uid'); if (!Invite.valid(u)) { u = Invite.newId(); store.set('myeong.uid', u); } return u; })();
   const REF = (() => { const x = new URLSearchParams(location.search).get('r'); return Invite.valid(x) && x !== UID ? x : null; })();
   if (REF && !store.get('myeong.gift')) store.set('myeong.gift', REF); // 초대받은 사람은 신년운세 전체가 선물로 열림
-  if (!inv && new URLSearchParams(location.search).get('t') === 'newyear') tab = 'newyear';
+  const QT = new URLSearchParams(location.search).get('t');
+  if (!inv && QT && document.querySelector(`nav [data-tab="${CSS.escape(QT)}"]`)) tab = QT; // ?t=taegil 처럼 메뉴 바로 열기
   // 초대받은 사람이 처음 결과를 보면 한 번만 서버에 알림(서버가 꺼져 있으면 조용히 넘어감)
   const sendInvite = () => {
     if (!REF || store.get('myeong.sent')) return;
@@ -1076,6 +1077,14 @@
       if (!s && (s = JSON.parse(sessionStorage.getItem(PAYME)))) $('remember').checked = false; // 기억하기를 안 켰던 사람은 계속 저장 안 함
       sessionStorage.removeItem(PAYME);
     } catch (x) { s = null; }
+    // 인스타·DM 링크로 생일이 같이 오면 그걸로 바로 결과: ?b=19900515&g=F&h=14 (h는 0~23시, 없으면 모름)
+    const U = new URLSearchParams(location.search), b = (U.get('b') || '').replace(/\D/g, ''), ug = (U.get('g') || '').toUpperCase();
+    if (b.length === 8 && (ug === 'F' || ug === 'M')) {
+      const h = parseInt(U.get('h'), 10), slot = 2 * Math.floor((h + 1) / 2);
+      s = { ...(s || {}), date: `${b.slice(0, 4)}-${b.slice(4, 6)}-${b.slice(6)}`, g: ug, place: KOREA,
+        hour: !(h >= 0 && h <= 23) ? '' : h === 23 ? '23:30' : slot === 0 ? '0:30' : `${slot}:00` };
+      history.replaceState(null, '', location.pathname + (QT ? '?t=' + QT : '')); // 생일이 주소창·공유에 남지 않게
+    }
     if (s && s.date && s.place && s.g) {
       $('date').value = s.date; $('hour').value = s.hour || ''; place = s.place; $('place').value = s.place.name === '한국' ? '' : s.place.name;
       document.querySelector(`[name=g][value=${s.g}]`).checked = true; $('loveSt').value = s.love || '솔로'; $('job').value = s.job || '';
