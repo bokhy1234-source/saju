@@ -2,3 +2,4 @@ node_modules/
 .dev.vars
 .wrangler/
 out/
+promo/reels/*-raw.mp4
