@@ -21,7 +21,7 @@
 <div id="out"></div>
 <script>
   const $ = id => document.getElementById(id);
-  const NAMES = { visit: '방문', pay_buy: '💳 결제 버튼', pay_free: '📤 초대로 열기', link_love: '연애 링크 보냄', link_work: '업무 링크 보냄', link_today: '오늘운세 비교 링크 보냄', vs_today: '오늘운세 비교 결과 봄' };
+  const NAMES = { visit: '방문', pay_buy: '💳 결제 버튼', pay_free: '📤 초대로 열기', link_love: '연애 링크 보냄', link_work: '업무 링크 보냄', link_today: '오늘운세 비교 링크 보냄', result_vs: '오늘운세 비교', result_pet: '반려동물 전생', tab_pet: '반려동물' };
   const GROUPS = [['한눈에', k => ['visit', 'pay_buy', 'pay_free'].includes(k)], ['어디서 왔나', k => k.startsWith('src_')], ['어느 탭을 열었나', k => k.startsWith('tab_')],
     ['결과까지 본 수', k => k.startsWith('result_')], ['카드 저장·공유', k => k.startsWith('share_') || k.startsWith('link_')]];
   $('key').value = localStorage.getItem('myeong.statkey') || '';

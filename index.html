@@ -215,6 +215,7 @@
     <button role="tab" data-href="en.html?lang=ko&amp;mode=kpop"><i>🎤</i>최애궁합</button>
     <button role="tab" data-tab="taegil"><i>🗓️</i>택일</button>
     <button role="tab" data-tab="tarot"><i>🃏</i>타로</button>
+    <button role="tab" data-tab="pet"><i>🐾</i>반려동물</button>
     <button role="tab" data-tab="bigfive"><i>🧠</i>성격검사</button>
   </nav>
 
@@ -290,6 +291,21 @@
     <div id="tgOut"></div>
   </section>
 
+  <section id="pet" class="tab" hidden>
+    <h2>우리 전생에 무슨 사이였을까 <small>(나와 반려동물)</small></h2>
+    <label for="petName">반려동물 이름</label><input id="petName" maxlength="10" autocomplete="off" placeholder="예: 둥둥이">
+    <label for="petKind">어떤 아이인가요</label><select id="petKind"><option value="cat">고양이</option><option value="dog">강아지</option><option value="etc">다른 친구</option></select>
+    <label for="petDate">태어난 날 (모르면 처음 만난 날)</label><input id="petDate" type="date" min="1980-01-01" max="2100-12-31">
+    <div class="pick">
+      <label class="ghost"><span id="petMeLb">🙂 내 사진 (선택)</span><input id="petMe" type="file" accept="image/*" hidden></label>
+      <label class="ghost"><span id="petPicLb">🐾 아이 사진 (선택)</span><input id="petPic" type="file" accept="image/*" hidden></label>
+    </div>
+    <p class="note">사진은 이 기기 안에서 카드를 만들 때만 쓰고 어디에도 보내지 않아요.</p>
+    <button type="button" class="primary" id="petBtn">전생 인연 보기</button>
+    <p class="err" id="petErr" role="alert"></p>
+    <div id="petOut"></div>
+  </section>
+
   <section id="face" class="tab" hidden>
     <h2>관상 보기</h2>
     <p>정면을 보고, <b>웃지 않은 얼굴</b>로, 밝은 곳에서 찍은 사진이 가장 정확해요.</p>
@@ -347,10 +363,11 @@
 <script src="stat.js"></script>
 <script src="pay.js"></script>
 <script src="taegil.js"></script>
+<script src="pastlife.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tag = t => `<span class="tag t-${t}">${t}</span>`;
-  const NEEDS_BIRTH = ['saju', 'today', 'love', 'newyear', 'work', 'family', 'taegil'], SAVE = 'myeong.me', VISITS = 'myeong.visits', DONE = 'myeong.mission';
+  const NEEDS_BIRTH = ['saju', 'today', 'love', 'newyear', 'work', 'family', 'taegil', 'pet'], SAVE = 'myeong.me', VISITS = 'myeong.visits', DONE = 'myeong.mission';
   let me = null, r = null, tab = 'today';
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const strip = t => String(t).replace(/<[^>]+>/g, '');
@@ -424,7 +441,7 @@
     if (!need || me) { $(name).hidden = false; render(name); }
   }
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => (b.dataset.href ? (location.href = b.dataset.href) : show(b.dataset.tab)));
-  $('forget').onclick = () => { try { [SAVE, VISITS, DONE].forEach(k => localStorage.removeItem(k)); } catch (x) { /* 무시 */ } location.reload(); };
+  $('forget').onclick = () => { try { [SAVE, VISITS, DONE, ...Object.keys(localStorage).filter(k => k.startsWith('myeong.lives.'))].forEach(k => localStorage.removeItem(k)); } catch (x) { /* 무시 */ } location.reload(); };
   $('edit').onclick = () => { $('birth').hidden = false; $('meLine').hidden = true; document.querySelectorAll('.tab').forEach(s => (s.hidden = true)); };
 
   // ── 출생지 검색 ──
@@ -458,7 +475,7 @@
     if (!g) return fail('성별을 골라 주세요.');
     const [y, m, d] = $('date').value.split('-').map(Number), t = $('hour').value ? $('hour').value.split(':').map(Number) : null;
     try { me = Saju.chart({ year: y, month: m, day: d, hour: t ? t[0] : undefined, minute: t ? t[1] : 0, place, gender: g.value }); } catch (x) { return fail(x.message); }
-    ['matchOut', 'workOut', 'famOut', 'tgOut'].forEach(id => ($(id).innerHTML = '')); // 다른 사람으로 바꾸면 지난 사람 결과가 남지 않게
+    ['matchOut', 'workOut', 'famOut', 'tgOut', 'petOut'].forEach(id => ($(id).innerHTML = '')); // 다른 사람으로 바꾸면 지난 사람 결과가 남지 않게
     if ($('deck').children.length) renderTarot();
     const now = new Date();
     r = Reading.read(me, { now: now.getFullYear(), month: now.getMonth() + 1, pastChecks: Saju.pastChecks(me, now.getFullYear(), 6), status: { love: $('loveSt').value, job: $('job').value } });
@@ -617,6 +634,42 @@
     return { streak: n, total: v.length };
   }
   const WD = '일월화수목금토';
+  // ── 전생 인연 ──
+  const petPhotos = {}; // 이 화면을 떠나면 사라짐(저장·전송 안 함)
+  for (const [id, done] of [['petMe', '🙂 내 사진 ✅'], ['petPic', '🐾 아이 사진 ✅']]) $(id).onchange = async () => {
+    const file = $(id).files[0];
+    if (!file) return;
+    $('petErr').textContent = '';
+    try { petPhotos[id] = await loadPhoto(file, new Image()); $(id + 'Lb').textContent = done; }
+    catch (x) { $('petErr').textContent = x.message === 'heic' ? '아이폰 HEIC 사진이라 이 브라우저에서 열 수 없어요. JPG로 저장해서 골라 주세요.' : FACE_ERR.decode; }
+  };
+  $('petBtn').onclick = () => {
+    const name = $('petName').value.trim(), dt = $('petDate').value;
+    $('petErr').textContent = !name ? '이름을 넣어 주세요.' : !dt ? '태어난 날이나 처음 만난 날을 넣어 주세요.' : '';
+    if (!name || !dt) return;
+    const [year, month, day] = dt.split('-').map(Number), kind = $('petKind').value;
+    let pet;
+    try { pet = Saju.chart({ year, month, day, place: KOREA, gender: 'F' }); } // 성별은 이 풀이에 안 쓰임
+    catch (e) { return ($('petErr').textContent = e.message); }
+    track('result_pet');
+    // 몇 번째 전생까지 봤는지 이 기기에 기억 → 다음에 와도 이어서 새 이야기
+    const key = 'myeong.lives.' + [me.input.year, me.input.month, me.input.day, dt].join('-'), n = +store.get(key) || 0, x = PastLife.read(me, pet, { kind, n });
+    store.set(key, n + 1);
+    $('petOut').innerHTML = `<div class="card lead"><small>${n + 1}번째 전생 · ${x.age}</small><br><b style="font-size:24px">${x.title}</b><br>인연의 깊이 <b>${x.score}점</b></div>
+      <div class="card story"><p>${x.scene}이었습니다.</p><p>나는 <b>${x.mine}</b>, ${esc(Vary.josa(name, '은는'))} <b>${x.theirs}</b>${Vary.josa(x.theirs, ['이었습니다', '였습니다']).slice(x.theirs.length)}. ${x.meet}</p>
+        <p>${x.story}</p><p>${x.trial}</p><p>${x.part}</p><p class="saying">“${x.promise}.”</p><p>${x.again}</p><p>${x.bond}</p>
+        <p>🐾 <b>전생의 흔적</b>: ${x.trace}. 혹시 ${esc(name)}도 그런가요?</p></div>
+      <button type="button" class="primary" id="petShare">📤 전생 인연 카드 저장·공유</button>
+      <button type="button" class="ghost" id="petNext">🔄 또 다른 전생 보기</button>
+      <p class="note">두 생일의 글자 관계(${x.god})로 고른, 재미로 보는 이야기예요.</p>`;
+    $('petNext').onclick = () => $('petBtn').click();
+    $('petShare').onclick = () => {
+      const photos = ['petMe', 'petPic'].map(k => petPhotos[k]).filter(Boolean);
+      drawCard({ title: `나와 ${name}의 ${n + 1}번째 전생`, big: `${x.score}점`, photos: photos.length ? photos : null, sub: x.title, file: '전생인연.jpg', foot: '우리 애는 전생에 누구? fatetok.com',
+        body: [[`나: ${x.mine}`, '#e8cf96', 42, 24], [`${name}: ${x.theirs}`, '#e8cf96', 42, 24], [x.story, '#ece5d6', 38, 26], [`“${x.promise}.”`, '#e8cf96', 40, 24]] });
+    };
+    $('petOut').scrollIntoView({ behavior: 'smooth' });
+  };
   function renderTaegil() {
     const kind = () => document.querySelector('[name=tk]:checked').value;
     const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
@@ -647,7 +700,7 @@
   }
   function vsCard(t) {
     if (!VS) return '';
-    track('vs_today');
+    track('result_vs');
     $('invBanner').hidden = true;
     const mine = VS.ago ? Daily.daily(me, VS.date) : t, v = Daily.versus(mine, VS);
     const row = (n, a, b) => `<tr><th scope="row">${n}</th><td${a > b ? ' class="win"' : ''}>${a}</td><td${b > a ? ' class="win"' : ''}>${b}</td></tr>`;
@@ -710,7 +763,12 @@
     g.fillStyle = '#ece5d6'; g.textAlign = 'center';
     if (o.bg) { g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 18; }
     g.font = `600 44px ${F}`; g.fillText(o.title, 540, 160);
-    g.fillStyle = o.bigColor || '#e8cf96'; g.font = `800 ${o.bigSize || 220}px ${F}`; g.fillText(o.big, 540, 430);
+    if (o.photos) o.photos.forEach((p, i) => { // 동그란 사진 1~2장(가운데를 정사각으로 잘라 넣음)
+      const R = 125, x = o.photos.length === 1 ? 540 : i ? 710 : 370, s = Math.min(p.width, p.height);
+      g.save(); g.beginPath(); g.arc(x, 320, R, 0, 7); g.clip(); g.drawImage(p, (p.width - s) / 2, (p.height - s) / 2, s, s, x - R, 320 - R, R * 2, R * 2); g.restore();
+      g.beginPath(); g.arc(x, 320, R, 0, 7); g.strokeStyle = '#e8cf96'; g.lineWidth = 6; g.stroke();
+    });
+    g.fillStyle = o.bigColor || '#e8cf96'; g.font = `800 ${o.bigSize || 220}px ${F}`; if (!o.photos) g.fillText(o.big, 540, 430);
     g.font = `700 60px ${F}`; g.fillText(o.sub, 540, 530);
     const wrap = (txt, y, max, lh) => { const words = strip(txt).split(' '); let line = ''; for (const w of words) { if ((line + w).length > max && line) { g.fillText(line.trim(), 540, y); y += lh; line = ''; } line += w + ' '; } g.fillText(line.trim(), 540, y); return y + lh; };
     let y = 650;
@@ -1015,8 +1073,8 @@
     return (landmarker = await FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: 'vendor/mediapipe/face_landmarker.task' }, numFaces: 1 }));
   }
   // 폰 사진(1200만 화소 등)은 그대로 넣으면 느리거나 멈춰서, 긴 변 1280px로 줄여 분석
-  async function loadPhoto(file) {
-    const url = URL.createObjectURL(file), img = $('photoImg');
+  async function loadPhoto(file, img = $('photoImg')) {
+    const url = URL.createObjectURL(file);
     img.src = url; img.hidden = false;
     try { await img.decode(); } catch (x) { img.hidden = true; throw new Error(/hei[cf]/i.test(file.type + file.name) ? 'heic' : 'decode'); }
     const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement('canvas');
