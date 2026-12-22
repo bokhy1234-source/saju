@@ -145,7 +145,7 @@
   .tbox { text-align:center; margin:14px 0; } .tcard { width:100%; max-width:380px; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.6); } .tmean { color:#e8cf96; }
   .ev { font-size:14px; line-height:1.7; color:var(--sub); border-left:2px solid var(--gold); padding:6px 0 6px 12px; margin:10px 0 14px; } .ev > span { color:var(--gold); font-weight:700; margin-right:6px; } .ev b { color:var(--ink); font-weight:600; }
   details.why { margin:8px 0 0; font-size:13.5px; } details.why summary { color:var(--gold); } details.why ul { margin:8px 0 0; padding-left:18px; color:var(--sub); } details.why li { margin:3px 0; font-family:ui-monospace,monospace; font-size:12.5px; }
-  .invite { border:1px solid var(--gold); } .row2 { display:flex; gap:8px; } .row2 > * { flex:1; }
+  .invite { border:1px solid var(--gold); } .vs table { width:100%; margin:12px 0; border-collapse:collapse; } .vs th { font-weight:500; text-align:left; } .vs th, .vs td { padding:6px 4px; } .vs thead th, .vs tbody td { text-align:center; } .vs .win { color:var(--gold2); font-weight:700; } .row2 { display:flex; gap:8px; } .row2 > * { flex:1; }
   .score { font:800 48px var(--serif); background:linear-gradient(180deg,#f7e7bd,#c9a45c); -webkit-background-clip:text; background-clip:text; color:transparent; }
   /* 타로 */
   .deck { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:14px 0; }
@@ -367,6 +367,8 @@
     if (!m || +m[1] < 1900 || +m[1] > 2100 || +m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31) return null;
     return { k, date: `${m[1]}-${m[2]}-${m[3]}`, g: m[4], done: false };
   })();
+  // 오늘의 운세 비교 링크: ?vs=날짜-점수들 (daily.js vsCode)
+  const VS = Daily.vsParse(new URLSearchParams(location.search).get('vs'));
   // 외국어 브라우저로 들어온 사람에게 다국어 궁합 페이지 안내(한국어 화면에서 길을 잃지 않게)
   if (!/^ko/i.test(navigator.language || 'ko')) $('langBanner').hidden = false;
   // 초대: 이 기기의 무작위 ID, 그리고 누가 보낸 링크(?r=)로 들어왔는지
@@ -386,6 +388,12 @@
   if (inv) {
     tab = inv.k;
     $('invBanner').innerHTML = `💌 <b>${inv.k === 'work' ? '같이 일하는 사람이 업무 궁합' : '누군가 당신과의 궁합'} 링크를 보냈어요.</b><br><small>아래에 내 생일을 넣으면 둘의 ${inv.k === 'work' ? '업무 ' : ''}궁합이 바로 나와요. 보낸 사람 생일은 링크에만 있고 저장하지 않아요.</small>`;
+    $('invBanner').hidden = false;
+  }
+
+  if (VS) {
+    tab = 'today';
+    $('invBanner').innerHTML = `☀️ <b>친구의 ${VS.ago ? `${VS.date.getMonth() + 1}월 ${VS.date.getDate()}일` : '오늘'} 운세는 ${VS.total}점!</b><br><small>내 생일을 넣으면 누가 더 운이 좋은지 바로 나와요. 무료예요.</small>`;
     $('invBanner').hidden = false;
   }
 
@@ -637,6 +645,16 @@
           <ol style="font-size:13px;line-height:1.6;padding-left:18px">${Taegil.SOURCES.map(([t, d, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${t}</a><br><span class="note">${d}</span></li>`).join('')}</ol></details>`;
     };
   }
+  function vsCard(t) {
+    if (!VS) return '';
+    track('vs_today');
+    $('invBanner').hidden = true;
+    const mine = VS.ago ? Daily.daily(me, VS.date) : t, v = Daily.versus(mine, VS);
+    const row = (n, a, b) => `<tr><th scope="row">${n}</th><td${a > b ? ' class="win"' : ''}>${a}</td><td${b > a ? ' class="win"' : ''}>${b}</td></tr>`;
+    return `<div class="card invite vs"><b>${VS.ago ? `${VS.date.getMonth() + 1}월 ${VS.date.getDate()}일, ` : '오늘은 '}${v.title}</b>
+      <table><thead><tr><td></td><th scope="col">나</th><th scope="col">친구</th></tr></thead><tbody>${row('총점', mine.total, VS.total)}${mine.cats.map((c, i) => row(c.name, c.score, VS.cats[i])).join('')}</tbody></table>
+      <small>${v.tip}</small></div>`;
+  }
   function renderToday() {
     const now = new Date(), t = Daily.daily(me, now), wk = Daily.week(me, now, 7), v = visit(t.date);
     let done = false; try { done = localStorage.getItem(DONE) === t.date; } catch (x) { /* 무시 */ }
@@ -647,6 +665,9 @@
       <h2>${now.getMonth() + 1}월 ${now.getDate()}일 (${WD[now.getDay()]}) 오늘의 운세</h2>
       <div class="card lead dscore"><div class="ring" style="--p:${t.total};--c:var(--${t.total >= 55 ? 'up' : 'down'})"><b>${t.total}</b><small>점</small></div>
         <div><span class="grade g${t.total >= 55 ? 'up' : 'dn'}">${t.grade}</span> ${t.gradeText}<br><b>${t.head}</b>${t.say ? ` ${t.say}` : ''}${t.note ? `<br><small>${t.note}</small>` : ''}</div></div>
+      ${vsCard(t)}
+      <button type="button" class="primary" id="vsBtn">${VS ? '🙌 내 점수도 친구에게 보내기' : '🙌 친구랑 오늘 운세 비교하기'}</button>
+      <p class="note" id="vsNote" role="status">링크에는 오늘 점수만 들어가요. 생일은 안 들어가요.</p>
       <h3>오늘의 이야기</h3>
       <div class="card story"><p>${t.story.title}</p><p>${t.story.scene}</p><p>${t.story.main}</p><p>${t.story.energy}</p>
         <p><b>오전</b> ${t.story.flow[0]}<br><b>오후</b> ${t.story.flow[1]}<br><b>저녁</b> ${t.story.flow[2]}</p>
@@ -667,6 +688,12 @@
       <p class="note" style="margin-top:24px">오늘의 운세는 오늘의 간지(일진 ${t.gz})가 내 사주의 중심 글자(일간)와 어떤 관계인지(${t.tenGod}), 나에게 필요한 기운인지, 그날의 기세(12운성 ${t.stage[0]})로 점수를 매깁니다. 시간대는 그날의 시주로 봅니다. 매일 자정에 바뀌어요.</p>`;
     $('mDone').onclick = () => { try { localStorage.setItem(DONE, t.date); } catch (x) { /* 무시 */ } $('mDone').textContent = '✅ 완료했어요'; $('mDone').disabled = true; };
     $('share').onclick = () => shareCard(t, now);
+    $('vsBtn').onclick = async () => {
+      track('link_today');
+      const url = `${location.origin}${location.pathname}?vs=${Daily.vsCode(t)}`, text = `오늘 내 운세 ${t.total}점! 너는 몇 점이야? 생일만 넣으면 바로 비교돼 (무료)`;
+      try { if (navigator.share) return await navigator.share({ title: '오늘의 운세 비교', text, url }); } catch (x) { return; }
+      try { await navigator.clipboard.writeText(`${text}\n${url}`); $('vsNote').textContent = '링크를 복사했어요. 카톡에 붙여 넣으세요.'; } catch (x) { $('vsNote').textContent = url; }
+    };
   }
   // 공유용 세로 카드(1080×1350) 그리기 → 공유 또는 저장
   // o: { title, big, bigColor, bigSize, sub, body: [[글, 색, 크기, 한 줄 글자 수]], file, foot }

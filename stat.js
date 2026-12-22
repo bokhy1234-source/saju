@@ -29,7 +29,7 @@
   function source(search, referrer, self, ua = '') {
     const u = (new URLSearchParams(search).get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 24);
     if (u) return u;
-    if (new URLSearchParams(search).get('r') || new URLSearchParams(search).get('with')) return 'friend';
+    if (new URLSearchParams(search).get('r') || new URLSearchParams(search).get('with') || new URLSearchParams(search).get('vs')) return 'friend';
     // 인스타·카톡 등 앱 안 브라우저는 출처를 안 넘기는 일이 많아 앱 이름표(UA)로 먼저 봄 → 꼬리표 없이 주소 하나로 충분
     for (const [k, re] of [['ig', /Instagram/], ['kakao', /KAKAOTALK/i], ['naver', /NAVER\(inapp/], ['fb', /FBAN|FBAV/], ['tt', /musical_ly|BytedanceWebview|TikTok/i]]) if (re.test(ua)) return k;
     let h = '';

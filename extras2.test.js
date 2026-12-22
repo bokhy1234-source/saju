@@ -36,3 +36,13 @@ test('오늘의 이야기: 일진 이름·하루 흐름·사람·장소·한마�
   assert.strictEqual(names.size, 60, '60갑자가 모두 다른 이름');
   assert.ok(mains.size >= 30, `본문 ${mains.size}가지`);
 });
+
+test('친구 비교 링크: 만든 값이 그대로 읽히고, 생일 없이 점수만, 오래됐거나 이상하면 무시', () => {
+  const now = new Date(2027, 0, 5, 23), t = D.daily(me, now), code = D.vsCode(t), f = D.vsParse(code, now);
+  assert.match(code, /^20270105(-\d{1,3}){6}$/);
+  assert.deepStrictEqual([f.ago, f.total, f.cats], [0, t.total, t.cats.map(c => c.score)]);
+  assert.strictEqual(D.versus(t, f).gap, 0);
+  assert.strictEqual(D.versus(t, { ...f, total: t.total - 12 }).title, '내가 12점 더 높아요');
+  assert.strictEqual(D.vsParse(code, new Date(2027, 0, 12)).ago, 7);
+  for (const [s, d] of [[code, new Date(2027, 0, 13)], [code, new Date(2027, 0, 4)], ['20270105-101-1-1-1-1-1', now], ['20270231-1-1-1-1-1-1', new Date(2027, 2, 4)], ['<b>', now], [null, now]]) assert.strictEqual(D.vsParse(s, d), null);
+});

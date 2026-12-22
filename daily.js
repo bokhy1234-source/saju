@@ -208,6 +208,24 @@
     return Array.from({ length: n }, (_, k) => { const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + k); return { date: d, total: score(c, d, a).total }; });
   }
 
+  // 친구 비교 링크 값: 날짜-총점-분야 5개 점수(예: 20261223-72-60-55-80-70-65). 생일은 넣지 않음
+  const vsCode = t => [t.date.split('-').map((x, i) => (i ? x.padStart(2, '0') : x)).join(''), t.total, ...t.cats.map(c => c.score)].join('-');
+  // 최근 7일 안의 링크만 받음. 이상하거나 오래됐거나 미래 날짜면 null
+  function vsParse(str, now = new Date()) {
+    const m = /^(\d{4})(\d{2})(\d{2})((?:-\d{1,3}){6})$/.exec(str || '');
+    if (!m) return null;
+    const date = new Date(+m[1], m[2] - 1, +m[3]), [total, ...cats] = m[4].slice(1).split('-').map(Number);
+    const ago = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - date) / 864e5);
+    return date.getDate() === +m[3] && ago >= 0 && ago <= 7 && [total, ...cats].every(x => x <= 100) ? { date, ago, total, cats } : null;
+  }
+  // t: 내 daily() 결과, f: vsParse() 결과
+  function versus(t, f) {
+    const gap = t.total - f.total, lead = t.cats.filter((c, i) => c.score > f.cats[i]).map(c => c.name), behind = t.cats.filter((c, i) => c.score < f.cats[i]).map(c => c.name);
+    const title = !gap ? '똑같아요! 운까지 닮은 사이' : `${gap > 0 ? '내가' : '친구가'} ${Math.abs(gap)}점 더 높아요`;
+    const tip = !gap ? '커피는 가위바위보로 정하세요.' : Math.abs(gap) < 10 ? '거의 비슷해요. 커피는 가위바위보로 정하세요.' : gap > 0 ? '운 좋은 내가 커피 한 잔 사 주세요.' : '운 좋은 친구에게 커피 한 잔 얻어 드세요.';
+    return { gap, title, tip, lead, behind };
+  }
+
   function slots() {
     const o = {};
     for (const [k, T] of Object.entries(CAT_TEXT)) { o[k + '.좋음'] = [T[0], T[1], H.TAIL.상승]; o[k + '.조심'] = [T[2], T[3], H.TAIL.조심]; }
@@ -219,5 +237,5 @@
     return o;
   }
 
-  return { daily, week, score, slots, CATS };
+  return { daily, week, score, slots, CATS, vsCode, vsParse, versus };
 });

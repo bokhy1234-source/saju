@@ -30,4 +30,5 @@ test('측정: 유입 경로', () => {
   assert.equal(S('', '', me, 'Mozilla/5.0 (iPhone) Instagram 300.0'), 'ig');
   assert.equal(S('', '', me, 'Mozilla/5.0 KAKAOTALK 10.4'), 'kakao');
   assert.equal(S('?r=abcdefghijkl', '', me, 'KAKAOTALK'), 'friend');
+  assert.equal(S('?vs=20261223-72-60-55-80-70-65', '', me, 'KAKAOTALK'), 'friend');
 });
