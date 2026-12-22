@@ -40,5 +40,12 @@
     return { ok: true, product: o.product, year: o.year };
   }
 
-  return { PRODUCTS, price, order, confirm, valid: id => ID.test(id || '') };
+  // 주문번호로 다시 열기: 결제 완료된 주문만 { ok, product, year }. 기록을 지웠거나 기기를 바꾼 사람용
+  async function restore(kv, id) {
+    if (!ID.test(id || '')) return { error: 'bad request', status: 400 };
+    const o = await read(kv, id);
+    if (!o || o.status !== 'paid') return { error: 'not paid', status: 404 };
+    return { ok: true, product: o.product, year: o.year };
+  }
+  return { PRODUCTS, price, order, confirm, restore, valid: id => ID.test(id || '') };
 });

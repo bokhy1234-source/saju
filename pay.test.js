@@ -42,3 +42,13 @@ test('결제: 토스가 거절하면 안 열리고 주문은 그대로', async (
   assert.equal(x.code, 'REJECT_CARD_PAYMENT');
   assert.equal(JSON.parse(db.m.get('order:' + o.id)).status, 'ready');
 });
+
+test('주문번호로 다시 열기: 결제 완료 주문만', async () => {
+  const Pay = require('./pay.js'), m = new Map(), kv = { get: async k => m.get(k) ?? null, put: async (k, v) => m.set(k, v) };
+  const o = await Pay.order(kv, 'ny', 2027);
+  assert.equal((await Pay.restore(kv, o.id)).status, 404);
+  assert.equal((await Pay.restore(kv, 'nope')).status, 400);
+  const fake = async () => ({ ok: true, json: async () => ({ approvedAt: 'x' }) });
+  assert.ok((await Pay.confirm(kv, 's', { paymentKey: 'k', orderId: o.id, amount: o.amount }, fake)).ok);
+  assert.deepEqual(await Pay.restore(kv, o.id), { ok: true, product: 'ny', year: 2027 });
+});
