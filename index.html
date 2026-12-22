@@ -236,15 +236,17 @@
         <option value="18:00">오후 5시 ~ 7시</option><option value="20:00">저녁 7시 ~ 9시</option><option value="22:00">밤 9시 ~ 11시</option>
         <option value="23:30">밤 11시 ~ 자정</option>
       </select>
-      <label for="place">태어난 곳</label>
-      <input id="place" autocomplete="off" placeholder="예: 전주, 강남구, Tokyo">
-      <div id="sug" class="sug" hidden></div>
       <label>성별</label>
       <div class="choice"><label><input type="radio" name="g" value="F">여성</label><label><input type="radio" name="g" value="M">남성</label></div>
+      <details class="why" id="more"><summary>더 정확하게 (선택) · 해외 출생, 연애·직업</summary>
+      <label for="place">태어난 곳 <small class="note">(비우면 한국 기준. 한국 안에서는 결과가 거의 같아요)</small></label>
+      <input id="place" autocomplete="off" placeholder="예: Tokyo, New York">
+      <div id="sug" class="sug" hidden></div>
       <div class="row">
         <div><label for="loveSt">연애 상태</label><select id="loveSt"><option value="솔로">솔로</option><option value="연애중">연애 중</option><option value="기혼">기혼</option></select></div>
         <div><label for="job">하는 일</label><select id="job"><option value="직장">직장인</option><option value="사업">사업·자영업</option><option value="학생">학생·취준</option><option value="">그 외</option></select></div>
       </div>
+      </details>
       <label class="inline"><input type="checkbox" id="remember" checked> 이 기기에 기억하기 <small class="note">(다음부터 바로 오늘의 운세)</small></label>
       <p class="note" id="inapp" hidden>⚠️ 인스타·카톡 안에서 열면 기억이 지워질 수 있어요. 오른쪽 위 ⋯ → <b>'외부 브라우저로 열기'</b>(사파리·크롬)로 열면 다음에도 바로 나와요.</p>
       <button class="primary">풀이 보기</button>
@@ -417,6 +419,7 @@
   $('edit').onclick = () => { $('birth').hidden = false; $('meLine').hidden = true; document.querySelectorAll('.tab').forEach(s => (s.hidden = true)); };
 
   // ── 출생지 검색 ──
+  const KOREA = { name: '한국', lon: 126.98, tz: 'Asia/Seoul' }; // 출생지 생략 시 서울 경도
   let KR = [], WORLD = null, place = null;
   fetch('data/kr.json').then(x => x.json()).then(d => { KR = d.map(([name, lon]) => ({ name, lon, tz: 'Asia/Seoul' })); });
   const loadWorld = () => WORLD || (WORLD = fetch('data/world.json').then(x => x.json()).then(d => d.map(([n, cc, lon, tz]) => ({ name: `${n} (${cc})`, lon, tz }))));
@@ -440,7 +443,8 @@
     const fail = (msg, el) => { $('err').textContent = msg; el && el.focus(); };
     $('err').textContent = '';
     if (!$('date').value) return fail('생년월일을 입력해 주세요.', $('date'));
-    if (!place) return fail('태어난 곳을 검색해서 목록에서 골라 주세요.', $('place'));
+    if (!place && $('place').value.trim()) return fail('태어난 곳은 목록에서 골라 주세요. 모르면 칸을 비워 두세요.', $('place'));
+    if (!place) place = KOREA;
     const g = document.querySelector('[name=g]:checked');
     if (!g) return fail('성별을 골라 주세요.');
     const [y, m, d] = $('date').value.split('-').map(Number), t = $('hour').value ? $('hour').value.split(':').map(Number) : null;
@@ -1073,7 +1077,7 @@
       sessionStorage.removeItem(PAYME);
     } catch (x) { s = null; }
     if (s && s.date && s.place && s.g) {
-      $('date').value = s.date; $('hour').value = s.hour || ''; place = s.place; $('place').value = s.place.name;
+      $('date').value = s.date; $('hour').value = s.hour || ''; place = s.place; $('place').value = s.place.name === '한국' ? '' : s.place.name;
       document.querySelector(`[name=g][value=${s.g}]`).checked = true; $('loveSt').value = s.love || '솔로'; $('job').value = s.job || '';
       $('f').onsubmit({ preventDefault() {}, restored: true });
     } else show(tab);
