@@ -61,6 +61,12 @@
   .row { display:flex; gap:10px; } .row > div { flex:1; }
   .choice { display:flex; gap:8px; } .choice label { flex:1; margin:0; font-weight:600; color:var(--ink); border:1px solid rgba(236,229,214,.14); border-radius:12px; padding:11px; text-align:center; background:var(--card); cursor:pointer; }
   .choice label:has(input:checked) { border-color:var(--gold); background:rgba(201,164,92,.1); color:var(--gold2); }
+  .bkm { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; } .bkm label { margin:0; text-align:center; font-size:12.5px; color:var(--sub); border:1px solid rgba(236,229,214,.14); border-radius:12px; padding:6px 2px; cursor:pointer; background:var(--card); }
+  .bkm label:has(input:checked) { border-color:var(--gold); color:var(--gold2); background:rgba(201,164,92,.1); } .bkm input { display:none; } .bkm img { width:100%; display:block; }
+  .bkf { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .bkf label { margin:0; font-size:14px; color:var(--ink); border:1px solid rgba(236,229,214,.14); border-radius:10px; padding:9px 10px; cursor:pointer; background:var(--card); }
+  .bkf label:has(input:checked) { border-color:var(--gold); background:rgba(201,164,92,.1); } .bkf input { width:auto; margin-right:6px; accent-color:var(--gold); }
+  #bk:has([name=bg][value=M]:checked) .bkf label:has([value=period]) { display:none; }
+  .bkr { text-align:center; } .bkr img { width:180px; } .bkr .big { font:900 40px var(--serif); color:var(--gold2); margin:4px 0; }
   .choice input { width:auto; margin-right:6px; accent-color:var(--gold); }
   button { font:inherit; border:0; border-radius:12px; cursor:pointer; color:var(--ink); }
   .primary { width:100%; margin-top:26px; padding:16px; color:#1a140a; font-size:17px; font-weight:800; letter-spacing:.04em; background:linear-gradient(180deg,#f3dfa9,#c9a45c 60%,#a9853f); box-shadow:0 10px 28px -12px rgba(201,164,92,.7),inset 0 1px 0 rgba(255,255,255,.4); }
@@ -215,6 +221,7 @@
     <button role="tab" data-href="en.html?lang=ko&amp;mode=kpop"><i>🎤</i>최애궁합</button>
     <button role="tab" data-tab="taegil"><i>🗓️</i>택일</button>
     <button role="tab" data-tab="tarot"><i>🃏</i>타로</button>
+    <button role="tab" data-tab="buki"><i>🥟</i>붓기테스트</button>
     <button role="tab" data-tab="bigfive"><i>🧠</i>성격검사</button>
   </nav>
 
@@ -321,6 +328,23 @@
     <div id="bf"></div>
   </section>
 
+  <section id="buki" class="tab" hidden>
+    <h2>아침 붓기 테스트 <small>(30초 · 무료)</small></h2>
+    <p>오늘 내 얼굴은 몇 단계일까? <b>언제쯤 빠지는지</b>, 지금 상태에 맞는 <b>빼는 방법</b>까지 알려 드려요.</p>
+    <form id="bk" novalidate>
+      <label>성별</label>
+      <div class="choice"><label><input type="radio" name="bg" value="F" checked>여자</label><label><input type="radio" name="bg" value="M">남자</label></div>
+      <label for="bkWake">오늘 일어난 시간</label>
+      <select id="bkWake"></select>
+      <label>거울 속 내 얼굴은?</label>
+      <div id="bkMirror" class="bkm"></div>
+      <label>해당하는 것 모두 (어젯밤·오늘 아침)</label>
+      <div id="bkF" class="bkf"></div>
+      <button class="primary">붓기 결과 보기</button>
+    </form>
+    <div id="bkOut"></div>
+  </section>
+
   <section id="tarot" class="tab" hidden>
     <h2>타로 <small>(78장 · 재미로 보는 오늘의 고민)</small></h2>
     <div class="choice"><label><input type="radio" name="topic" value="전반적인 운" checked>전반</label><label><input type="radio" name="topic" value="연애">연애</label><label><input type="radio" name="topic" value="일과 돈">일·돈</label></div>
@@ -347,6 +371,7 @@
 <script src="stat.js"></script>
 <script src="pay.js"></script>
 <script src="taegil.js"></script>
+<script src="buki.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tag = t => `<span class="tag t-${t}">${t}</span>`;
@@ -524,6 +549,54 @@
     }
     if (name === 'tarot' && !$('deck').children.length) renderTarot();
     if (name === 'bigfive' && !$('bf').children.length) renderBigFive(); // 탭을 오가도 진행·결과 유지
+    if (name === 'buki' && !$('bkWake').children.length) renderBuki();
+  }
+
+  // ── 아침 붓기 테스트 (생일 필요 없음) ──
+  const svgUrl = x => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x);
+  function renderBuki() {
+    const now = new Date(), opt = [];
+    for (let m = 4 * 60; m <= 13 * 60; m += 30) opt.push(`${String(m / 60 | 0).padStart(2, '0')}:${m % 60 ? '30' : '00'}`);
+    const near = opt.reduce((a, b) => (Math.abs(+b.slice(0, 2) * 60 + +b.slice(3) - (now.getHours() * 60 + now.getMinutes() - 30)) < Math.abs(+a.slice(0, 2) * 60 + +a.slice(3) - (now.getHours() * 60 + now.getMinutes() - 30)) ? b : a));
+    $('bkWake').innerHTML = opt.map(t => `<option${t === near ? ' selected' : ''}>${t}</option>`).join('');
+    if (me) document.querySelector(`[name=bg][value=${me.input.gender}]`).checked = true;
+    const g = () => document.querySelector('[name=bg]:checked').value;
+    const mirror = () => ($('bkMirror').innerHTML = Buki.MIRROR.map((t, i) => `<label><input type="radio" name="bm" value="${i + 1}"${i === 1 ? ' checked' : ''}><img src="${svgUrl(Buki.face(g(), i + 1))}" alt="">${t}</label>`).join(''));
+    mirror(); document.querySelectorAll('[name=bg]').forEach(x => (x.onchange = () => { const v = document.querySelector('[name=bm]:checked').value; mirror(); document.querySelector(`[name=bm][value="${v}"]`).checked = true; }));
+    $('bkF').innerHTML = Object.entries(Buki.F).map(([k, [, t]]) => `<label><input type="checkbox" value="${k}">${t}</label>`).join('');
+    $('bk').onsubmit = e => {
+      e.preventDefault(); track('buki_done');
+      const sex = g(), x = Buki.test({ wake: $('bkWake').value, mirror: +document.querySelector('[name=bm]:checked').value, f: [...$('bkF').querySelectorAll('input:checked')].map(i => i.value) });
+      $('bkOut').innerHTML = `<div class="card bkr"><img src="${svgUrl(Buki.face(sex, x.level))}" alt="${x.name} 단계 얼굴 그림">
+        <p class="note">오늘 아침 내 얼굴은</p><p class="big">${x.level}단계 · ${x.name}</p>
+        <p>${x.done ? `🎉 지금쯤이면 <b>거의 다 빠졌을 시간</b>이에요 (${x.at}).` : `⏰ <b>${x.at}쯤</b> 빠질 거예요. 아래 방법대로 하면 <b>${x.fast}</b>까지 앞당겨져요.`}</p></div>
+        <h2>지금 하면 좋은 것</h2><ul>${x.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+        ${x.warn ? `<p class="ev"><span>⚠️</span>${x.warn}</p>` : ''}
+        <button type="button" class="primary" id="bkShare">📸 내 붓기 카드 저장·공유</button>
+        <button type="button" class="ghost" id="bkToday">☀️ 오늘 운세도 보기</button>
+        <details class="why"><summary>이 결과의 근거</summary><p class="note" style="margin-top:8px">아침 얼굴 붓기는 누워 있는 동안 얼굴 쪽으로 몰린 수분이, 일어나 움직이면 중력과 혈액순환으로 몇 시간에 걸쳐 빠지는 현상이에요. 짠 음식·술·수면 부족·울음은 몸이 수분을 더 붙잡게 하고, 냉찜질·물·가벼운 움직임은 빠지는 걸 돕습니다. 시간은 이 일반 원리로 계산한 <b>재미용 추정</b>이고 의학적 측정이 아니에요.</p></details>`;
+      $('bkToday').onclick = () => show('today');
+      $('bkShare').onclick = () => bukiCard(sex, x);
+      $('bkOut').scrollIntoView({ behavior: 'smooth' });
+    };
+  }
+  function bukiCard(sex, x) {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
+      const c = cv.getContext('2d'), F = 'system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+      const bg = c.createLinearGradient(0, 0, 0, 1920); bg.addColorStop(0, '#ffe9e0'); bg.addColorStop(1, '#ffd2c2'); c.fillStyle = bg; c.fillRect(0, 0, 1080, 1920);
+      c.textAlign = 'center'; c.fillStyle = '#b0564a'; c.font = `800 60px ${F}`; c.fillText('☀️ 오늘 아침 붓기 테스트', 540, 190);
+      c.drawImage(img, 240, 270, 600, 660);
+      c.fillStyle = '#5a2e26'; c.font = `900 120px ${F}`; c.fillText(`${x.level}단계`, 540, 1080);
+      c.font = `800 96px ${F}`; c.fillText(x.name, 540, 1210);
+      c.fillStyle = '#7a4a40'; c.font = `700 54px ${F}`; c.fillText(x.done ? '이제 거의 다 빠졌어요 🎉' : `${x.at}쯤 빠져요`, 540, 1340);
+      c.font = `500 42px ${F}`; c.fillStyle = '#8a5a50'; c.fillText('🧊 냉찜질 · 💧 물 한 잔 · 🚶 10분 걷기', 540, 1450);
+      c.fillStyle = '#b0564a'; c.font = `800 58px ${F}`; c.fillText('너는 몇 단계야? 👀', 540, 1650);
+      c.font = `700 44px ${F}`; c.fillText('fatetok.com 붓기테스트', 540, 1740);
+      shareCanvas(cv, `붓기테스트-${x.level}단계.png`);
+    };
+    img.src = svgUrl(Buki.face(sex, x.level).replace('width="300" height="330"', 'width="600" height="660"'));
   }
 
   // ── 사주풀이 ──
