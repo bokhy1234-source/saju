@@ -66,6 +66,7 @@
   .bkf { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .bkf label { margin:0; font-size:14px; color:var(--ink); border:1px solid rgba(236,229,214,.14); border-radius:10px; padding:9px 10px; cursor:pointer; background:var(--card); }
   .bkf label:has(input:checked) { border-color:var(--gold); background:rgba(201,164,92,.1); } .bkf input { width:auto; margin-right:6px; accent-color:var(--gold); }
   #bk:has([name=bg][value=M]:checked) .bkf label:has([value=period]) { display:none; }
+  .bkp .row { display:flex; gap:8px; margin-top:8px; } .bkp .row label { flex:1; margin:0; text-align:center; } .bkpRow { display:flex; gap:12px; align-items:center; } .bkpRow img { width:64px; height:64px; object-fit:cover; border-radius:12px; }
   .bkr { text-align:center; } .bkr img { width:200px; border-radius:18px; }
   .bks { margin:14px 0; } .bks img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:16px; display:block; margin-bottom:8px; } .bks b { color:var(--gold2); } .bks ul { margin:6px 0 0; } .bkr .big { font:900 40px var(--serif); color:var(--gold2); margin:4px 0; }
   .choice input { width:auto; margin-right:6px; accent-color:var(--gold); }
@@ -337,7 +338,8 @@
       <div class="choice"><label><input type="radio" name="bg" value="F" checked>여자</label><label><input type="radio" name="bg" value="M">남자</label></div>
       <label for="bkWake">오늘 일어난 시간</label>
       <select id="bkWake"></select>
-      <label>거울 속 내 얼굴은?</label>
+      <div id="bkPhoto" class="card bkp"></div>
+      <label>거울 속 내 얼굴은? <small id="bkAuto"></small></label>
       <div id="bkMirror" class="bkm"></div>
       <label>해당하는 것 모두 (어젯밤·오늘 아침)</label>
       <div id="bkF" class="bkf"></div>
@@ -563,12 +565,13 @@
     const g = () => document.querySelector('[name=bg]:checked').value;
     const mirror = () => ($('bkMirror').innerHTML = Buki.MIRROR.map((t, i) => `<label><input type="radio" name="bm" value="${i + 1}"${i === 1 ? ' checked' : ''}><img src="img/buki/${g()}${i + 1}.jpg" alt="">${t}</label>`).join(''));
     mirror(); document.querySelectorAll('[name=bg]').forEach(x => (x.onchange = () => { const v = document.querySelector('[name=bm]:checked').value; mirror(); document.querySelector(`[name=bm][value="${v}"]`).checked = true; }));
+    bukiPhoto();
     $('bkF').innerHTML = Object.entries(Buki.F).map(([k, [, t]]) => `<label><input type="checkbox" value="${k}">${t}</label>`).join('');
     $('bk').onsubmit = e => {
       e.preventDefault(); track('buki_done');
       const sex = g(), x = Buki.test({ wake: $('bkWake').value, mirror: +document.querySelector('[name=bm]:checked').value, f: [...$('bkF').querySelectorAll('input:checked')].map(i => i.value) });
       $('bkOut').innerHTML = `<div class="card bkr"><img src="img/buki/${sex}${x.level}.jpg" alt="${x.name} 단계 얼굴 그림">
-        <p class="note">오늘 아침 내 얼굴은</p><p class="big">${x.level}단계 · ${x.name}</p>
+        <p class="note">오늘 아침 내 얼굴은</p>${bkDiff ? `<p class="note">📷 기준 사진보다 얼굴 폭 <b>${pctTxt(bkDiff.pct)}%</b></p>` : ''}<p class="big">${x.level}단계 · ${x.name}</p>
         <p>${x.done ? `🎉 지금쯤이면 <b>거의 다 빠졌을 시간</b>이에요 (${x.at}).` : `⏰ <b>${x.at}쯤</b> 빠질 거예요. 아래 방법대로 하면 <b>${x.fast}</b>까지 앞당겨져요.`}</p></div>
         <h2>지금 하면 좋은 것 <small>(매일 다르게 골라 드려요)</small></h2>${[...new Set(x.tips.map(t => t.key))].map(k => `<div class="bks"><img src="img/buki/s-${k}.jpg" alt="" loading="lazy"><b>${Buki.CATS[k]}</b><ul>${x.tips.filter(t => t.key === k).map(t => `<li>${t.text}<br><small class="note">${t.why}</small></li>`).join('')}</ul></div>`).join('')}
         ${x.warn ? `<p class="ev"><span>⚠️</span>${x.warn}</p>` : ''}
@@ -579,6 +582,58 @@
       $('bkShare').onclick = () => bukiCard(sex, x);
       $('bkOut').scrollIntoView({ behavior: 'smooth' });
     };
+  }
+  // 찍는 거리·좌우 치우침 영향을 줄이려고: 얼굴만 잘라 같은 크기(512px)로 맞춘 뒤 원본·좌우반전 두 번 재서 평균
+  function bukiMeasure(lm, cv) {
+    const find = c => { const x = lm.detect(c).faceLandmarks; if (!x || !x.length) throw new Error('noface'); return x[0]; };
+    const f = find(cv), xs = f.map(p => p.x * cv.width), ys = f.map(p => p.y * cv.height);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, side = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 1.4;
+    const out = [];
+    for (const flip of [false, true]) {
+      const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 512);
+      if (flip) { g.translate(512, 0); g.scale(-1, 1); }
+      g.drawImage(cv, cx - side / 2, cy - side / 2, side, side, 0, 0, 512, 512);
+      out.push(Buki.puff(find(c), 512, 512));
+    }
+    return { r: (out[0].r + out[1].r) / 2, turned: out[0].turned };
+  }
+  // 붓기 없는 날 기준 사진: 측정값과 작은 썸네일만 이 기기에 저장(서버로 안 보냄)
+  const BK = 'myeong.buki.base';
+  const pctTxt = v => (v >= 0.05 ? '+' : v <= -0.05 ? '-' : '') + Math.abs(v).toFixed(1);
+  let bkDiff = null;
+  function bukiPhoto(msg = '') {
+    let b = null; try { b = JSON.parse(store.get(BK)); } catch (x) { /* 없음 */ }
+    const pick = (id, t, cap) => `<label class="ghost">${t}<input id="${id}" type="file" accept="image/*"${cap ? ' capture="user"' : ''} hidden></label>`;
+    $('bkPhoto').innerHTML = b
+      ? `<div class="bkpRow"><img src="${b.img}" alt="기준 사진"><div><b>📷 사진으로 비교</b><p class="note">기준: ${b.d} 등록 · 같은 거리·정면·무표정으로 찍으면 정확해요</p></div></div>
+         <div class="row">${pick('bkNow', '📷 오늘 셀카', 1)}${pick('bkNowA', '앨범에서')}</div>
+         <p class="note"><a href="#" id="bkReset">기준 사진 다시 등록</a></p>${msg}`
+      : `<b>📷 사진으로 더 정확하게 (선택)</b><p class="note">붓기 없는 날 <b>정면·무표정 셀카</b>를 한 번 등록해 두면, 다음부터 아침 사진과 비교해 얼마나 부었는지 재 드려요. 사진은 이 폰에만 저장돼요.</p>
+         <div class="row">${pick('bkBase', '📷 기준 셀카', 1)}${pick('bkBaseA', '앨범에서')}</div>${msg}`;
+    const go = async (inp, isBase) => {
+      const file = inp.files[0]; if (!file) return;
+      const say = t => bukiPhoto(`<p class="note">${t}</p>`), err = t => bukiPhoto(`<p class="err">${t}</p>`);
+      try {
+        say('얼굴 재는 중이에요…');
+        const cv = await loadPhoto(file, new Image());
+        let lm; try { lm = await getLandmarker(); } catch (x) { throw new Error('load'); }
+        const p = bukiMeasure(lm, cv);
+        if (p.turned) return err('고개가 돌아갔어요. 정면을 보고 다시 찍어 주세요.');
+        if (isBase) {
+          const t = document.createElement('canvas'), k = 120 / Math.max(cv.width, cv.height); t.width = cv.width * k; t.height = cv.height * k;
+          t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
+          store.set(BK, JSON.stringify({ r: p.r, img: t.toDataURL('image/jpeg', 0.7), d: `${new Date().getMonth() + 1}/${new Date().getDate()}` }));
+          track('buki_base'); bkDiff = null; return bukiPhoto('<p class="note">✅ 기준 사진을 등록했어요. 내일 아침 붓기 있을 때 "오늘 셀카"로 비교해 보세요!</p>');
+        }
+        bkDiff = Buki.compare(b.r, p.r); track('buki_photo');
+        const v = document.querySelector(`[name=bm][value="${bkDiff.level}"]`); if (v) v.checked = true;
+        $('bkAuto').textContent = '(사진으로 골랐어요)';
+        bukiPhoto(`<p class="note">기준보다 얼굴 폭 <b>${pctTxt(bkDiff.pct)}%</b> → <b>${bkDiff.level}단계 ${Buki.NAMES[bkDiff.level - 1]}</b>! 아래 거울 단계를 골라 뒀어요. 체크하고 결과를 보세요.</p>`);
+      } catch (x) { console.error(x); err(FACE_ERR[x.message] || '사진을 재지 못했어요. 다른 사진으로 해 주세요.'); }
+    };
+    ['bkBase', 'bkBaseA', 'bkNow', 'bkNowA'].forEach(id => { const el = $(id); if (el) el.onchange = () => go(el, id.startsWith('bkBase')); });
+    if ($('bkReset')) $('bkReset').onclick = e => { e.preventDefault(); localStorage.removeItem(BK); bkDiff = null; bukiPhoto(); };
   }
   function bukiCard(sex, x) {
     const img = new Image();
@@ -1062,8 +1117,8 @@
     return (landmarker = await FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: 'vendor/mediapipe/face_landmarker.task' }, numFaces: 1 }));
   }
   // 폰 사진(1200만 화소 등)은 그대로 넣으면 느리거나 멈춰서, 긴 변 1280px로 줄여 분석
-  async function loadPhoto(file) {
-    const url = URL.createObjectURL(file), img = $('photoImg');
+  async function loadPhoto(file, img = $('photoImg')) {
+    const url = URL.createObjectURL(file);
     img.src = url; img.hidden = false;
     try { await img.decode(); } catch (x) { img.hidden = true; throw new Error(/hei[cf]/i.test(file.type + file.name) ? 'heic' : 'decode'); }
     const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement('canvas');

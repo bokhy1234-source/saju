@@ -75,5 +75,18 @@
     };
   }
   // 귀여운 얼굴 그림. g: 'F'|'M', level 1~5 → 볼이 점점 빵빵, 눈은 점점 작아짐
-  return { test, NAMES, MIRROR, F, HOURS, POOL, CATS };
+  // 사진 비교: 얼굴 폭(광대·턱 평균)을 두 눈꼬리 사이 거리로 나눈 값 → 찍는 거리와 상관없이 같은 사람끼리 비교 가능
+  // shortcut: 각도·표정·조명에 따라 ±2% 정도 흔들림. 실제 붓기 사진으로 단계 기준(STEPS)을 보정하지는 않음
+  // 3D 좌표(z 포함)로 재서 고개 기울기 영향을 줄이고, 볼·턱 윤곽 6쌍 ÷ 눈·코 4구간 평균으로 흔들림을 줄임
+  const D = (P, a, b) => Math.hypot(P[a].x - P[b].x, P[a].y - P[b].y, P[a].z - P[b].z);
+  const CHEEK = [[234, 454], [93, 323], [132, 361], [58, 288], [172, 397], [136, 365]], REF = [[33, 263], [133, 362], [33, 133], [362, 263]];
+  const avg = (P, xs) => xs.reduce((t, [a, b]) => t + D(P, a, b), 0) / xs.length;
+  function puff(lm, w, h) {
+    const P = lm.map(p => ({ x: p.x * w, y: p.y * h, z: (p.z || 0) * w })), fw = D(P, 234, 454);
+    return { r: avg(P, CHEEK) / avg(P, REF), turned: Math.abs(D(P, 1, 234) - D(P, 1, 454)) / fw > 0.12 };
+  }
+  const STEPS = [1.5, 3, 4.5, 6.5]; // 기준보다 % 넓어지면 2·3·4·5단계. 같은 사진을 거리·각도만 바꿔 재면 ±1.2% 흔들려서 1.5%부터
+  const compare = (base, now) => { const pct = (now / base - 1) * 100; return { pct, level: 1 + STEPS.filter(x => pct >= x).length }; };
+
+  return { test, puff, compare, NAMES, MIRROR, F, HOURS, POOL, CATS };
 });
