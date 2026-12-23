@@ -570,7 +570,7 @@
       $('bkOut').innerHTML = `<div class="card bkr"><img src="${svgUrl(Buki.face(sex, x.level))}" alt="${x.name} 단계 얼굴 그림">
         <p class="note">오늘 아침 내 얼굴은</p><p class="big">${x.level}단계 · ${x.name}</p>
         <p>${x.done ? `🎉 지금쯤이면 <b>거의 다 빠졌을 시간</b>이에요 (${x.at}).` : `⏰ <b>${x.at}쯤</b> 빠질 거예요. 아래 방법대로 하면 <b>${x.fast}</b>까지 앞당겨져요.`}</p></div>
-        <h2>지금 하면 좋은 것</h2><ul>${x.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+        <h2>지금 하면 좋은 것 <small>(매일 다르게 골라 드려요)</small></h2><ul>${x.tips.map(t => `<li><b>${t.cat}</b> ${t.text}<br><small class="note">${t.why}</small></li>`).join('')}</ul>
         ${x.warn ? `<p class="ev"><span>⚠️</span>${x.warn}</p>` : ''}
         <button type="button" class="primary" id="bkShare">📸 내 붓기 카드 저장·공유</button>
         <button type="button" class="ghost" id="bkToday">☀️ 오늘 운세도 보기</button>
