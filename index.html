@@ -42,7 +42,7 @@
   @media (max-width:600px) { nav { position:static; gap:6px; } } /* 폰에선 2줄이라 따라다니면 화면을 가림 */
   nav button { display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; padding:9px 2px 8px; border-radius:14px; font:600 13px var(--sans); white-space:nowrap; color:var(--ink); cursor:pointer;
     background:linear-gradient(180deg,#24201a,#15130f); border:1px solid rgba(201,164,92,.28); box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 3px 0 #070606, 0 4px 10px -4px rgba(0,0,0,.7); transition:transform .1s, box-shadow .1s, background .2s; }
-  nav button i { font-style:normal; font-size:20px; line-height:1; }
+  nav button i { font-style:normal; font-size:20px; line-height:1; } nav .ni { width:1.15em; height:1.15em; display:inline-block; vertical-align:middle; }
   nav button:hover { border-color:var(--gold); }
   nav button:active { transform:translateY(2px); box-shadow:inset 0 2px 4px rgba(0,0,0,.6), 0 1px 0 #070606; }
   nav button[aria-selected="true"] { color:#1a140a; background:linear-gradient(180deg,#f1dca6,#c9a45c); border-color:#f1dca6; box-shadow:inset 0 2px 5px rgba(90,60,10,.45), 0 1px 0 #070606; transform:translateY(2px); }
@@ -224,7 +224,7 @@
     <button role="tab" data-href="en.html?lang=ko&amp;mode=kpop"><i>🎤</i>최애궁합</button>
     <button role="tab" data-tab="taegil"><i>🗓️</i>택일</button>
     <button role="tab" data-tab="tarot"><i>🃏</i>타로</button>
-    <button role="tab" data-tab="buki"><i>🥟</i>붓기테스트</button>
+    <button role="tab" data-tab="buki"><i><img class="ni" src="img/buki/icon.png" alt=""></i>붓기테스트</button>
     <button role="tab" data-tab="bigfive"><i>🧠</i>성격검사</button>
   </nav>
 
