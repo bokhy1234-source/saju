@@ -8,5 +8,4 @@ test('붓기: 습관이 많을수록 단계↑, 시각·방법·그림', () => {
   assert.ok(b.tips.some(t => t.text.includes('숟가락')) && b.warn && b.tips.length >= 7);
   assert.ok(new Set(b.tips.map(t => t.cat)).size >= 5);
   assert.equal(B.test({ wake: '07:00', mirror: 5, f: Object.keys(B.F), now }).level, 5);
-  for (const g of ['F', 'M']) for (let l = 1; l <= 5; l++) assert.ok(/^<svg[\s\S]*<\/svg>$/.test(B.face(g, l)) && !/NaN|undefined/.test(B.face(g, l)));
 });

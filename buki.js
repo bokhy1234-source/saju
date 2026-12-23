@@ -53,9 +53,9 @@
     for (const c of Object.keys(CATS)) {
       if (level === 1 && !['cold', 'drink', 'move'].includes(c) && !extra.has(c)) continue;
       const list = POOL.filter(x => x[0] === c).sort(() => rnd() - 0.5);
-      for (const x of list.slice(0, extra.has(c) ? 2 : 1)) out.push({ cat: CATS[c], text: x[1], why: x[2] });
+      for (const x of list.slice(0, extra.has(c) ? 2 : 1)) out.push({ key: c, cat: CATS[c], text: x[1], why: x[2] });
     }
-    if (f.includes('cry') && !out.some(x => x.text.includes('숟가락'))) out.unshift({ cat: CATS.cold, text: POOL[2][1], why: POOL[2][2] });
+    if (f.includes('cry') && !out.some(x => x.text.includes('숟가락'))) out.unshift({ key: 'cold', cat: CATS.cold, text: POOL[2][1], why: POOL[2][2] });
     return out;
   }
   // o: { wake:'07:30', mirror:1~5, f:['salt',...], now: Date }
@@ -75,19 +75,5 @@
     };
   }
   // 귀여운 얼굴 그림. g: 'F'|'M', level 1~5 → 볼이 점점 빵빵, 눈은 점점 작아짐
-  function face(g, level) {
-    const rx = 92 + level * 13, ry = 112 + level * 3, cy = 175, eye = level >= 4 ? 'line' : 'dot', blush = 0.35 + level * 0.1;
-    const hair = g === 'M'
-      ? `<path d="M${150 - rx} ${cy - 20} Q150 ${cy - ry - 60} ${150 + rx} ${cy - 20} Q${150 + rx - 10} ${cy - ry + 10} 150 ${cy - ry + 18} Q${150 - rx + 10} ${cy - ry + 10} ${150 - rx} ${cy - 20}Z" fill="#3a2a20"/>`
-      : `<path d="M${150 - rx - 14} ${cy + 90} Q${150 - rx - 30} ${cy - ry - 30} 150 ${cy - ry - 22} Q${150 + rx + 30} ${cy - ry - 30} ${150 + rx + 14} ${cy + 90} L${150 + rx - 6} ${cy + 40} Q${150 + rx} ${cy - ry + 20} 150 ${cy - ry + 26} Q${150 - rx} ${cy - ry + 20} ${150 - rx + 6} ${cy + 40}Z" fill="#4a3226"/>`;
-    const eyes = eye === 'dot'
-      ? `<ellipse cx="118" cy="${cy + 2}" rx="${11 - level}" ry="${14 - level * 1.6}" fill="#2a1d16"/><ellipse cx="182" cy="${cy + 2}" rx="${11 - level}" ry="${14 - level * 1.6}" fill="#2a1d16"/><circle cx="121" cy="${cy - 3}" r="3" fill="#fff"/><circle cx="185" cy="${cy - 3}" r="3" fill="#fff"/>`
-      : `<path d="M104 ${cy + 4} q14 -8 28 0 M168 ${cy + 4} q14 -8 28 0" stroke="#2a1d16" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-    const mouth = level <= 2 ? `<path d="M138 ${cy + 52} q12 12 24 0" stroke="#b0564a" stroke-width="5" fill="none" stroke-linecap="round"/>` : `<ellipse cx="150" cy="${cy + 56}" rx="${6 + level}" ry="${5 + level}" fill="#b0564a"/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 330" width="300" height="330">
-      <ellipse cx="150" cy="${cy}" rx="${rx}" ry="${ry}" fill="#ffe3cf" stroke="#e9bfa3" stroke-width="3"/>${hair}${eyes}
-      <ellipse cx="${150 - rx * 0.62}" cy="${cy + 38}" rx="${18 + level * 2}" ry="12" fill="#ff8f8f" opacity="${blush}"/><ellipse cx="${150 + rx * 0.62}" cy="${cy + 38}" rx="${18 + level * 2}" ry="12" fill="#ff8f8f" opacity="${blush}"/>
-      ${mouth}${level >= 3 ? `<text x="${150 + rx - 4}" y="${cy - ry + 34}" font-size="34">💦</text>` : ''}</svg>`;
-  }
-  return { test, face, NAMES, MIRROR, F, HOURS, POOL, CATS };
+  return { test, NAMES, MIRROR, F, HOURS, POOL, CATS };
 });

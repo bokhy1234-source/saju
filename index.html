@@ -62,11 +62,12 @@
   .choice { display:flex; gap:8px; } .choice label { flex:1; margin:0; font-weight:600; color:var(--ink); border:1px solid rgba(236,229,214,.14); border-radius:12px; padding:11px; text-align:center; background:var(--card); cursor:pointer; }
   .choice label:has(input:checked) { border-color:var(--gold); background:rgba(201,164,92,.1); color:var(--gold2); }
   .bkm { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; } .bkm label { margin:0; text-align:center; font-size:12.5px; color:var(--sub); border:1px solid rgba(236,229,214,.14); border-radius:12px; padding:6px 2px; cursor:pointer; background:var(--card); }
-  .bkm label:has(input:checked) { border-color:var(--gold); color:var(--gold2); background:rgba(201,164,92,.1); } .bkm input { display:none; } .bkm img { width:100%; display:block; }
+  .bkm label:has(input:checked) { border-color:var(--gold); color:var(--gold2); background:rgba(201,164,92,.1); } .bkm input { display:none; } .bkm img { width:100%; display:block; border-radius:8px; margin-bottom:3px; }
   .bkf { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .bkf label { margin:0; font-size:14px; color:var(--ink); border:1px solid rgba(236,229,214,.14); border-radius:10px; padding:9px 10px; cursor:pointer; background:var(--card); }
   .bkf label:has(input:checked) { border-color:var(--gold); background:rgba(201,164,92,.1); } .bkf input { width:auto; margin-right:6px; accent-color:var(--gold); }
   #bk:has([name=bg][value=M]:checked) .bkf label:has([value=period]) { display:none; }
-  .bkr { text-align:center; } .bkr img { width:180px; } .bkr .big { font:900 40px var(--serif); color:var(--gold2); margin:4px 0; }
+  .bkr { text-align:center; } .bkr img { width:200px; border-radius:18px; }
+  .bks { margin:14px 0; } .bks img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:16px; display:block; margin-bottom:8px; } .bks b { color:var(--gold2); } .bks ul { margin:6px 0 0; } .bkr .big { font:900 40px var(--serif); color:var(--gold2); margin:4px 0; }
   .choice input { width:auto; margin-right:6px; accent-color:var(--gold); }
   button { font:inherit; border:0; border-radius:12px; cursor:pointer; color:var(--ink); }
   .primary { width:100%; margin-top:26px; padding:16px; color:#1a140a; font-size:17px; font-weight:800; letter-spacing:.04em; background:linear-gradient(180deg,#f3dfa9,#c9a45c 60%,#a9853f); box-shadow:0 10px 28px -12px rgba(201,164,92,.7),inset 0 1px 0 rgba(255,255,255,.4); }
@@ -553,7 +554,6 @@
   }
 
   // ── 아침 붓기 테스트 (생일 필요 없음) ──
-  const svgUrl = x => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x);
   function renderBuki() {
     const now = new Date(), opt = [];
     for (let m = 4 * 60; m <= 13 * 60; m += 30) opt.push(`${String(m / 60 | 0).padStart(2, '0')}:${m % 60 ? '30' : '00'}`);
@@ -561,16 +561,16 @@
     $('bkWake').innerHTML = opt.map(t => `<option${t === near ? ' selected' : ''}>${t}</option>`).join('');
     if (me) document.querySelector(`[name=bg][value=${me.input.gender}]`).checked = true;
     const g = () => document.querySelector('[name=bg]:checked').value;
-    const mirror = () => ($('bkMirror').innerHTML = Buki.MIRROR.map((t, i) => `<label><input type="radio" name="bm" value="${i + 1}"${i === 1 ? ' checked' : ''}><img src="${svgUrl(Buki.face(g(), i + 1))}" alt="">${t}</label>`).join(''));
+    const mirror = () => ($('bkMirror').innerHTML = Buki.MIRROR.map((t, i) => `<label><input type="radio" name="bm" value="${i + 1}"${i === 1 ? ' checked' : ''}><img src="img/buki/${g()}${i + 1}.jpg" alt="">${t}</label>`).join(''));
     mirror(); document.querySelectorAll('[name=bg]').forEach(x => (x.onchange = () => { const v = document.querySelector('[name=bm]:checked').value; mirror(); document.querySelector(`[name=bm][value="${v}"]`).checked = true; }));
     $('bkF').innerHTML = Object.entries(Buki.F).map(([k, [, t]]) => `<label><input type="checkbox" value="${k}">${t}</label>`).join('');
     $('bk').onsubmit = e => {
       e.preventDefault(); track('buki_done');
       const sex = g(), x = Buki.test({ wake: $('bkWake').value, mirror: +document.querySelector('[name=bm]:checked').value, f: [...$('bkF').querySelectorAll('input:checked')].map(i => i.value) });
-      $('bkOut').innerHTML = `<div class="card bkr"><img src="${svgUrl(Buki.face(sex, x.level))}" alt="${x.name} 단계 얼굴 그림">
+      $('bkOut').innerHTML = `<div class="card bkr"><img src="img/buki/${sex}${x.level}.jpg" alt="${x.name} 단계 얼굴 그림">
         <p class="note">오늘 아침 내 얼굴은</p><p class="big">${x.level}단계 · ${x.name}</p>
         <p>${x.done ? `🎉 지금쯤이면 <b>거의 다 빠졌을 시간</b>이에요 (${x.at}).` : `⏰ <b>${x.at}쯤</b> 빠질 거예요. 아래 방법대로 하면 <b>${x.fast}</b>까지 앞당겨져요.`}</p></div>
-        <h2>지금 하면 좋은 것 <small>(매일 다르게 골라 드려요)</small></h2><ul>${x.tips.map(t => `<li><b>${t.cat}</b> ${t.text}<br><small class="note">${t.why}</small></li>`).join('')}</ul>
+        <h2>지금 하면 좋은 것 <small>(매일 다르게 골라 드려요)</small></h2>${[...new Set(x.tips.map(t => t.key))].map(k => `<div class="bks"><img src="img/buki/s-${k}.jpg" alt="" loading="lazy"><b>${Buki.CATS[k]}</b><ul>${x.tips.filter(t => t.key === k).map(t => `<li>${t.text}<br><small class="note">${t.why}</small></li>`).join('')}</ul></div>`).join('')}
         ${x.warn ? `<p class="ev"><span>⚠️</span>${x.warn}</p>` : ''}
         <button type="button" class="primary" id="bkShare">📸 내 붓기 카드 저장·공유</button>
         <button type="button" class="ghost" id="bkToday">☀️ 오늘 운세도 보기</button>
@@ -587,16 +587,17 @@
       const c = cv.getContext('2d'), F = 'system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
       const bg = c.createLinearGradient(0, 0, 0, 1920); bg.addColorStop(0, '#ffe9e0'); bg.addColorStop(1, '#ffd2c2'); c.fillStyle = bg; c.fillRect(0, 0, 1080, 1920);
       c.textAlign = 'center'; c.fillStyle = '#b0564a'; c.font = `800 60px ${F}`; c.fillText('☀️ 오늘 아침 붓기 테스트', 540, 190);
-      c.drawImage(img, 240, 270, 600, 660);
-      c.fillStyle = '#5a2e26'; c.font = `900 120px ${F}`; c.fillText(`${x.level}단계`, 540, 1080);
-      c.font = `800 96px ${F}`; c.fillText(x.name, 540, 1210);
-      c.fillStyle = '#7a4a40'; c.font = `700 54px ${F}`; c.fillText(x.done ? '이제 거의 다 빠졌어요 🎉' : `${x.at}쯤 빠져요`, 540, 1340);
-      c.font = `500 42px ${F}`; c.fillStyle = '#8a5a50'; c.fillText('🧊 냉찜질 · 💧 물 한 잔 · 🚶 10분 걷기', 540, 1450);
+      c.fillStyle = '#fff'; c.beginPath(); c.roundRect(215, 245, 650, 800, 48); c.fill();
+      c.drawImage(img, 240, 270, 600, 750);
+      c.fillStyle = '#5a2e26'; c.font = `900 120px ${F}`; c.fillText(`${x.level}단계`, 540, 1160);
+      c.font = `800 96px ${F}`; c.fillText(x.name, 540, 1280);
+      c.fillStyle = '#7a4a40'; c.font = `700 54px ${F}`; c.fillText(x.done ? '이제 거의 다 빠졌어요 🎉' : `${x.at}쯤 빠져요`, 540, 1400);
+      c.font = `500 42px ${F}`; c.fillStyle = '#8a5a50'; c.fillText('🧊 냉찜질 · 💧 물 한 잔 · 🚶 10분 걷기', 540, 1500);
       c.fillStyle = '#b0564a'; c.font = `800 58px ${F}`; c.fillText('너는 몇 단계야? 👀', 540, 1650);
       c.font = `700 44px ${F}`; c.fillText('fatetok.com 붓기테스트', 540, 1740);
       shareCanvas(cv, `붓기테스트-${x.level}단계.png`);
     };
-    img.src = svgUrl(Buki.face(sex, x.level).replace('width="300" height="330"', 'width="600" height="660"'));
+    img.src = `img/buki/${sex}${x.level}.jpg`;
   }
 
   // ── 사주풀이 ──
