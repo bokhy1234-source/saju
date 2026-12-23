@@ -66,6 +66,7 @@
   .bkf { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .bkf label { margin:0; font-size:14px; color:var(--ink); border:1px solid rgba(236,229,214,.14); border-radius:10px; padding:9px 10px; cursor:pointer; background:var(--card); }
   .bkf label:has(input:checked) { border-color:var(--gold); background:rgba(201,164,92,.1); } .bkf input { width:auto; margin-right:6px; accent-color:var(--gold); }
   #bk:has([name=bg][value=M]:checked) .bkf label:has([value=period]) { display:none; }
+  .bkBig { display:block; text-align:center; cursor:pointer; margin-top:12px; } .bkLink { display:inline; margin:0; color:var(--gold2); text-decoration:underline; cursor:pointer; }
   .bkp .row { display:flex; gap:8px; margin-top:8px; } .bkp .row label { flex:1; margin:0; text-align:center; } .bkpRow { display:flex; gap:12px; align-items:center; } .bkpRow img { width:64px; height:64px; object-fit:cover; border-radius:12px; }
   .bkr { text-align:center; } .bkr img { width:200px; border-radius:18px; }
   .bks { margin:14px 0; } .bks img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:16px; display:block; margin-bottom:8px; } .bks b { color:var(--gold2); } .bks ul { margin:6px 0 0; } .bkr .big { font:900 40px var(--serif); color:var(--gold2); margin:4px 0; }
@@ -607,10 +608,11 @@
     const pick = (id, t, cap) => `<label class="ghost">${t}<input id="${id}" type="file" accept="image/*"${cap ? ' capture="user"' : ''} hidden></label>`;
     $('bkPhoto').innerHTML = b
       ? `<div class="bkpRow"><img src="${b.img}" alt="기준 사진"><div><b>📷 사진으로 비교</b><p class="note">기준: ${b.d} 등록 · 같은 거리·정면·무표정으로 찍으면 정확해요</p></div></div>
-         <div class="row">${pick('bkNow', '📷 오늘 셀카', 1)}${pick('bkNowA', '앨범에서')}</div>
-         <p class="note"><a href="#" id="bkReset">기준 사진 다시 등록</a></p>${msg}`
+         <label class="primary bkBig">📸 지금 얼굴 찍어서 비교하기<input id="bkNow" type="file" accept="image/*" capture="user" hidden></label>
+         <p class="note">${pick('bkNowA', '앨범에서 고르기').replace('class="ghost"', 'class="bkLink"')} · <a href="#" id="bkReset">기준 사진 다시 등록</a></p>${msg}`
       : `<b>📷 사진으로 더 정확하게 (선택)</b><p class="note">붓기 없는 날 <b>정면·무표정 셀카</b>를 한 번 등록해 두면, 다음부터 아침 사진과 비교해 얼마나 부었는지 재 드려요. 사진은 이 폰에만 저장돼요.</p>
-         <div class="row">${pick('bkBase', '📷 기준 셀카', 1)}${pick('bkBaseA', '앨범에서')}</div>${msg}`;
+         <div class="row">${pick('bkBase', '📷 기준 셀카', 1)}${pick('bkBaseA', '앨범에서')}</div>${msg}`
+         + (/Instagram|KAKAOTALK|FBAN|FBAV|NAVER|Line\//i.test(navigator.userAgent) ? '<p class="err">⚠️ 인스타·카톡 안에서는 등록한 사진이 지워져요. 오른쪽 위 ⋯ → \'외부 브라우저로 열기\'(사파리·크롬)에서 등록하세요.</p>' : '');
     const go = async (inp, isBase) => {
       const file = inp.files[0]; if (!file) return;
       const say = t => bukiPhoto(`<p class="note">${t}</p>`), err = t => bukiPhoto(`<p class="err">${t}</p>`);
@@ -624,7 +626,7 @@
           const t = document.createElement('canvas'), k = 120 / Math.max(cv.width, cv.height); t.width = cv.width * k; t.height = cv.height * k;
           t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
           store.set(BK, JSON.stringify({ r: p.r, img: t.toDataURL('image/jpeg', 0.7), d: `${new Date().getMonth() + 1}/${new Date().getDate()}` }));
-          track('buki_base'); bkDiff = null; return bukiPhoto('<p class="note">✅ 기준 사진을 등록했어요. 내일 아침 붓기 있을 때 "오늘 셀카"로 비교해 보세요!</p>');
+          track('buki_base'); bkDiff = null; return bukiPhoto('<p class="note">✅ 기준 사진을 등록했어요! 다음에 이 페이지를 열면 위의 <b>📸 지금 얼굴 찍어서 비교하기</b> 버튼이 나와요. 이 페이지를 홈 화면에 추가해 두면 편해요.</p>');
         }
         bkDiff = Buki.compare(b.r, p.r); track('buki_photo');
         const v = document.querySelector(`[name=bm][value="${bkDiff.level}"]`); if (v) v.checked = true;
