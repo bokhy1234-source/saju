@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert');
 const Pet = require('./pet.js');
 
-test('우리 애 사주: 결과 모양과 범위', () => {
+test('반려동물 사주: 결과 모양과 범위', () => {
   for (const [y, m, d] of [[2020, 3, 15], [2019, 11, 2], [2023, 7, 30], [2015, 1, 1]]) {
     const r = Pet.read({ y, m, d, sp: 'dog' });
     assert.ok(Pet.TYPE[r.gan] && !r.text.includes('{n}'));
