@@ -1,0 +1,8 @@
+{"music":"promo/reels/buki-bgm.mp3","slides":[
+ {"punch":true,"top":"라면 먹고 잔<br>다음 날 아침 🍜","imgs":["img/buki/F5.jpg"],"dur":1.7},
+ {"top":"거울 보고 비명 😱","imgs":["img/buki/F4.jpg"],"bottom":"이게 나라고?","dur":2},
+ {"top":"출근까지 1시간 ⏰","imgs":["promo/reels/shot-buki.png"],"bottom":"붓기테스트 돌려 봄","dur":2.6},
+ {"top":"1. 찬물 세수 🧊","imgs":["img/buki/s-cold.jpg"],"bottom":"마지막은 차가운 물로 10초","dur":2},
+ {"top":"2. 쓸어내리기 👆","imgs":["img/buki/s-press.jpg"],"bottom":"귀 앞 → 턱 → 쇄골","dur":2},
+ {"top":"3. 오늘 밤은 참기 🌙","imgs":["img/buki/s-night.jpg"],"bottom":"야식 금지 + 베개 높게","dur":2.2},
+ {"top":"너는 오늘<br>몇 단계야? 👀","imgs":["img/buki/F3.jpg","img/buki/M3.jpg"],"bottom":"fatetok.com 붓기테스트","small":"무료 · 프로필 링크 👆","dur":2.8}]}

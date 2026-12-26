@@ -1,4 +1,5 @@
 // 그림 슬라이드 릴스: node tools/slides.js <대본.json> <출력.mp4>
+// 첫 장면 punch:true → 0.3초 만에 확 다가오는 줌(첫 1초에 시선 잡기)
 // 대본: { music?: 'promo/reels/x.mp3', slides: [{ imgs: ['img/buki/F1.jpg', ...] 또는 bg: '전체화면 그림', top, bottom, dur, end }] } → 1080x1920, 살짝 확대 + 장면 전환, 무음(인스타에서 음악 추가)
 const { chromium } = require('playwright'), { execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const [js, out] = process.argv.slice(2), J = JSON.parse(fs.readFileSync(js, 'utf8')), S = J.slides, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slides-'));
@@ -27,7 +28,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:linear-
   await b.close();
   const T = 0.35, fps = 30;
   S.forEach((s, i) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-i', `${dir}/${i}.png`, '-vf',
-    `scale=2160:-1,zoompan=z='1+0.04*on/${Math.round(s.dur * fps)}':d=${Math.round(s.dur * fps)}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=${fps},format=yuv420p`,
+    `scale=2160:-1,zoompan=z='${s.punch ? `if(lt(on,9),1.3-0.3*on/9,1+0.03*(on-9)/${Math.round(s.dur * fps)})` : `1+0.04*on/${Math.round(s.dur * fps)}`}':d=${Math.round(s.dur * fps)}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=${fps},format=yuv420p`,
     '-t', String(s.dur), '-c:v', 'libx264', '-crf', '20', `${dir}/${i}.mp4`]));
   let f = '', last = '[0:v]', off = 0;
   for (let i = 1; i < S.length; i++) { off += S[i - 1].dur - T; f += `${last}[${i}:v]xfade=transition=fade:duration=${T}:offset=${off.toFixed(2)}[v${i}];`; last = `[v${i}]`; }
