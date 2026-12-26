@@ -109,7 +109,7 @@
     for (const [r, g, b] of px) {
       const mx = Math.max(r, g, b) / 255, mn = Math.min(r, g, b) / 255, l = (mx + mn) / 2, d = mx - mn, s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
       let h = 0; if (d) { const R = r / 255, G = g / 255, B = b / 255; h = mx === R ? 60 * (((G - B) / d) % 6) : mx === G ? 60 * ((B - R) / d + 2) : 60 * ((R - G) / d + 4); if (h < 0) h += 360; }
-      if (l < 0.2) put('black'); else if (l > 0.8 && s < 0.35) put('white'); else if (s < 0.15) put('gray');
+      if (l < 0.2 || (l < 0.4 && s < 0.25)) put('black'); else if (l > 0.66 && s < 0.35) put('white'); else if (s < 0.15) put('gray');
       else if (h >= 10 && h < 60) { if (l < 0.42) put('brown'); else if (s > 0.55 && h < 38) put('orange'); else if (l > 0.66) put('cream'); else put('gold'); }
       else put('other');
     }
@@ -118,6 +118,7 @@
     if (!top.length) return null;
     const far = (a, b) => !['cream,white', 'white,cream', 'gold,orange', 'orange,gold', 'gold,cream', 'cream,gold', 'brown,gold', 'gold,brown', 'gray,white', 'white,gray', 'gray,black', 'black,gray'].includes(a + ',' + b);
     if (top[1] && top[1][1] / tot > 0.22 && far(top[0][0], top[1][0])) return 'mix';
+    if ((n.white || 0) / tot > 0.12 && (n.black || 0) / tot > 0.12) return 'mix'; // 폰 사진은 털 그늘이 회색으로 찍혀서 밝은·어두운 털이 함께 보이면 얼룩으로
     return top[0][1] / tot > 0.18 ? top[0][0] : null;
   }
 
