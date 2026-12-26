@@ -75,6 +75,7 @@
   .bkf { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .bkf label { margin:0; font-size:14px; color:var(--ink); border:1px solid rgba(236,229,214,.14); border-radius:10px; padding:9px 10px; cursor:pointer; background:var(--card); }
   .bkf label:has(input:checked) { border-color:var(--gold); background:rgba(201,164,92,.1); } .bkf input { width:auto; margin-right:6px; accent-color:var(--gold); }
   #bk:has([name=bg][value=M]:checked) .bkf label:has([value=period]) { display:none; }
+  .pSpin { font-size:46px; display:inline-block; animation:pSpin 1.4s ease-in-out infinite; } @keyframes pSpin { 50% { transform:scale(1.18) rotate(12deg); } }
   .bkBig { display:block; text-align:center; cursor:pointer; margin-top:12px; } .bkLink { display:inline; margin:0; color:var(--gold2); text-decoration:underline; cursor:pointer; }
   .bkp .row { display:flex; gap:8px; margin-top:8px; } .bkp .row label { flex:1; margin:0; text-align:center; } .bkpRow { display:flex; gap:12px; align-items:center; } .bkpRow img { width:64px; height:64px; object-fit:cover; border-radius:12px; }
   .bkr { text-align:center; } .bkr img { width:200px; border-radius:18px; }
@@ -588,21 +589,38 @@
   }
 
   // ── 우리 애 사주 (생일 필요 없음, 집사 생일이 있으면 궁합까지) ──
-  let petPic = null, petR = null;
+  let petPic = null, petR = null, petFur = null;
+  // 사진 가운데 60%를 48×48로 줄여 털색 판정(기기 안에서만)
+  const petColor = im => { const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d', { willReadFrequently: true }), w = im.width * .6, h = im.height * .6;
+    x.drawImage(im, im.width * .2, im.height * .2, w, h, 0, 0, 48, 48); const d = x.getImageData(0, 0, 48, 48).data, px = []; for (let i = 0; i < d.length; i += 4) px.push([d[i], d[i + 1], d[i + 2]]); return Pet.fur(px); };
   function renderPet() {
     if (!$('pDay').max) $('pDay').max = new Date().toISOString().slice(0, 10);
-    $('pPic').onchange = () => { const f = $('pPic').files[0]; petPic = null; if (f) { const im = new Image(); im.onload = () => (petPic = im); im.src = URL.createObjectURL(f); } };
+    $('pPic').onchange = () => { const f = $('pPic').files[0]; petPic = null; if (f) { const im = new Image(); im.onload = () => { petPic = im; petFur = petColor(im); }; im.src = URL.createObjectURL(f); } };
     $('pf').onsubmit = e => {
       e.preventDefault();
       const [y, m, d] = ($('pDay').value || '').split('-').map(Number);
       if (!y) return toast('생일(또는 우리 집에 온 날)을 골라 주세요');
       const sp = document.querySelector('[name=psp]:checked').value;
-      petR = Pet.read({ y, m, d, sp, ownerGan: me ? me.pillars.day[0] : null });
-      track('pet_done');
+      petR = Pet.read({ y, m, d, sp, ownerGan: me ? me.pillars.day[0] : null, color: petPic ? petFur : null });
+      track('pet_done'); if (petPic) track('pet_photo');
+      // 바로 나오면 가벼워 보여서 2.5~4.5초 동안 단계별로 보여 줌
+      const steps = ['🐾 태어난 날의 기운을 읽는 중…', petPic ? '📷 사진 속 털색과 무늬를 살펴보는 중…' : '🌳 타고난 성격을 맞춰 보는 중…', '🔮 2027년 붉은 양의 해와 맞춰 보는 중…', me ? '💞 집사와의 궁합을 계산하는 중…' : '✨ 결과를 정리하는 중…'];
+      const total = 2500 + Math.random() * 2000; let k = 0;
+      $('pf').querySelector('button').disabled = true;
+      $('pOut').innerHTML = `<div class="card" style="text-align:center;padding:28px 16px"><div class="pSpin">🔮</div><p id="pStep" style="margin:10px 0 12px">${steps[0]}</p><div style="height:6px;border-radius:3px;background:var(--card2);overflow:hidden"><div id="pBar" style="height:100%;width:0;background:var(--gold);transition:width ${total / 1000}s linear"></div></div></div>`;
+      $('pOut').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      requestAnimationFrame(() => requestAnimationFrame(() => ($('pBar').style.width = '100%')));
+      const tick = setInterval(() => { k = Math.min(steps.length - 1, k + 1); if ($('pStep')) $('pStep').textContent = steps[k]; }, total / steps.length);
+      setTimeout(() => { clearInterval(tick); $('pf').querySelector('button').disabled = false; petShow(); }, total);
+    };
+  }
+  function petShow() {
+    {
       const x = petR, star = v => '★'.repeat(v) + '☆'.repeat(5 - v);
       $('pOut').innerHTML = `
         <div class="card lead" style="text-align:center"><div style="font-size:44px">${x.icon}</div><b style="font-size:22px">${x.type}</b><br>${x.text}</div>
         <h2>${x.year}년 우리 애 운세</h2><p>${x.note}</p>
+        ${x.photo ? `<h2>📷 사진으로 본 우리 애</h2><div class="card"><b>${x.photo.name}</b><br>${x.photo.text}</div>` : petPic ? '<div class="card">📷 사진에서 털색을 잘 못 찾았어요. 우리 애가 화면 가운데에 크게 나온 사진이면 더 잘 봐요.</div>' : '<div class="card">📷 <b>사진을 넣으면</b> 털색·무늬로 본 관상도 나와요.</div>'}
         ${x.items.map(i => `<div class="card"><b>${i.e} ${i.k}</b> <span style="color:var(--gold2)">${star(i.v)}</span><br>${i.t}</div>`).join('')}
         <div class="card">🍖 <b>간식 대박 달: ${x.best}월</b> — 이 달엔 새 간식을 시도해 보세요.</div>
         ${x.warn ? `<div class="card">⚠️ ${x.warn}</div>` : ''}
@@ -613,7 +631,7 @@
       if ($('pMe')) $('pMe').onclick = ev => { ev.preventDefault(); show('today'); };
       $('pShare').onclick = petCard;
       $('pOut').scrollIntoView({ behavior: 'smooth' });
-    };
+    }
   }
   function petCard() {
     const x = petR, cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
@@ -626,7 +644,7 @@
     c.restore();
     c.fillStyle = '#ece5d6'; c.font = `900 84px ${F}`; c.fillText(x.type, 540, 940);
     x.items.forEach((i, n) => { const yy = 1080 + n * 110; c.textAlign = 'left'; c.fillStyle = '#ece5d6'; c.font = `700 52px ${F}`; c.fillText(`${i.e} ${i.k}`, 170, yy); c.textAlign = 'right'; c.fillStyle = '#e8cf96'; c.fillText('★'.repeat(i.v) + '☆'.repeat(5 - i.v), 910, yy); });
-    c.textAlign = 'center'; c.fillStyle = '#ece5d6'; c.font = `700 50px ${F}`; c.fillText(`🍖 간식 대박 달: ${x.best}월`, 540, 1580);
+    c.textAlign = 'center'; c.fillStyle = '#ece5d6'; c.font = `700 50px ${F}`; c.fillText(`🍖 간식 대박 달: ${x.best}월${x.photo ? ' · 📷 ' + x.photo.name : ''}`, 540, 1580);
     if (x.match) { c.fillStyle = '#e8cf96'; c.font = `800 50px ${F}`; c.fillText(`💞 집사 궁합 ${x.match[0]}점 · ${x.match[1]}`, 540, 1670); }
     c.fillStyle = '#c9a45c'; c.font = `700 44px ${F}`; c.fillText('너네 애는 무슨 타입이야? · fatetok.com', 540, 1810);
     shareCanvas(cv, `우리애사주-${x.type}.png`);
