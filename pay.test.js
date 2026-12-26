@@ -9,8 +9,8 @@ test('결제: 금액은 서버가 정하고, 이상한 상품·연도는 거절'
   const o = await Pay.order(db, 'ny', 2027);
   assert.ok(Pay.valid(o.id));
   assert.equal(o.amount, Pay.price('ny', Date.now()));
-  assert.equal(Pay.price('ny', Date.parse('2027-02-06T23:59:59+09:00')), 2900, '설날 당일까지 특가');
-  assert.equal(Pay.price('ny', Date.parse('2027-02-07T00:00:00+09:00')), 4900, '다음 날부터 정가');
+  assert.equal(Pay.price('ny', Date.parse('2027-02-06T23:59:59+09:00')), 990);
+  assert.equal(Pay.price('ny', Date.parse('2027-02-07T00:00:00+09:00')), 990, '특가 없이 늘 990원');
   assert.equal(await Pay.order(db, 'free', 2027), null);
   assert.equal(await Pay.order(db, 'ny', 'x'), null);
 });
