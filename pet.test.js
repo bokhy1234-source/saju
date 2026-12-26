@@ -36,10 +36,19 @@ test('털색 판정', () => {
   assert.equal(Pet.fur(fill([40, 160, 60])), null); // 초록 배경뿐이면 판정 안 함
 });
 
-test('고양이에겐 산책·터그 문장이 안 나옴', () => {
+const DOGW = /산책|노즈워크|터그|꼬리를? 흔|외출 준비|애견|개껌|짖|공 물어|개인기/, CATW = /츄르|캣|그루밍|골골|꾹꾹|숨숨집|사냥놀이|낚싯대|모래|헤어볼|야옹|식빵|채터링/;
+test('강아지·고양이 문장은 따로: 고양이에겐 강아지 행동, 강아지에겐 고양이 행동이 안 나옴', () => {
+  const pools = [...Object.values(Pet.TYPE).map(t => t[3]), ...Object.values(Pet.TAIL), Pet.NMID, Pet.NEND, ...Pet.ITEMS.map(x => x[3]), Pet.MTIP];
+  for (const p of pools) {
+    p.cat.forEach(t => assert.ok(!DOGW.test(t), '고양이 문장에 강아지 행동: ' + t));
+    p.dog.forEach(t => assert.ok(!CATW.test(t), '강아지 문장에 고양이 행동: ' + t));
+    assert.ok(p.cat.filter(t => p.dog.includes(t)).length <= p.cat.length / 2, '종마다 절반 넘게 달라야 함');
+  }
   for (let d = 1; d <= 28; d++) for (const m of [2, 6, 10]) for (const c of [null, 'white']) {
-    const all = JSON.stringify(Pet.read({ y: 2019, m, d, sp: 'cat', ownerGan: '庚', color: c }));
-    assert.ok(!/산책|터그|\|\||\{n\}/.test(all), all);
+    const o = { y: 2019, m, d, ownerGan: '庚', color: c };
+    const cat = JSON.stringify(Pet.read({ ...o, sp: 'cat' })), dog = JSON.stringify(Pet.read({ ...o, sp: 'dog' }));
+    assert.ok(!DOGW.test(cat) && !/\{n\}/.test(cat), cat);
+    assert.ok(!CATW.test(dog) && !/\{n\}/.test(dog), dog);
   }
 });
 
