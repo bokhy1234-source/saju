@@ -234,6 +234,7 @@
     <button role="tab" data-tab="taegil"><i>🗓️</i>택일</button>
     <button role="tab" data-tab="tarot"><i>🃏</i>타로</button>
     <button role="tab" data-tab="buki"><i><img class="ni" src="img/buki/icon.png" alt=""></i>붓기테스트</button>
+    <button role="tab" data-tab="pet"><i>🐾</i>우리애사주</button>
     <button role="tab" data-tab="bigfive"><i>🧠</i>성격검사</button>
   </nav>
 
@@ -362,6 +363,21 @@
     <div id="bkOut"></div>
   </section>
 
+  <section id="pet" class="tab" hidden>
+    <h2>우리 애 사주 <small>(강아지·고양이 · 무료)</small></h2>
+    <p>타고난 성격부터 <b>2027년 간식운·건강운</b>, <b>집사와의 궁합</b>까지 재미로 봐요 🐾</p>
+    <form id="pf" novalidate>
+      <label>우리 애는</label>
+      <div class="choice"><label><input type="radio" name="psp" value="dog" checked>🐶 강아지</label><label><input type="radio" name="psp" value="cat">🐱 고양이</label></div>
+      <label for="pDay">생일 <small>(모르면 우리 집에 온 날)</small></label>
+      <input id="pDay" type="date" min="2000-01-01">
+      <label for="pPic">사진 <small>(선택 · 공유 카드에만 들어가요, 기기 밖으로 안 보내요)</small></label>
+      <input id="pPic" type="file" accept="image/*">
+      <button class="primary">우리 애 사주 보기</button>
+    </form>
+    <div id="pOut"></div>
+  </section>
+
   <section id="tarot" class="tab" hidden>
     <h2>타로 <small>(78장 · 재미로 보는 오늘의 고민)</small></h2>
     <div class="choice"><label><input type="radio" name="topic" value="전반적인 운" checked>전반</label><label><input type="radio" name="topic" value="연애">연애</label><label><input type="radio" name="topic" value="일과 돈">일·돈</label></div>
@@ -389,6 +405,7 @@
 <script src="pay.js"></script>
 <script src="taegil.js"></script>
 <script src="buki.js"></script>
+<script src="pet.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const tag = t => `<span class="tag t-${t}">${t}</span>`;
@@ -567,6 +584,52 @@
     if (name === 'tarot' && !$('deck').children.length) renderTarot();
     if (name === 'bigfive' && !$('bf').children.length) renderBigFive(); // 탭을 오가도 진행·결과 유지
     if (name === 'buki' && !$('bkWake').children.length) renderBuki();
+    if (name === 'pet') renderPet();
+  }
+
+  // ── 우리 애 사주 (생일 필요 없음, 집사 생일이 있으면 궁합까지) ──
+  let petPic = null, petR = null;
+  function renderPet() {
+    if (!$('pDay').max) $('pDay').max = new Date().toISOString().slice(0, 10);
+    $('pPic').onchange = () => { const f = $('pPic').files[0]; petPic = null; if (f) { const im = new Image(); im.onload = () => (petPic = im); im.src = URL.createObjectURL(f); } };
+    $('pf').onsubmit = e => {
+      e.preventDefault();
+      const [y, m, d] = ($('pDay').value || '').split('-').map(Number);
+      if (!y) return toast('생일(또는 우리 집에 온 날)을 골라 주세요');
+      const sp = document.querySelector('[name=psp]:checked').value;
+      petR = Pet.read({ y, m, d, sp, ownerGan: me ? me.pillars.day[0] : null });
+      track('pet_done');
+      const x = petR, star = v => '★'.repeat(v) + '☆'.repeat(5 - v);
+      $('pOut').innerHTML = `
+        <div class="card lead" style="text-align:center"><div style="font-size:44px">${x.icon}</div><b style="font-size:22px">${x.type}</b><br>${x.text}</div>
+        <h2>${x.year}년 우리 애 운세</h2><p>${x.note}</p>
+        ${x.items.map(i => `<div class="card"><b>${i.e} ${i.k}</b> <span style="color:var(--gold2)">${star(i.v)}</span><br>${i.t}</div>`).join('')}
+        <div class="card">🍖 <b>간식 대박 달: ${x.best}월</b> — 이 달엔 새 간식을 시도해 보세요.</div>
+        ${x.warn ? `<div class="card">⚠️ ${x.warn}</div>` : ''}
+        ${x.match ? `<h2>집사와의 궁합 ${x.match[0]}점</h2><div class="card"><b>${x.match[1]}</b><br>${x.match[2]}</div>`
+          : `<div class="card">💞 <b>집사와의 궁합</b>도 볼 수 있어요. <a href="#" id="pMe">내 생일 넣으러 가기</a> → 다시 이 메뉴로 오면 궁합이 나와요.</div>`}
+        <button class="primary" id="pShare">📸 우리 애 사주 카드 공유하기</button>
+        <p class="note">재미로 보는 운세예요. 건강이 걱정되면 꼭 동물병원에 가 주세요.</p>`;
+      if ($('pMe')) $('pMe').onclick = ev => { ev.preventDefault(); show('today'); };
+      $('pShare').onclick = petCard;
+      $('pOut').scrollIntoView({ behavior: 'smooth' });
+    };
+  }
+  function petCard() {
+    const x = petR, cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
+    const c = cv.getContext('2d'), F = 'system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    const bg = c.createLinearGradient(0, 0, 0, 1920); bg.addColorStop(0, '#2a2216'); bg.addColorStop(1, '#0d0c0b'); c.fillStyle = bg; c.fillRect(0, 0, 1080, 1920);
+    c.textAlign = 'center'; c.fillStyle = '#e8cf96'; c.font = `800 58px ${F}`; c.fillText(`🐾 우리 애 ${x.year} 사주`, 540, 170);
+    c.save(); c.beginPath(); c.arc(540, 520, 280, 0, 7); c.fillStyle = '#1d1a16'; c.fill(); c.lineWidth = 10; c.strokeStyle = '#c9a45c'; c.stroke(); c.clip();
+    if (petPic) { const k = Math.max(560 / petPic.width, 560 / petPic.height), w = petPic.width * k, h = petPic.height * k; c.drawImage(petPic, 540 - w / 2, 520 - h / 2, w, h); }
+    else { c.font = `260px ${F}`; c.textBaseline = 'middle'; c.fillText(x.icon, 540, 530); c.textBaseline = 'alphabetic'; }
+    c.restore();
+    c.fillStyle = '#ece5d6'; c.font = `900 84px ${F}`; c.fillText(x.type, 540, 940);
+    x.items.forEach((i, n) => { const yy = 1080 + n * 110; c.textAlign = 'left'; c.fillStyle = '#ece5d6'; c.font = `700 52px ${F}`; c.fillText(`${i.e} ${i.k}`, 170, yy); c.textAlign = 'right'; c.fillStyle = '#e8cf96'; c.fillText('★'.repeat(i.v) + '☆'.repeat(5 - i.v), 910, yy); });
+    c.textAlign = 'center'; c.fillStyle = '#ece5d6'; c.font = `700 50px ${F}`; c.fillText(`🍖 간식 대박 달: ${x.best}월`, 540, 1580);
+    if (x.match) { c.fillStyle = '#e8cf96'; c.font = `800 50px ${F}`; c.fillText(`💞 집사 궁합 ${x.match[0]}점 · ${x.match[1]}`, 540, 1670); }
+    c.fillStyle = '#c9a45c'; c.font = `700 44px ${F}`; c.fillText('너네 애는 무슨 타입이야? · fatetok.com', 540, 1810);
+    shareCanvas(cv, `우리애사주-${x.type}.png`);
   }
 
   // ── 아침 붓기 테스트 (생일 필요 없음) ──
